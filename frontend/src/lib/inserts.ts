@@ -21,3 +21,5 @@ export const season_creation = async (
     if (error) throw error;
     return data;
 };
+
+// calling task_creation function from supabase

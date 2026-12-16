@@ -6,7 +6,7 @@ import Dashboard from './pages/Dashboard'
 import NotFound from './pages/NotFound'
 import { PublicOnly, RequireAuth } from './auth/RouteGuards'
 // import { useEffect } from "react";
-// import { season_creation } from "./lib/season_creation";
+// import { season_creation } from "./lib/inserts";
 
 function App() {
   //  useEffect(() => {
