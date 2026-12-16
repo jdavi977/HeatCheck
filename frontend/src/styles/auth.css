@@ -1,0 +1,168 @@
+/* Sign-up & log-in pages. Colours and fonts come from tokens.css; base styles from base.css.
+   Mobile-first; centres at 440px on wider screens. */
+
+/* ---------- Page ---------- */
+.auth {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 16px;
+}
+
+.auth__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.auth__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(28px, 8.5vw, 34px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.auth__lede {
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+/* ---------- Logo ---------- */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.logo:hover { color: var(--text); }
+.logo__mark {
+  display: grid;
+  grid-template-columns: repeat(3, 7px);
+  gap: 2px;
+}
+.logo__mark span {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+.logo__mark .c1 { background: #4e2c20; }
+.logo__mark .c2 { background: #8f3d1d; }
+.logo__mark .c3 { background: #e2581d; }
+.logo__mark .c4 { background: #ff9f55; }
+.logo__word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Buttons & links ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 20px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 17px;
+  text-decoration: none;
+}
+.btn--primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn--primary:hover {
+  background: #ff9a55;
+  color: var(--accent-ink);
+}
+.btn--outline {
+  min-height: 52px;
+  border-color: var(--line-strong);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+}
+.btn--outline:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.pill-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pill-link:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* ---------- Form ---------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.form .btn--primary { margin-top: 4px; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field__label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px; /* 16px+ stops iOS Safari zooming on focus */
+}
+.input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.25);
+}
+
+/* "New here?" divider */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--faint);
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
