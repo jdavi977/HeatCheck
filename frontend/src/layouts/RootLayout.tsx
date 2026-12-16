@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router'
 import Header, { BottomNav } from '../components/Header'
-import { AddActionDialog } from '../components/AddActionDialog'
 import { useAuth } from '../auth/authcontext'
 import type { LayoutContext } from './useLayout'
 
@@ -25,7 +24,6 @@ export default function RootLayout() {
                 <Outlet context={context} />
             </main>
             <BottomNav onAdd={openBlank} />
-            <AddActionDialog open={dialog.open} pillarId={dialog.pillarId} onClose={() => setDialog({ open: false })} />
         </>
     )
 }
