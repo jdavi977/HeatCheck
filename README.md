@@ -1,59 +1,62 @@
-# habit_heatmap_tracking.
+# habit_heatmap_tracking
 
-Habit heatmap tracker: React + TypeScript frontend (Vite) with a
-Supabase backend (Postgres + Auth).
-
-## Project layout
+A habit tracker that shows your progress as a heatmap. Built with React +
+TypeScript (Vite) and Supabase (Postgres + Auth).
 
 ```
-frontend/   React + TypeScript app (Vite)
+frontend/   React app
 backend/    Supabase schema and seed SQL
 notes/      Research and planning docs
 ```
 
-## Setup
+## Requirements
 
-Requires [Node.js](https://nodejs.org/) (with npm) for the frontend and
-[uv](https://docs.astral.sh/uv/) for the repo tooling (it installs
-Python 3.13 if needed).
+- [Node.js](https://nodejs.org/) **22.22.0+** (Node 24 LTS recommended). Check with `node -v`.
+- [uv](https://docs.astral.sh/uv/) for the Python tooling (Ruff, pre-commit).
+  It installs Python 3.13 for you.
 
 ```bash
-# Repo tooling (Ruff + pre-commit)
-uv sync                      # creates .venv and installs dev tools
-source .venv/bin/activate
-pre-commit install           # once per clone: run hooks on every commit
+# Install uv: Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+# Install uv: macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
-# Frontend
+## Quick start
+
+```bash
+uv sync                          # install dev tools into .venv
+uv run pre-commit install        # enable commit hooks (once per clone)
+
 cd frontend
 npm install
+npm run dev                      # http://localhost:5173
 ```
 
-### Dependencies
+## Commands
 
-- **Frontend:** `frontend/package.json`; exact versions are locked in
-  `frontend/package-lock.json` (commit it). Add packages with
-  `npm install <pkg>` (or `npm install -D <pkg>` for dev tools) from
-  inside `frontend/`.
-- **Repo tooling:** `pyproject.toml`; exact versions are locked in
-  `uv.lock` (commit it). Add packages with `uv add --dev <pkg>`, never
-  `pip install`.
+| Where       | Command                 | What it does                |
+| ----------- | ----------------------- | --------------------------- |
+| `frontend/` | `npm run dev`           | Start the dev server        |
+| `frontend/` | `npm run build`         | Type-check and build        |
+| `frontend/` | `npm run preview`       | Serve the production build  |
+| `frontend/` | `npm run lint`          | Lint with oxlint            |
+| repo root   | `uv run ruff format .`  | Format Python               |
+| repo root   | `uv run ruff check . --fix` | Lint Python             |
 
-## Running
+## Adding dependencies
 
-```bash
-cd frontend
-npm run dev                  # dev server at http://localhost:5173
-npm run build                # type-check and build to frontend/dist
-npm run preview              # serve the production build locally
-```
+- **Frontend:** `npm install <pkg>` (or `-D` for dev tools) inside `frontend/`.
+- **Python tooling:** `uv add --dev <pkg>`. Don't use `pip install`.
 
-## Formatting and linting
+Commit `package-lock.json` and `uv.lock` so everyone gets the same versions.
 
-```bash
-# Frontend
-cd frontend && npm run lint  # oxlint
+## Troubleshooting
 
-# Python (repo root)
-ruff format .
-ruff check . --fix
-```
+- **`uv: command not found`**: open a new terminal after installing uv.
+- **PowerShell: "running scripts is disabled"**: run
+  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+- **Prefer an activated venv?** `source .venv/bin/activate` (macOS/Linux),
+  `.venv\Scripts\Activate.ps1` (PowerShell), or
+  `source .venv/Scripts/activate` (Git Bash). After that, you can leave
+  off `uv run`.
