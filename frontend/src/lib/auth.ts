@@ -2,7 +2,7 @@
  * lib/auth.ts - the auth module (service layer).
  *
  * CONTRACT
- *   signUp({ email, password, name?, timezone, redirectTo? }) -> AuthResult
+ *   signUp({ email, password, name, redirectTo? })            -> AuthResult
  *   logIn({ email, password })                                -> AuthResult
  *
  *   AuthResult is exactly one of:
@@ -14,8 +14,9 @@
  *
  * RULES
  *   - Never throws. Every failure comes back as { status: 'error' }.
- *   - Knows about Supabase only. No React, no routing, no browser APIs.
- *     The page decides where to navigate and supplies the timezone.
+ *   - Knows about Supabase only. No React, no routing.
+ *     The page decides where to navigate. The one browser API used is Intl,
+ *     to read the user's timezone at sign-up.
  *   - The database trigger (handle_new_user) creates the profiles row from the
  *     user metadata sent below. This module never writes to the database.
  *   - Validation here is a sanity check only. The real authority on password
@@ -29,6 +30,8 @@ import type { AuthError } from '@supabase/supabase-js';
 import { supabase } from './supabase.ts';
 
 export const MIN_PASSWORD_LENGTH = 8;
+const MAX_NAME_LENGTH = 50;
+const MAX_PASSWORD_BYTES = 72;
 
 export type AuthResult =
   | { status: 'signed_in' }
@@ -38,10 +41,9 @@ export type AuthResult =
 export interface SignUpInput {
   email: string;
   password: string;
-  /** Optional. The trigger falls back to the email prefix when missing. */
-  name?: string;
-  /** IANA name such as "Europe/Brussels". Supplied by the page. */
-  timezone: string;
+  /** Display name. If it is blank after trimming, it is not sent and the
+   *  trigger falls back to the email prefix. */
+  name: string;
   /** Where the confirmation link sends the user. Must be an allowed redirect URL. */
   redirectTo?: string;
 }
@@ -76,14 +78,27 @@ function fail(message: string): AuthResult {
   return { status: 'error', message };
 }
 
+
 export async function signUp(input: SignUpInput): Promise<AuthResult> {
   const email = input.email.trim();
-  if (!email) return fail('Please enter your email address.');
+
+  const problem = emailVerification(email)
+  if (problem !== null) return fail(problem)
+
   if (input.password.length < MIN_PASSWORD_LENGTH) {
     return fail(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
   }
+  if (new TextEncoder().encode(input.password).length > MAX_PASSWORD_BYTES) {
+      return fail('Password is too long.');
+    }
 
-  const name = input.name?.trim();
+  const name = input.name.trim();
+
+  if (name && name.length > MAX_NAME_LENGTH) {
+      return fail(`Name must be ${MAX_NAME_LENGTH} characters or fewer.`);
+    }
+
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
   try {
     const { data, error } = await supabase.auth.signUp({
@@ -93,7 +108,7 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
         // These keys are read by the handle_new_user trigger. Keep them in sync.
         data: {
           ...(name ? { display_name: name } : {}),
-          timezone: input.timezone,
+          timezone: timezone,
         },
         emailRedirectTo: input.redirectTo,
       },
@@ -112,16 +127,31 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
 
 export async function logIn(input: LogInInput): Promise<AuthResult> {
   const email = input.email.trim();
-  if (!email || !input.password) return fail('Please enter your email and password.');
+
+  const problem = emailVerification(email)
+  if (problem !== null) fail(problem)
+
+  const password = input.password;
+  if (!password) return fail('Please enter your password.');
 
   try {
     const { error } = await supabase.auth.signInWithPassword({
       email,
-      password: input.password,
+      password: password,
     });
     if (error) return fail(friendlyMessage(error));
     return { status: 'signed_in' };
   } catch {
     return fail(GENERIC_ERROR);
   }
+}
+
+function emailVerification(email: string) {
+  // catches ""
+  if (!email) return 'Please enter your email address.';
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return 'Please enter a valid email address.';
+    }
+  return null
 }

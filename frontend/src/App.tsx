@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router'
 import RootLayout from './layouts/RootLayout'
 import Signup from './pages/Signup'
+import Login from './pages/Login'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
 import NotFound from './pages/NotFound'
@@ -25,6 +26,7 @@ function App() {
         {/* Pages that don't share header/footer */}
         <Route element={<PublicOnly />}>
           <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Login />} />
         </Route>
 
         {/* Only visible when signed IN. Signed-out visitors are sent to /signup. */}
