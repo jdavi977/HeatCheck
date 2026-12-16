@@ -1,17 +1,15 @@
 
 /** Desktop header. On phones the links move to <BottomNav>. */
 export default function Header({
-  onAdd,
   onSignOut,
 }: {
-  onAdd: () => void;
   onSignOut: () => void;
 }) {
   return (
     <header className="topnav">
       <div className="topnav__inner">
         <div className="topnav__actions">
-          <button type="button" className="btn btn--primary topnav__add" onClick={onAdd}>
+          <button type="button" className="btn btn--primary topnav__add">
             Add action
           </button>
           <button type="button" className="icon-btn" aria-label="Reminders">
@@ -26,10 +24,10 @@ export default function Header({
   );
 }
 
-export function BottomNav({ onAdd }: { onAdd: () => void }) {
+export function BottomNav() {
   return (
     <nav aria-label="Primary" className="bottomnav">
-      <button type="button" className="bottomnav__add" aria-label="Add action" onClick={onAdd}>
+      <button type="button" className="bottomnav__add" aria-label="Add action">
       </button>
     </nav>
   );
