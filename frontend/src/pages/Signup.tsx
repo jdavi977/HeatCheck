@@ -1,16 +1,22 @@
 import { Link } from 'react-router'
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { signUp, MIN_PASSWORD_LENGTH } from '../lib/auth'
 import '../styles/auth.css'
 
 export default function Signup() {
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget)
+    if (submitting) return;
 
+    const formData = new FormData(event.currentTarget)
+    setMessage('')
+    setSubmitting(true)
+
+    try {
     const signUpAttempt = await signUp({
       email: String(formData.get('email')),
       password: String(formData.get('password')),
@@ -22,6 +28,9 @@ export default function Signup() {
     } else if (signUpAttempt.status === 'confirm_email') {
       setMessage('Check your email to confirm your account.')
     }
+  } finally {
+    setSubmitting(false)
+  }
   }
 
   return (
@@ -43,7 +52,7 @@ export default function Signup() {
         <p className="auth__lede">Track daily, weekly and monthly goals on a heatmap — and let a friend keep you honest.</p>
       </div>
 
-      <form className="form" id="signup-form" onSubmit={handleSubmit}>
+      <form className="form" id="signup-form" method="post" onSubmit={handleSubmit}>
         <div className="field">
           <label className="field__label" htmlFor="su-name">Name</label>
           <input className="input" id="su-name" name="name" type="text" autoComplete="name" placeholder="What friends call you" required />
@@ -59,8 +68,8 @@ export default function Signup() {
           <input className="input" id="su-password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={MIN_PASSWORD_LENGTH} required />
         </div>
 
-        <button className="btn btn--primary" type="submit">Create account</button>
-        {message}
+        <button className="btn btn--primary" type="submit" disabled={submitting}>Create account</button>
+        {message && <p className="form__message" role="alert">{message}</p>}
       </form>
     </main>
   )
