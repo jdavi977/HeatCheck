@@ -1,5 +1,6 @@
 
 /** Desktop header. On phones the links move to <BottomNav>. */
+// onSignOut is passed by RootLayout
 export default function Header({
   onSignOut,
 }: {

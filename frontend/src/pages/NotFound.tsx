@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <section>
       <h1>Page not found</h1>
-      <Link to="/">Back to home</Link>
+      <Link to="/">Back to app</Link>
     </section>
   )
 }

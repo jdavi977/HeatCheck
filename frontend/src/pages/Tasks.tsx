@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-export default function Home() {
+export default function Tasks() {
   return (
     <div className="page">
       <section className="today-head">
@@ -84,7 +84,7 @@ export default function Home() {
       <section className="stack">
         <div className="row-between">
           <h2>Pillars</h2>
-          <Link to="/dashboard" className="link-arrow">
+          <Link to="/heatmaps" className="link-arrow">
             All heatmaps
           </Link>
         </div>
@@ -105,7 +105,7 @@ export default function Home() {
               <button type="button" className="btn btn--text">
                 Add action
               </button>
-              <Link to="/dashboard" className="small-link">
+              <Link to="/heatmaps" className="small-link">
                 Open heatmap
               </Link>
             </div>
