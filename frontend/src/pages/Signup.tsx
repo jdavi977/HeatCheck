@@ -1,7 +1,29 @@
 import { Link } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { signUp, MIN_PASSWORD_LENGTH } from '../lib/auth'
 import '../styles/auth.css'
 
 export default function Signup() {
+  const [message, setMessage] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget)
+
+    const signUpAttempt = await signUp({
+      email: String(formData.get('email')),
+      password: String(formData.get('password')),
+      name: String(formData.get('name')),
+    })
+
+    if (signUpAttempt.status === 'error') {
+      setMessage(signUpAttempt.message)
+    } else if (signUpAttempt.status === 'confirm_email') {
+      setMessage('Check your email to confirm your account.')
+    }
+  }
+
   return (
     <main className="auth">
       <header className="auth__top">
@@ -21,7 +43,7 @@ export default function Signup() {
         <p className="auth__lede">Track daily, weekly and monthly goals on a heatmap — and let a friend keep you honest.</p>
       </div>
 
-      <form className="form" id="signup-form">
+      <form className="form" id="signup-form" onSubmit={handleSubmit}>
         <div className="field">
           <label className="field__label" htmlFor="su-name">Name</label>
           <input className="input" id="su-name" name="name" type="text" autoComplete="name" placeholder="What friends call you" required />
@@ -34,10 +56,11 @@ export default function Signup() {
 
         <div className="field">
           <label className="field__label" htmlFor="su-password">Password</label>
-          <input className="input" id="su-password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={8} required />
+          <input className="input" id="su-password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={MIN_PASSWORD_LENGTH} required />
         </div>
 
         <button className="btn btn--primary" type="submit">Create account</button>
+        {message}
       </form>
     </main>
   )

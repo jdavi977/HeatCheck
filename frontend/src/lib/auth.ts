@@ -29,6 +29,8 @@ import type { AuthError } from '@supabase/supabase-js';
 import { supabase } from './supabase.ts';
 
 export const MIN_PASSWORD_LENGTH = 8;
+const MAX_NAME_LENGTH = 50;
+const MAX_PASSWORD_BYTES = 72;
 
 export type AuthResult =
   | { status: 'signed_in' }
@@ -40,8 +42,6 @@ export interface SignUpInput {
   password: string;
   /** Optional. The trigger falls back to the email prefix when missing. */
   name?: string;
-  /** IANA name such as "Europe/Brussels". Supplied by the page. */
-  timezone: string;
   /** Where the confirmation link sends the user. Must be an allowed redirect URL. */
   redirectTo?: string;
 }
@@ -76,14 +76,28 @@ function fail(message: string): AuthResult {
   return { status: 'error', message };
 }
 
+
 export async function signUp(input: SignUpInput): Promise<AuthResult> {
   const email = input.email.trim();
   if (!email) return fail('Please enter your email address.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return fail('Please enter a valid email address.');
+    }
+
   if (input.password.length < MIN_PASSWORD_LENGTH) {
     return fail(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
   }
+  if (new TextEncoder().encode(input.password).length > MAX_PASSWORD_BYTES) {
+      return fail('Password is too long.');
+    }
 
   const name = input.name?.trim();
+
+  if (name && name.length > MAX_NAME_LENGTH) {
+      return fail(`Name must be ${MAX_NAME_LENGTH} characters or fewer.`);
+    }
+
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
   try {
     const { data, error } = await supabase.auth.signUp({
@@ -93,7 +107,7 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
         // These keys are read by the handle_new_user trigger. Keep them in sync.
         data: {
           ...(name ? { display_name: name } : {}),
-          timezone: input.timezone,
+          timezone: timezone,
         },
         emailRedirectTo: input.redirectTo,
       },
