@@ -15,7 +15,7 @@ import type { Session } from '@supabase/supabase-js';
 
 /** CHANGE THESE to match your real routes. */
 export const LOGIN_PATH = '/signup'; // your signup/login page (see App.tsx)
-export const DEFAULT_PATH = '/'; // where a signed-in user lands by default (Tasks)
+export const DEFAULT_PATH = '/'; // where a signed-in user lands by default (Home)
 
 export interface AuthContextValue {
   session: Session | null | undefined;

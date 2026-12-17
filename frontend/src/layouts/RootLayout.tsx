@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 import Header, { BottomNav } from '../components/Header'
 import { useAuth } from '../auth/authcontext'
+import '../styles/layout.css'
 
 export default function RootLayout() {
 
@@ -13,12 +14,12 @@ export default function RootLayout() {
     }
 
     return (
-        <>
+        <div className="app">
             <Header onSignOut={handleSignOut} />
-            <main>
+            <main className="app__main">
                 <Outlet />
             </main>
             <BottomNav />
-        </>
+        </div>
     )
 }

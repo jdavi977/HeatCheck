@@ -56,10 +56,10 @@
   height: 7px;
   border-radius: 2px;
 }
-.logo__mark .c1 { background: #4e2c20; }
-.logo__mark .c2 { background: #8f3d1d; }
-.logo__mark .c3 { background: #e2581d; }
-.logo__mark .c4 { background: #ff9f55; }
+.logo__mark .c1 { background: var(--heat-1); }
+.logo__mark .c2 { background: var(--heat-2); }
+.logo__mark .c3 { background: var(--heat-3); }
+.logo__mark .c4 { background: var(--heat-4); }
 .logo__word {
   font-family: var(--font-display);
   font-weight: 700;
@@ -67,8 +67,9 @@
   letter-spacing: -0.02em;
 }
 
-/* ---------- Buttons & links ---------- */
-.btn {
+/* ---------- Buttons & links ----------
+   Scoped to .auth so they win over the shared .btn in components.css. */
+.auth .btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,22 +81,22 @@
   font-size: 17px;
   text-decoration: none;
 }
-.btn--primary {
+.auth .btn--primary {
   background: var(--accent);
   color: var(--accent-ink);
 }
-.btn--primary:hover {
-  background: #ff9a55;
+.auth .btn--primary:hover {
+  background: var(--done-ink);
   color: var(--accent-ink);
 }
-.btn--outline {
+.auth .btn--outline {
   min-height: 52px;
   border-color: var(--line-strong);
   color: var(--text);
   font-weight: 600;
   font-size: 16px;
 }
-.btn--outline:hover {
+.auth .btn--outline:hover {
   background: var(--surface);
   color: var(--text);
 }
@@ -148,7 +149,7 @@
 .input:focus {
   border-color: var(--accent);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.25);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 /* "New here?" divider */
