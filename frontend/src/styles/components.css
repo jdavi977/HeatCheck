@@ -1,5 +1,5 @@
-/* Shared building blocks used across pages: page header, cards, tags, checkboxes,
-   buttons and collapsible sections. Imported once in main.tsx. */
+/* Shared building blocks used across pages: page header, sections, cards, tags,
+   checkboxes, buttons, collapsible sections and segmented tabs. Imported once in main.tsx. */
 
 /* ---------- Page header ---------- */
 .page-head {
@@ -26,6 +26,16 @@
   font-weight: 600;
 }
 
+/* ---------- Sections (Tasks, Heatmaps) ---------- */
+.section { display: flex; flex-direction: column; gap: 8px; }
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* ---------- Cards ---------- */
 .card {
   background: var(--surface);
@@ -34,6 +44,15 @@
 }
 .card--lg { border-radius: var(--radius-lg); }
 .card--pad { padding: var(--pad); }
+
+/* Several rows in one card (Tasks overdue list, Heatmaps task list) */
+.task-group {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.task-group > li + li { border-top: 1px solid var(--line-soft); }
 
 /* ---------- Tag chips ---------- */
 .tag {
@@ -104,7 +123,31 @@
 .collapse__icon--done { color: var(--done); }
 .collapse__icon--muted { color: var(--muted); }
 .collapse__chevron { color: var(--muted); transition: transform 0.2s ease; }
-.collapse__toggle[aria-expanded="true"] .collapse__chevron { transform: rotate(180deg); }
+/* Also used by other expandable rows (Heatmaps task rows) */
+[aria-expanded="true"] > .collapse__chevron { transform: rotate(180deg); }
 .collapse__body { border-top: 1px solid var(--line); }
 .collapse__body[hidden] { display: none; }
 .collapse__empty { padding: 14px var(--pad); font-size: 14px; color: var(--muted); }
+
+/* ---------- Segmented tabs (Tasks: Daily / Weekly / Monthly, Heatmaps: pillars) ---------- */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--track);
+}
+.segmented__tab {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.segmented__tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
