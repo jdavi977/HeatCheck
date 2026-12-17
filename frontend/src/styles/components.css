@@ -1,0 +1,110 @@
+/* Shared building blocks used across pages: page header, cards, tags, checkboxes,
+   buttons and collapsible sections. Imported once in main.tsx. */
+
+/* ---------- Page header ---------- */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.page-head__titles { display: flex; flex-direction: column; gap: 2px; }
+.page-head__date { font-size: 14px; color: var(--muted); }
+.page-head__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.card--lg { border-radius: var(--radius-lg); }
+.card--pad { padding: var(--pad); }
+
+/* ---------- Tag chips ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tag--lg { height: 22px; padding: 0 8px; font-size: 13px; font-weight: 700; }
+.tag--health   { background: var(--tag-health-bg);   color: var(--tag-health-fg); }
+.tag--learning { background: var(--tag-learning-bg); color: var(--tag-learning-fg); }
+.tag--personal { background: var(--tag-personal-bg); color: var(--tag-personal-fg); }
+.tag--social   { background: var(--tag-social-bg);   color: var(--tag-social-fg); }
+.tag--work     { background: var(--tag-work-bg);     color: var(--tag-work-fg); }
+
+/* ---------- Checkbox (outline shows status) ---------- */
+.check {
+  flex: none;
+  width: 26px; height: 26px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--later);
+  display: grid;
+  place-items: center;
+}
+.check--due     { border-color: var(--due); }
+.check--overdue { border-color: var(--overdue); }
+.check--later   { border-color: var(--later); }
+.check--missed  { border-color: var(--missed); }
+.check--done    { border-color: var(--done); background: var(--done); color: var(--on-done); }
+.check--sm { width: 11px; height: 11px; border-radius: 3px; border-width: 2px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn--primary { background: var(--btn-bg); color: var(--btn-fg); }
+.btn--ghost   { background: var(--surface); color: var(--text); border-color: var(--btn-line); font-weight: 600; }
+.btn--danger  { background: var(--surface); color: var(--danger-ink); border: 1.5px solid var(--overdue); min-height: 50px; border-radius: var(--radius-md); }
+.btn--block   { width: 100%; }
+
+/* ---------- Collapsible section (Finished tasks, Past goals, New goal) ---------- */
+.collapse { overflow: hidden; }
+.collapse__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 var(--pad);
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.collapse__label { flex: 1; font-weight: 600; }
+.collapse__icon--done { color: var(--done); }
+.collapse__icon--muted { color: var(--muted); }
+.collapse__chevron { color: var(--muted); transition: transform 0.2s ease; }
+.collapse__toggle[aria-expanded="true"] .collapse__chevron { transform: rotate(180deg); }
+.collapse__body { border-top: 1px solid var(--line); }
+.collapse__body[hidden] { display: none; }
+.collapse__empty { padding: 14px var(--pad); font-size: 14px; color: var(--muted); }

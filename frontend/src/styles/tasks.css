@@ -1,0 +1,110 @@
+/* Tasks (Today) page. Imported by pages/Tasks.tsx. */
+
+/* ---------- Task rows (Today) ---------- */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.section-title__icon { color: var(--overdue); }
+.section { display: flex; flex-direction: column; gap: 8px; }
+
+.task {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.task__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.task__name { font-weight: 500; }
+.task__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.task__meta--strong { color: var(--text); }
+
+/* One task per card (cadence list) */
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-list .task {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Several tasks in one card (overdue list) */
+.task-group {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.task-group > li + li { border-top: 1px solid var(--line-soft); }
+.task-group .task { min-height: 60px; padding: 8px 14px; }
+
+/* Finished rows */
+.task--finished { min-height: 52px; padding: 6px var(--pad); color: var(--muted); }
+.task--finished .task__name { text-decoration: line-through; font-weight: 400; }
+.task__sub { font-size: 12px; }
+.task__undo { font-size: 12px; }
+.collapse__body > li + li { border-top: 1px solid var(--line); }
+
+/* ---------- Progress ---------- */
+.progress-card { display: flex; flex-direction: column; gap: 8px; padding: 14px var(--pad); }
+.progress-card__row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.progress-card__label { font-weight: 600; }
+.streak { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+
+.bar { display: block; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.bar__fill { display: block; height: 100%; border-radius: 4px; background: var(--done); transition: width 0.3s ease; }
+
+/* ---------- Segmented tabs (Daily / Weekly / Monthly) ---------- */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--track);
+}
+.segmented__tab {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.segmented__tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Status message ---------- */
+.all-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--pad);
+}
+.all-done__icon {
+  flex: none;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--done);
+  color: var(--on-done);
+  display: grid;
+  place-items: center;
+}
+.all-done[hidden] { display: none; }
