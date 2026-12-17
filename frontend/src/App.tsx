@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router'
 import RootLayout from './layouts/RootLayout'
 import Signup from './pages/Signup'
 import Login from './pages/Login'
+import Home from './pages/Home'
 import Tasks from './pages/Tasks'
 import Heatmaps from './pages/Heatmaps'
 import NotFound from './pages/NotFound'
@@ -34,7 +35,8 @@ function App() {
           {/* Pages that share header/footer */}
           {/* Make layout in /layouts */}
           <Route element={<RootLayout />}>
-            <Route index element={<Tasks />} />
+            <Route index element={<Home />} />
+            <Route path="tasks" element={<Tasks />} />
             <Route path="heatmaps" element={<Heatmaps />} />
             {/* Catch-all for URLs that match nothing above. Kept inside RequireAuth so
                 signed-out visitors are redirected instead of seeing a public 404. */}
