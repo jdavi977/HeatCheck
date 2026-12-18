@@ -1,4 +1,4 @@
-# habit_heatmap_tracking
+# HeatCheck
 
 A habit tracker that shows your progress as a heatmap. Built with React +
 TypeScript (Vite) and Supabase (Postgres + Auth).
@@ -43,13 +43,3 @@ npm run dev                      # http://localhost:5173
 - **Python tooling:** `uv add --dev <pkg>`. Don't use `pip install`.
 
 Commit `package-lock.json` and `uv.lock` so everyone gets the same versions.
-
-## Troubleshooting
-
-- **`uv: command not found`**: open a new terminal after installing uv.
-- **PowerShell: "running scripts is disabled"**: run
-  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
-- **Prefer an activated venv?** `source .venv/bin/activate` (macOS/Linux),
-  `.venv\Scripts\Activate.ps1` (PowerShell), or
-  `source .venv/Scripts/activate` (Git Bash). After that, you can leave
-  off `uv run`.

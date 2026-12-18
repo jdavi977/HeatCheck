@@ -1,7 +1,7 @@
 [project]
-name = "habit-heatmap-tracking"
+name = "heatcheck"
 version = "0.1.0"
-description = "Habit heatmap tracker: React frontend + Supabase backend."
+description = "HeatCheck, a habit heatmap tracker: React frontend + Supabase backend."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = []

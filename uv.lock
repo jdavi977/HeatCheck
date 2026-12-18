@@ -30,7 +30,7 @@ wheels = [
 ]
 
 [[package]]
-name = "habit-heatmap-tracking"
+name = "heatcheck"
 version = "0.1.0"
 source = { virtual = "." }
 

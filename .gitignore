@@ -2,3 +2,5 @@
 .venv/
 __pycache__/
 heatmap-frontend
+supabase/.temp/
+supabase/.branches/
