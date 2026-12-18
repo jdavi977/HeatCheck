@@ -127,3 +127,13 @@ export function FriendsIcon() {
     </svg>
   );
 }
+
+export function LogoutIcon({ className }: IconProps) {
+  return (
+    <svg width={16} height={16} viewBox="0 0 24 24" className={className} {...stroke} strokeWidth={2.2}>
+      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+      <path d="M10 16l-4-4 4-4" />
+      <path d="M6 12h10" />
+    </svg>
+  );
+}

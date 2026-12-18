@@ -4,12 +4,20 @@ import {
   CirclePlusIcon,
   FlameIcon,
   HistoryIcon,
+  LogoutIcon,
   TargetIcon,
 } from '../components/icons';
 import '../styles/home.css';
+import { useAuth } from '../auth/authcontext'
 
 /* Static markup with hardcoded sample data. */
 export default function Home() {
+    const { signOut } = useAuth()
+    const handleSignOut = async () => {
+        const error = await signOut()
+        if (error) window.alert(error) // placeholder: swap for your own message/toast UI
+    }
+
   return (
     <>
       <header className="page-head">
@@ -17,8 +25,9 @@ export default function Home() {
           <span className="page-head__date">Saturday, October 17</span>
           <h1 className="page-head__title">Hi, J</h1>
         </div>
-        <button className="avatar" type="button" aria-label="Account">
-          J
+        <button className="logout" type="button" onClick={handleSignOut}>
+          <LogoutIcon />
+          Log out
         </button>
       </header>
 

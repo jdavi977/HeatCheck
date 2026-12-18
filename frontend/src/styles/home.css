@@ -1,5 +1,22 @@
 /* Home page. Imported by pages/Home.tsx. */
 
+/* ---------- Home: log out button (header) ---------- */
+.logout {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  border: 1px solid var(--btn-line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.logout:hover { background: var(--bg); }
+
 /* ---------- Home: lead goal card ---------- */
 .goal { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
 .goal__eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
