@@ -16,3 +16,14 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
+
+  # Frontend: uses the Prettier installed in frontend/node_modules
+  # (run `npm ci` in frontend/ first), so its version matches package.json.
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        entry: frontend/node_modules/.bin/prettier --write --ignore-unknown --ignore-path frontend/.prettierignore
+        language: system
+        files: ^frontend/
+        types: [text]

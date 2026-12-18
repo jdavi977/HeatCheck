@@ -8,8 +8,15 @@
   justify-content: space-between;
   gap: 12px;
 }
-.page-head__titles { display: flex; flex-direction: column; gap: 2px; }
-.page-head__date { font-size: 14px; color: var(--muted); }
+.page-head__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.page-head__date {
+  font-size: 14px;
+  color: var(--muted);
+}
 .page-head__title {
   font-family: var(--font-display);
   font-weight: 700;
@@ -19,7 +26,8 @@
 }
 
 .avatar {
-  width: 44px; height: 44px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -27,7 +35,11 @@
 }
 
 /* ---------- Sections (Tasks, Heatmaps) ---------- */
-.section { display: flex; flex-direction: column; gap: 8px; }
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .section-title {
   display: flex;
   align-items: center;
@@ -42,8 +54,12 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
 }
-.card--lg { border-radius: var(--radius-lg); }
-.card--pad { padding: var(--pad); }
+.card--lg {
+  border-radius: var(--radius-lg);
+}
+.card--pad {
+  padding: var(--pad);
+}
 
 /* Several rows in one card (Tasks overdue list, Heatmaps task list) */
 .task-group {
@@ -52,7 +68,9 @@
   border-radius: var(--radius-md);
   overflow: hidden;
 }
-.task-group > li + li { border-top: 1px solid var(--line-soft); }
+.task-group > li + li {
+  border-top: 1px solid var(--line-soft);
+}
 
 /* ---------- Tag chips ---------- */
 .tag {
@@ -65,28 +83,66 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.tag--lg { height: 22px; padding: 0 8px; font-size: 13px; font-weight: 700; }
-.tag--health   { background: var(--tag-health-bg);   color: var(--tag-health-fg); }
-.tag--learning { background: var(--tag-learning-bg); color: var(--tag-learning-fg); }
-.tag--personal { background: var(--tag-personal-bg); color: var(--tag-personal-fg); }
-.tag--social   { background: var(--tag-social-bg);   color: var(--tag-social-fg); }
-.tag--work     { background: var(--tag-work-bg);     color: var(--tag-work-fg); }
+.tag--lg {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tag--health {
+  background: var(--tag-health-bg);
+  color: var(--tag-health-fg);
+}
+.tag--learning {
+  background: var(--tag-learning-bg);
+  color: var(--tag-learning-fg);
+}
+.tag--personal {
+  background: var(--tag-personal-bg);
+  color: var(--tag-personal-fg);
+}
+.tag--social {
+  background: var(--tag-social-bg);
+  color: var(--tag-social-fg);
+}
+.tag--work {
+  background: var(--tag-work-bg);
+  color: var(--tag-work-fg);
+}
 
 /* ---------- Checkbox (outline shows status) ---------- */
 .check {
   flex: none;
-  width: 26px; height: 26px;
+  width: 26px;
+  height: 26px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--later);
   display: grid;
   place-items: center;
 }
-.check--due     { border-color: var(--due); }
-.check--overdue { border-color: var(--overdue); }
-.check--later   { border-color: var(--later); }
-.check--missed  { border-color: var(--missed); }
-.check--done    { border-color: var(--done); background: var(--done); color: var(--on-done); }
-.check--sm { width: 11px; height: 11px; border-radius: 3px; border-width: 2px; }
+.check--due {
+  border-color: var(--due);
+}
+.check--overdue {
+  border-color: var(--overdue);
+}
+.check--later {
+  border-color: var(--later);
+}
+.check--missed {
+  border-color: var(--missed);
+}
+.check--done {
+  border-color: var(--done);
+  background: var(--done);
+  color: var(--on-done);
+}
+.check--sm {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border-width: 2px;
+}
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -101,13 +157,31 @@
   font-weight: 700;
   text-decoration: none;
 }
-.btn--primary { background: var(--btn-bg); color: var(--btn-fg); }
-.btn--ghost   { background: var(--surface); color: var(--text); border-color: var(--btn-line); font-weight: 600; }
-.btn--danger  { background: var(--surface); color: var(--danger-ink); border: 1.5px solid var(--overdue); min-height: 50px; border-radius: var(--radius-md); }
-.btn--block   { width: 100%; }
+.btn--primary {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+.btn--ghost {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--btn-line);
+  font-weight: 600;
+}
+.btn--danger {
+  background: var(--surface);
+  color: var(--danger-ink);
+  border: 1.5px solid var(--overdue);
+  min-height: 50px;
+  border-radius: var(--radius-md);
+}
+.btn--block {
+  width: 100%;
+}
 
 /* ---------- Collapsible section (Finished tasks, Past goals, New goal) ---------- */
-.collapse { overflow: hidden; }
+.collapse {
+  overflow: hidden;
+}
 .collapse__toggle {
   width: 100%;
   display: flex;
@@ -119,15 +193,35 @@
   background: transparent;
   text-align: left;
 }
-.collapse__label { flex: 1; font-weight: 600; }
-.collapse__icon--done { color: var(--done); }
-.collapse__icon--muted { color: var(--muted); }
-.collapse__chevron { color: var(--muted); transition: transform 0.2s ease; }
+.collapse__label {
+  flex: 1;
+  font-weight: 600;
+}
+.collapse__icon--done {
+  color: var(--done);
+}
+.collapse__icon--muted {
+  color: var(--muted);
+}
+.collapse__chevron {
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
 /* Also used by other expandable rows (Heatmaps task rows) */
-[aria-expanded="true"] > .collapse__chevron { transform: rotate(180deg); }
-.collapse__body { border-top: 1px solid var(--line); }
-.collapse__body[hidden] { display: none; }
-.collapse__empty { padding: 14px var(--pad); font-size: 14px; color: var(--muted); }
+[aria-expanded='true'] > .collapse__chevron {
+  transform: rotate(180deg);
+}
+.collapse__body {
+  border-top: 1px solid var(--line);
+}
+.collapse__body[hidden] {
+  display: none;
+}
+.collapse__empty {
+  padding: 14px var(--pad);
+  font-size: 14px;
+  color: var(--muted);
+}
 
 /* ---------- Segmented tabs (Tasks: Daily / Weekly / Monthly, Heatmaps: pillars) ---------- */
 .segmented {
@@ -146,7 +240,7 @@
   color: var(--muted);
   font-weight: 600;
 }
-.segmented__tab[aria-selected="true"] {
+.segmented__tab[aria-selected='true'] {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-sm);

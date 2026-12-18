@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link } from 'react-router';
 
 export default function NotFound() {
   return (
@@ -6,5 +6,5 @@ export default function NotFound() {
       <h1>Page not found</h1>
       <Link to="/">Back to app</Link>
     </section>
-  )
+  );
 }

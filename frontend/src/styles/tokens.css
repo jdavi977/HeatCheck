@@ -5,21 +5,21 @@
  */
 :root {
   /* Surfaces & text */
-  --bg: #F7F7F5;
-  --surface: #FFFFFF;
-  --text: #1F2328;
-  --text-2: #4B5563;        /* secondary body text (auth pages) */
-  --muted: #6B7280;
-  --faint: #6B7280;
-  --line: #E6E8EB;          /* card borders */
-  --line-soft: #F0F1F3;     /* dividers inside cards */
-  --line-strong: #D5D8DD;   /* input and outline-button borders */
-  --track: #EEF0F2;         /* progress tracks, segmented control */
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --text-2: #4b5563; /* secondary body text (auth pages) */
+  --muted: #6b7280;
+  --faint: #6b7280;
+  --line: #e6e8eb; /* card borders */
+  --line-soft: #f0f1f3; /* dividers inside cards */
+  --line-strong: #d5d8dd; /* input and outline-button borders */
+  --track: #eef0f2; /* progress tracks, segmented control */
 
   /* Accent: teal means "done" only */
-  --done: #0F9D8A;
-  --done-ink: #0B7A6A;      /* teal used as text (passes 4.5:1) */
-  --on-done: #FFFFFF;
+  --done: #0f9d8a;
+  --done-ink: #0b7a6a; /* teal used as text (passes 4.5:1) */
+  --on-done: #ffffff;
 
   /* Auth pages' primary button and links use the same teal */
   --accent: var(--done);
@@ -29,33 +29,44 @@
   --accent-ring: rgba(15, 157, 138, 0.25);
 
   /* Attention: checkbox outlines only, never whole rows */
-  --due: #F2A93B;
-  --overdue: #E0694F;
-  --missed: #D9DCE1;        /* grey, never red */
-  --later: #8A9099;         /* not due yet (passes 3:1 on white) */
-  --danger-ink: #A63D26;    /* text on the "stop goal" button */
-  --danger-bg: #FDF1EE;
-  --danger-line: #F3C9BE;
+  --due: #f2a93b;
+  --overdue: #e0694f;
+  --missed: #d9dce1; /* grey, never red */
+  --later: #8a9099; /* not due yet (passes 3:1 on white) */
+  --danger-ink: #a63d26; /* text on the "stop goal" button */
+  --danger-bg: #fdf1ee;
+  --danger-line: #f3c9be;
 
   /* Buttons stay neutral */
-  --btn-bg: #1F2328;
-  --btn-fg: #FFFFFF;
-  --btn-line: #D5D8DD;
+  --btn-bg: #1f2328;
+  --btn-fg: #ffffff;
+  --btn-line: #d5d8dd;
 
   /* Category tags: pale chip, dark text in the same hue */
-  --tag-health-bg: #FBF0DF;   --tag-health-fg: #7A4A08;
-  --tag-learning-bg: #E4F3FA; --tag-learning-fg: #1B5E80;
-  --tag-personal-bg: #F2EAF9; --tag-personal-fg: #62398F;
-  --tag-social-bg: #FAEAF2;   --tag-social-fg: #8A2E5D;
-  --tag-work-bg: #E7EEF9;     --tag-work-fg: #2C4F8F;
+  --tag-health-bg: #fbf0df;
+  --tag-health-fg: #7a4a08;
+  --tag-learning-bg: #e4f3fa;
+  --tag-learning-fg: #1b5e80;
+  --tag-personal-bg: #f2eaf9;
+  --tag-personal-fg: #62398f;
+  --tag-social-bg: #faeaf2;
+  --tag-social-fg: #8a2e5d;
+  --tag-work-bg: #e7eef9;
+  --tag-work-fg: #2c4f8f;
 
   /* Heatmap ramp (light → dark), for the heatmap pages */
-  --heat-0: #EEF0F2; --heat-1: #C9EEE6; --heat-2: #7FD6C4; --heat-3: #2DB49B; --heat-4: #0B7A6A;
+  --heat-0: #eef0f2;
+  --heat-1: #c9eee6;
+  --heat-2: #7fd6c4;
+  --heat-3: #2db49b;
+  --heat-4: #0b7a6a;
 
   /* Type */
-  --font-body: "Geist", "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --font-body:
+    'Geist', 'Helvetica Neue', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:
+    'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
 
   /* Shape & spacing */
   --radius-lg: 20px;
@@ -63,7 +74,7 @@
   --radius-sm: 8px;
   --gap: 16px;
   --pad: 16px;
-  --tap: 48px;              /* minimum touch target */
+  --tap: 48px; /* minimum touch target */
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.08);
 
   /* Layout */
@@ -75,38 +86,47 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #15171A;
-    --surface: #1E2125;
-    --text: #E8EAED;
-    --text-2: #C4C8CE;
-    --muted: #9AA0A6;
-    --faint: #9AA0A6;
-    --line: #2C3036;
-    --line-soft: #262A2F;
-    --line-strong: #3A3F46;
-    --track: #25292E;
+    --bg: #15171a;
+    --surface: #1e2125;
+    --text: #e8eaed;
+    --text-2: #c4c8ce;
+    --muted: #9aa0a6;
+    --faint: #9aa0a6;
+    --line: #2c3036;
+    --line-soft: #262a2f;
+    --line-strong: #3a3f46;
+    --track: #25292e;
 
-    --done: #2EC4A9;
-    --done-ink: #2EC4A9;
-    --on-done: #0E1A17;
+    --done: #2ec4a9;
+    --done-ink: #2ec4a9;
+    --on-done: #0e1a17;
     --accent-ring: rgba(46, 196, 169, 0.3);
 
-    --later: #7A8088;
-    --danger-ink: #F09A85;
-    --danger-bg: #2A1D1A;
-    --danger-line: #5A3027;
+    --later: #7a8088;
+    --danger-ink: #f09a85;
+    --danger-bg: #2a1d1a;
+    --danger-line: #5a3027;
 
-    --btn-bg: #E8EAED;
-    --btn-fg: #15171A;
-    --btn-line: #3A3F46;
+    --btn-bg: #e8eaed;
+    --btn-fg: #15171a;
+    --btn-line: #3a3f46;
 
-    --tag-health-bg: #3A2D1A;   --tag-health-fg: #F0B65C;
-    --tag-learning-bg: #1B3442; --tag-learning-fg: #8DD0F0;
-    --tag-personal-bg: #2E2440; --tag-personal-fg: #C9A8EE;
-    --tag-social-bg: #3A2232;   --tag-social-fg: #F0A3C8;
-    --tag-work-bg: #1D2A40;     --tag-work-fg: #9DBAF0;
+    --tag-health-bg: #3a2d1a;
+    --tag-health-fg: #f0b65c;
+    --tag-learning-bg: #1b3442;
+    --tag-learning-fg: #8dd0f0;
+    --tag-personal-bg: #2e2440;
+    --tag-personal-fg: #c9a8ee;
+    --tag-social-bg: #3a2232;
+    --tag-social-fg: #f0a3c8;
+    --tag-work-bg: #1d2a40;
+    --tag-work-fg: #9dbaf0;
 
-    --heat-0: #25292E; --heat-1: #16332E; --heat-2: #1E5E52; --heat-3: #26957F; --heat-4: #2EC4A9;
+    --heat-0: #25292e;
+    --heat-1: #16332e;
+    --heat-2: #1e5e52;
+    --heat-3: #26957f;
+    --heat-4: #2ec4a9;
 
     --shadow-sm: none;
     color-scheme: dark;

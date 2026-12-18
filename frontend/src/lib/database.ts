@@ -1,21 +1,23 @@
-import { supabase } from "./supabase";
+import { supabase } from './supabase';
 
 type Frequency = 'daily' | 'weekly' | 'monthly';
 
 export const getActionsByFrequency = async (
   goalId: string,
-  frequency: Frequency
+  frequency: Frequency,
 ) => {
   const { data, error } = await supabase
     .from('actions')
-    .select(`
+    .select(
+      `
       frequency,
       difficulty,
       action_title:title,
       pillar:pillars!inner (
         title
       )
-    `)
+    `,
+    )
     .eq('pillars.goal_id', goalId)
     .eq('frequency', frequency);
 
@@ -27,13 +29,15 @@ export const getActionsByFrequency = async (
 export const getLeadGoal = async (seasonId: string) => {
   const { data, error } = await supabase
     .from('lead_goals')
-    .select(`
+    .select(
+      `
       title,
       center_statement,
       season:seasons!inner (
         name
       )
-    `)
+    `,
+    )
     .eq('season_id', seasonId);
 
   if (error) throw error;

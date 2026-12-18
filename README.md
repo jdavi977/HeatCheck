@@ -15,13 +15,6 @@ notes/      Research and planning docs
 - [uv](https://docs.astral.sh/uv/) for the Python tooling (Ruff, pre-commit).
   It installs Python 3.13 for you.
 
-```bash
-# Install uv: Windows (PowerShell)
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-# Install uv: macOS / Linux
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
 ## Quick start
 
 ```bash
@@ -35,14 +28,14 @@ npm run dev                      # http://localhost:5173
 
 ## Commands
 
-| Where       | Command                 | What it does                |
-| ----------- | ----------------------- | --------------------------- |
-| `frontend/` | `npm run dev`           | Start the dev server        |
-| `frontend/` | `npm run build`         | Type-check and build        |
-| `frontend/` | `npm run preview`       | Serve the production build  |
-| `frontend/` | `npm run lint`          | Lint with oxlint            |
-| repo root   | `uv run ruff format .`  | Format Python               |
-| repo root   | `uv run ruff check . --fix` | Lint Python             |
+| Where       | Command                     | What it does                  |
+| ----------- | --------------------------- | ----------------------------- |
+| `frontend/` | `npm run dev`               | Start the dev server          |
+| `frontend/` | `npm run format`            | Format with Prettier          |
+| `frontend/` | `npm run format:check`      | Check formatting (no changes) |
+| `frontend/` | `npm run lint`              | Lint with oxlint              |
+| repo root   | `uv run ruff format .`      | Format Python                 |
+| repo root   | `uv run ruff check . --fix` | Lint Python                   |
 
 ## Adding dependencies
 

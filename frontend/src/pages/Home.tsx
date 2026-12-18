@@ -8,15 +8,15 @@ import {
   TargetIcon,
 } from '../components/icons';
 import '../styles/home.css';
-import { useAuth } from '../auth/authcontext'
+import { useAuth } from '../auth/AuthContext';
 
 /* Static markup with hardcoded sample data. */
 export default function Home() {
-    const { signOut } = useAuth()
-    const handleSignOut = async () => {
-        const error = await signOut()
-        if (error) window.alert(error) // placeholder: swap for your own message/toast UI
-    }
+  const { signOut } = useAuth();
+  const handleSignOut = async () => {
+    const error = await signOut();
+    if (error) window.alert(error); // placeholder: swap for your own message/toast UI
+  };
 
   return (
     <>
@@ -42,9 +42,17 @@ export default function Home() {
         <span className="goal__meta">Day 41 · started Sep 7</span>
       </section>
 
-      <section className="card card--lg today-sum" aria-labelledby="today-label">
+      <section
+        className="card card--lg today-sum"
+        aria-labelledby="today-label"
+      >
         {/* 2 of 5 = 40%. Ring circumference is 2π × 47 ≈ 295.3, so 40% ≈ 118.1. */}
-        <svg className="ring" viewBox="0 0 112 112" role="img" aria-label="2 of 5 daily tasks done">
+        <svg
+          className="ring"
+          viewBox="0 0 112 112"
+          role="img"
+          aria-label="2 of 5 daily tasks done"
+        >
           <circle className="ring__track" cx="56" cy="56" r="47" />
           <circle
             className="ring__fill"
@@ -64,27 +72,43 @@ export default function Home() {
           </h2>
           <span className="today-sum__count">2 of 5 done</span>
           <span className="today-sum__left">
-            <span className="check check--sm check--overdue" aria-hidden="true" />1 overdue · 3 left
+            <span
+              className="check check--sm check--overdue"
+              aria-hidden="true"
+            />
+            1 overdue · 3 left
           </span>
         </div>
       </section>
 
       <nav className="pillars" aria-label="Pillars">
-        <Link className="pillar" to="/heatmaps#body" aria-label="Body pillar, 18-day streak">
+        <Link
+          className="pillar"
+          to="/heatmaps#body"
+          aria-label="Body pillar, 18-day streak"
+        >
           <span className="tag tag--lg tag--health">Body</span>
           <span className="pillar__streak">
             <FlameIcon size={13} />
             18-day streak
           </span>
         </Link>
-        <Link className="pillar" to="/heatmaps#mind" aria-label="Mind pillar, 9-day streak">
+        <Link
+          className="pillar"
+          to="/heatmaps#mind"
+          aria-label="Mind pillar, 9-day streak"
+        >
           <span className="tag tag--lg tag--learning">Mind</span>
           <span className="pillar__streak">
             <FlameIcon size={13} />
             9-day streak
           </span>
         </Link>
-        <Link className="pillar" to="/heatmaps#craft" aria-label="Craft pillar, 4-day streak">
+        <Link
+          className="pillar"
+          to="/heatmaps#craft"
+          aria-label="Craft pillar, 4-day streak"
+        >
           <span className="tag tag--lg tag--personal">Craft</span>
           <span className="pillar__streak">
             <FlameIcon size={13} />
@@ -94,7 +118,12 @@ export default function Home() {
       </nav>
 
       <section className="card collapse">
-        <button className="collapse__toggle" type="button" aria-expanded="false" aria-controls="past-goals">
+        <button
+          className="collapse__toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="past-goals"
+        >
           <HistoryIcon className="collapse__icon--muted" />
           <span className="collapse__label">Past goals</span>
           <ChevronIcon className="collapse__chevron" />
@@ -125,7 +154,12 @@ export default function Home() {
       </section>
 
       <section className="card collapse">
-        <button className="collapse__toggle" type="button" aria-expanded="false" aria-controls="new-goal">
+        <button
+          className="collapse__toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="new-goal"
+        >
           <CirclePlusIcon />
           <span className="collapse__label">Start a new lead goal</span>
           <ChevronIcon className="collapse__chevron" />

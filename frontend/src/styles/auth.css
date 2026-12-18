@@ -5,7 +5,8 @@
 .auth {
   max-width: 440px;
   margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) 20px
+    max(24px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -45,7 +46,9 @@
   color: var(--text);
   text-decoration: none;
 }
-.logo:hover { color: var(--text); }
+.logo:hover {
+  color: var(--text);
+}
 .logo__mark {
   display: grid;
   grid-template-columns: repeat(3, 7px);
@@ -56,10 +59,18 @@
   height: 7px;
   border-radius: 2px;
 }
-.logo__mark .c1 { background: var(--heat-1); }
-.logo__mark .c2 { background: var(--heat-2); }
-.logo__mark .c3 { background: var(--heat-3); }
-.logo__mark .c4 { background: var(--heat-4); }
+.logo__mark .c1 {
+  background: var(--heat-1);
+}
+.logo__mark .c2 {
+  background: var(--heat-2);
+}
+.logo__mark .c3 {
+  background: var(--heat-3);
+}
+.logo__mark .c4 {
+  background: var(--heat-4);
+}
 .logo__word {
   font-family: var(--font-display);
   font-weight: 700;
@@ -124,7 +135,9 @@
   flex-direction: column;
   gap: 14px;
 }
-.form .btn--primary { margin-top: 4px; }
+.form .btn--primary {
+  margin-top: 4px;
+}
 
 .field {
   display: flex;

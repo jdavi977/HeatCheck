@@ -15,7 +15,7 @@
  * shown. The real protection is Row Level Security in the database.
  */
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { DEFAULT_PATH, LOGIN_PATH, useAuth } from './authcontext.ts';
+import { DEFAULT_PATH, LOGIN_PATH, useAuth } from './AuthContext';
 
 function Checking() {
   // Style .auth-checking in your CSS, or swap in your own spinner.
@@ -33,8 +33,13 @@ function Checking() {
 function safeDestination(state: unknown, fallback: string): string {
   const from = (state as { from?: unknown } | null)?.from;
   if (typeof from !== 'string') return fallback;
-  if (!from.startsWith('/') || from.startsWith('//') || from.startsWith('/\\')) return fallback;
-  if (from === LOGIN_PATH || from.startsWith(`${LOGIN_PATH}?`) || from.startsWith(`${LOGIN_PATH}#`)) {
+  if (!from.startsWith('/') || from.startsWith('//') || from.startsWith('/\\'))
+    return fallback;
+  if (
+    from === LOGIN_PATH ||
+    from.startsWith(`${LOGIN_PATH}?`) ||
+    from.startsWith(`${LOGIN_PATH}#`)
+  ) {
     return fallback;
   }
   return from;

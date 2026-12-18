@@ -1,22 +1,22 @@
-import { Routes, Route } from 'react-router'
-import RootLayout from './layouts/RootLayout'
-import Signup from './pages/Signup'
-import Login from './pages/Login'
-import Home from './pages/Home'
-import Tasks from './pages/Tasks'
-import Heatmaps from './pages/Heatmaps'
-import NotFound from './pages/NotFound'
-import { PublicOnly, RequireAuth } from './auth/RouteGuards'
+import { Routes, Route } from 'react-router';
+import RootLayout from './layouts/RootLayout';
+import Signup from './pages/Signup';
+import Login from './pages/Login';
+import Home from './pages/Home';
+import Tasks from './pages/Tasks';
+import Heatmaps from './pages/Heatmaps';
+import NotFound from './pages/NotFound';
+import { PublicOnly, RequireAuth } from './auth/RouteGuards';
 // import { useEffect } from "react";
-// import { season_creation } from "./lib/inserts";
+// import { seasonCreation } from "./lib/inserts";
 
 function App() {
   //  useEffect(() => {
   //       // Expose function to browser console
-  //       (window as any).season_creation = season_creation;
+  //       (window as any).seasonCreation = seasonCreation;
 
   //       return () => {
-  //           delete (window as any).season_creation;
+  //           delete (window as any).seasonCreation;
   //       };
   //   }, []);
 
@@ -45,7 +45,7 @@ function App() {
         </Route>
       </Routes>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

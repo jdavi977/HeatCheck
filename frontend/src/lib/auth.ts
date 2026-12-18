@@ -27,7 +27,7 @@
 import type { AuthError } from '@supabase/supabase-js';
 // ASSUMPTION: supabase.ts exports the client as a named export called `supabase`.
 // If yours is a default export or has another name, change this one line.
-import { supabase } from './supabase.ts';
+import { supabase } from './supabase';
 
 export const MIN_PASSWORD_LENGTH = 8;
 const MAX_NAME_LENGTH = 50;
@@ -78,27 +78,26 @@ function fail(message: string): AuthResult {
   return { status: 'error', message };
 }
 
-
 export async function signUp(input: SignUpInput): Promise<AuthResult> {
   const email = input.email.trim();
 
-  const problem = emailVerification(email)
-  if (problem !== null) return fail(problem)
+  const problem = emailVerification(email);
+  if (problem !== null) return fail(problem);
 
   if (input.password.length < MIN_PASSWORD_LENGTH) {
     return fail(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
   }
   if (new TextEncoder().encode(input.password).length > MAX_PASSWORD_BYTES) {
-      return fail('Password is too long.');
-    }
+    return fail('Password is too long.');
+  }
 
   const name = input.name.trim();
 
   if (name && name.length > MAX_NAME_LENGTH) {
-      return fail(`Name must be ${MAX_NAME_LENGTH} characters or fewer.`);
-    }
+    return fail(`Name must be ${MAX_NAME_LENGTH} characters or fewer.`);
+  }
 
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   try {
     const { data, error } = await supabase.auth.signUp({
@@ -128,8 +127,8 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
 export async function logIn(input: LogInInput): Promise<AuthResult> {
   const email = input.email.trim();
 
-  const problem = emailVerification(email)
-  if (problem !== null) fail(problem)
+  const problem = emailVerification(email);
+  if (problem !== null) fail(problem);
 
   const password = input.password;
   if (!password) return fail('Please enter your password.');
@@ -151,7 +150,7 @@ function emailVerification(email: string) {
   if (!email) return 'Please enter your email address.';
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return 'Please enter a valid email address.';
-    }
-  return null
+    return 'Please enter a valid email address.';
+  }
+  return null;
 }

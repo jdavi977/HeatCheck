@@ -15,11 +15,25 @@
   font-size: 14px;
   font-weight: 600;
 }
-.logout:hover { background: var(--bg); }
+.logout:hover {
+  background: var(--bg);
+}
 
 /* ---------- Home: lead goal card ---------- */
-.goal { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
-.goal__eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+}
+.goal__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
 .goal__title {
   font-family: var(--font-display);
   font-size: 24px;
@@ -28,21 +42,71 @@
   letter-spacing: -0.015em;
   text-wrap: pretty;
 }
-.goal__meta { font-size: 14px; color: var(--muted); }
+.goal__meta {
+  font-size: 14px;
+  color: var(--muted);
+}
 
 /* ---------- Home: today ring ---------- */
-.today-sum { display: flex; align-items: center; gap: 18px; padding: var(--pad); }
-.ring { flex: none; width: 104px; height: 104px; }
-.ring__track { fill: none; stroke: var(--track); stroke-width: 11; }
-.ring__fill { fill: none; stroke: var(--done); stroke-width: 11; stroke-linecap: round; transition: stroke-dasharray 0.3s ease; }
-.ring__text { fill: var(--text); font-family: var(--font-display); font-size: 24px; font-weight: 700; }
-.today-sum__text { display: flex; flex-direction: column; gap: 2px; }
-.today-sum__label { font-size: 14px; font-weight: 600; color: var(--muted); }
-.today-sum__count { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.1; }
-.today-sum__left { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.today-sum {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: var(--pad);
+}
+.ring {
+  flex: none;
+  width: 104px;
+  height: 104px;
+}
+.ring__track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 11;
+}
+.ring__fill {
+  fill: none;
+  stroke: var(--done);
+  stroke-width: 11;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
+}
+.ring__text {
+  fill: var(--text);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+}
+.today-sum__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.today-sum__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.today-sum__count {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.today-sum__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
 
 /* ---------- Home: pillar tiles ---------- */
-.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
 .pillar {
   display: flex;
   flex-direction: column;
@@ -54,7 +118,13 @@
   border: 1px solid var(--line);
   text-decoration: none;
 }
-.pillar__streak { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.pillar__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
 
 /* ---------- Home: past goals ---------- */
 .past-goal {
@@ -64,20 +134,67 @@
   gap: 12px;
   padding: 12px var(--pad);
 }
-.past-goal + .past-goal { border-top: 1px solid var(--line); }
-.past-goal__text { display: flex; flex-direction: column; min-width: 0; }
-.past-goal__name { font-size: 15px; font-weight: 500; }
-.past-goal__dates { font-size: 13px; color: var(--muted); }
-.outcome { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.outcome::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--missed); }
-.outcome--reached { color: var(--done-ink); }
-.outcome--reached::before { background: var(--done); }
-.outcome--partly::before { background: var(--heat-2); }
+.past-goal + .past-goal {
+  border-top: 1px solid var(--line);
+}
+.past-goal__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.past-goal__name {
+  font-size: 15px;
+  font-weight: 500;
+}
+.past-goal__dates {
+  font-size: 13px;
+  color: var(--muted);
+}
+.outcome {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.outcome::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--missed);
+}
+.outcome--reached {
+  color: var(--done-ink);
+}
+.outcome--reached::before {
+  background: var(--done);
+}
+.outcome--partly::before {
+  background: var(--heat-2);
+}
 
 /* ---------- Home: start a new lead goal ---------- */
-.new-goal { display: flex; flex-direction: column; gap: 14px; padding: 16px var(--pad); }
-.new-goal__intro { font-size: 14px; }
-.new-goal__list { padding-left: 18px; list-style: disc; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+.new-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px var(--pad);
+}
+.new-goal__intro {
+  font-size: 14px;
+}
+.new-goal__list {
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
 .confirm {
   display: flex;
   flex-direction: column;
@@ -87,8 +204,24 @@
   background: var(--danger-bg);
   border: 1px solid var(--danger-line);
 }
-.confirm__title { font-size: 15px; font-weight: 700; }
-.confirm__text { font-size: 14px; }
-.confirm__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.confirm[hidden], .new-goal__ask[hidden] { display: none; }
-.new-goal__ask { display: flex; flex-direction: column; gap: 14px; }
+.confirm__title {
+  font-size: 15px;
+  font-weight: 700;
+}
+.confirm__text {
+  font-size: 14px;
+}
+.confirm__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.confirm[hidden],
+.new-goal__ask[hidden] {
+  display: none;
+}
+.new-goal__ask {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

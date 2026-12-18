@@ -1,7 +1,9 @@
 /* Tasks (Today) page. Imported by pages/Tasks.tsx. */
 
 /* ---------- Task rows (Today) ---------- */
-.section-title__icon { color: var(--overdue); }
+.section-title__icon {
+  color: var(--overdue);
+}
 
 .task {
   width: 100%;
@@ -14,8 +16,16 @@
   background: transparent;
   text-align: left;
 }
-.task__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.task__name { font-weight: 500; }
+.task__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.task__name {
+  font-weight: 500;
+}
 .task__meta {
   display: flex;
   flex-wrap: wrap;
@@ -24,10 +34,16 @@
   font-size: 13px;
   color: var(--muted);
 }
-.task__meta--strong { color: var(--text); }
+.task__meta--strong {
+  color: var(--text);
+}
 
 /* One task per card (cadence list) */
-.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .task-list .task {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -35,23 +51,69 @@
 }
 
 /* Several tasks in one card (overdue list) */
-.task-group .task { min-height: 60px; padding: 8px 14px; }
+.task-group .task {
+  min-height: 60px;
+  padding: 8px 14px;
+}
 
 /* Finished rows */
-.task--finished { min-height: 52px; padding: 6px var(--pad); color: var(--muted); }
-.task--finished .task__name { text-decoration: line-through; font-weight: 400; }
-.task__sub { font-size: 12px; }
-.task__undo { font-size: 12px; }
-.collapse__body > li + li { border-top: 1px solid var(--line); }
+.task--finished {
+  min-height: 52px;
+  padding: 6px var(--pad);
+  color: var(--muted);
+}
+.task--finished .task__name {
+  text-decoration: line-through;
+  font-weight: 400;
+}
+.task__sub {
+  font-size: 12px;
+}
+.task__undo {
+  font-size: 12px;
+}
+.collapse__body > li + li {
+  border-top: 1px solid var(--line);
+}
 
 /* ---------- Progress ---------- */
-.progress-card { display: flex; flex-direction: column; gap: 8px; padding: 14px var(--pad); }
-.progress-card__row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.progress-card__label { font-weight: 600; }
-.streak { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px var(--pad);
+}
+.progress-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.progress-card__label {
+  font-weight: 600;
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
 
-.bar { display: block; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
-.bar__fill { display: block; height: 100%; border-radius: 4px; background: var(--done); transition: width 0.3s ease; }
+.bar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+  overflow: hidden;
+}
+.bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--done);
+  transition: width 0.3s ease;
+}
 
 /* ---------- Status message ---------- */
 .all-done {
@@ -62,11 +124,14 @@
 }
 .all-done__icon {
   flex: none;
-  width: 32px; height: 32px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--done);
   color: var(--on-done);
   display: grid;
   place-items: center;
 }
-.all-done[hidden] { display: none; }
+.all-done[hidden] {
+  display: none;
+}

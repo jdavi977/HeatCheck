@@ -1,4 +1,10 @@
-import { ChevronIcon, CircleTickIcon, ClockIcon, FlameIcon, TickIcon } from '../components/icons';
+import {
+  ChevronIcon,
+  CircleTickIcon,
+  ClockIcon,
+  FlameIcon,
+  TickIcon,
+} from '../components/icons';
 import '../styles/tasks.css';
 
 /* Static markup with hardcoded sample data. Shows the Daily tab selected. */
@@ -42,7 +48,11 @@ export default function Tasks() {
         </h2>
         <ul className="task-group">
           <li>
-            <button className="task" type="button" aria-label="Write a blog post, overdue. Mark done">
+            <button
+              className="task"
+              type="button"
+              aria-label="Write a blog post, overdue. Mark done"
+            >
               <span className="check check--overdue" aria-hidden="true" />
               <span className="task__body">
                 <span className="task__name">Write a blog post</span>
@@ -54,7 +64,11 @@ export default function Tasks() {
             </button>
           </li>
           <li>
-            <button className="task" type="button" aria-label="Plan next month’s long runs, overdue. Mark done">
+            <button
+              className="task"
+              type="button"
+              aria-label="Plan next month’s long runs, overdue. Mark done"
+            >
               <span className="check check--overdue" aria-hidden="true" />
               <span className="task__body">
                 <span className="task__name">Plan next month’s long runs</span>
@@ -69,18 +83,46 @@ export default function Tasks() {
       </section>
 
       <div className="segmented" role="tablist" aria-label="How often">
-        <button className="segmented__tab" type="button" role="tab" id="tab-daily" aria-controls="cadence-panel" aria-selected="true">
+        <button
+          className="segmented__tab"
+          type="button"
+          role="tab"
+          id="tab-daily"
+          aria-controls="cadence-panel"
+          aria-selected="true"
+        >
           Daily
         </button>
-        <button className="segmented__tab" type="button" role="tab" id="tab-weekly" aria-controls="cadence-panel" aria-selected="false" tabIndex={-1}>
+        <button
+          className="segmented__tab"
+          type="button"
+          role="tab"
+          id="tab-weekly"
+          aria-controls="cadence-panel"
+          aria-selected="false"
+          tabIndex={-1}
+        >
           Weekly
         </button>
-        <button className="segmented__tab" type="button" role="tab" id="tab-monthly" aria-controls="cadence-panel" aria-selected="false" tabIndex={-1}>
+        <button
+          className="segmented__tab"
+          type="button"
+          role="tab"
+          id="tab-monthly"
+          aria-controls="cadence-panel"
+          aria-selected="false"
+          tabIndex={-1}
+        >
           Monthly
         </button>
       </div>
 
-      <div id="cadence-panel" role="tabpanel" aria-labelledby="tab-daily" className="section">
+      <div
+        id="cadence-panel"
+        role="tabpanel"
+        aria-labelledby="tab-daily"
+        className="section"
+      >
         <div className="card all-done" role="status" hidden>
           <span className="all-done__icon">
             <TickIcon size={16} strokeWidth={3} />
@@ -89,7 +131,11 @@ export default function Tasks() {
         </div>
         <ul className="task-list">
           <li>
-            <button className="task" type="button" aria-label="Practice guitar, due today. Mark done">
+            <button
+              className="task"
+              type="button"
+              aria-label="Practice guitar, due today. Mark done"
+            >
               <span className="check check--today" aria-hidden="true" />
               <span className="task__body">
                 <span className="task__name">Practice guitar</span>
@@ -101,7 +147,11 @@ export default function Tasks() {
             </button>
           </li>
           <li>
-            <button className="task" type="button" aria-label="No phone after 10 PM, due today. Mark done">
+            <button
+              className="task"
+              type="button"
+              aria-label="No phone after 10 PM, due today. Mark done"
+            >
               <span className="check check--today" aria-hidden="true" />
               <span className="task__body">
                 <span className="task__name">No phone after 10 PM</span>
@@ -113,7 +163,11 @@ export default function Tasks() {
             </button>
           </li>
           <li>
-            <button className="task" type="button" aria-label="Drink 2 L of water, due today. Mark done">
+            <button
+              className="task"
+              type="button"
+              aria-label="Drink 2 L of water, due today. Mark done"
+            >
               <span className="check check--today" aria-hidden="true" />
               <span className="task__body">
                 <span className="task__name">Drink 2 L of water</span>
@@ -128,14 +182,24 @@ export default function Tasks() {
       </div>
 
       <section className="card collapse">
-        <button className="collapse__toggle" type="button" aria-expanded="false" aria-controls="finished">
+        <button
+          className="collapse__toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="finished"
+        >
           <CircleTickIcon className="collapse__icon--done" />
           <span className="collapse__label">Finished tasks</span>
           <ChevronIcon className="collapse__chevron" />
         </button>
         <ul className="collapse__body" id="finished" hidden>
           <li>
-            <button className="task task--finished" type="button" aria-pressed="true" aria-label="Morning run, finished. Tap to mark not done">
+            <button
+              className="task task--finished"
+              type="button"
+              aria-pressed="true"
+              aria-label="Morning run, finished. Tap to mark not done"
+            >
               <span className="check check--done" aria-hidden="true">
                 <TickIcon />
               </span>
@@ -147,7 +211,12 @@ export default function Tasks() {
             </button>
           </li>
           <li>
-            <button className="task task--finished" type="button" aria-pressed="true" aria-label="Read 20 pages, finished. Tap to mark not done">
+            <button
+              className="task task--finished"
+              type="button"
+              aria-pressed="true"
+              aria-label="Read 20 pages, finished. Tap to mark not done"
+            >
               <span className="check check--done" aria-hidden="true">
                 <TickIcon />
               </span>
