@@ -2,8 +2,8 @@
 --
 -- Log in locally as test@example.com / password.
 --
--- The seed runs as postgres, so auth.uid() is null and the user_id column defaults would leave
--- every row ownerless. Every row below sets user_id explicitly, or RLS hides it from the test user.
+-- The seed runs as postgres, so auth.uid() is null and the lead_goals.user_id default would leave
+-- goals ownerless. Each goal sets user_id explicitly; pillars and actions inherit it from their goal.
 --
 -- Dates are relative to current_date, so the data always ends yesterday and never goes stale.
 -- Today is left empty so you can check things off by hand.
@@ -52,17 +52,18 @@ insert into public.profiles (id, display_name, timezone)
 values ('11111111-1111-1111-1111-111111111111', 'Test User', 'America/Toronto');
 
 -- ---------------------------------------------------------------------------------------------
--- Goals: one active (completed_at is null), three past
+-- Goals: one active, three past (inactive and completed)
 -- ---------------------------------------------------------------------------------------------
 
-insert into public.lead_goals (id, user_id, title, center_statement, start_date, completed_at) values
+insert into public.lead_goals (id, user_id, title, center_statement, start_date, completed_at, is_active) values
   (
     '22222222-0000-0000-0000-000000000001',
     '11111111-1111-1111-1111-111111111111',
     'Sharp for first sub-novice boxing tournament',
     'Compete at 71 kg at the city sub-novice tournament, conditioned for all 3 rounds and following my game plan.',
     current_date - 90,
-    null
+    null,
+    true
   ),
   (
     '22222222-0000-0000-0000-000000000002',
@@ -70,7 +71,8 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
     'Run a sub-25 minute 5K',
     'Run 5K in under 25 minutes at the end-of-summer park run, without walking.',
     current_date - 180,
-    current_date - 91
+    current_date - 91,
+    false
   ),
   (
     '22222222-0000-0000-0000-000000000003',
@@ -78,7 +80,8 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
     'Ship the capstone project',
     'Deliver a working, demoed capstone with a written report that the team is proud of.',
     current_date - 270,
-    current_date - 181
+    current_date - 181,
+    false
   ),
   (
     '22222222-0000-0000-0000-000000000004',
@@ -86,7 +89,8 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
     'Build a consistent gym habit',
     'Train 4 times a week for a full season and finish it stronger than I started.',
     current_date - 365,
-    current_date - 271
+    current_date - 271,
+    false
   );
 
 -- ---------------------------------------------------------------------------------------------
@@ -94,19 +98,19 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
 -- ---------------------------------------------------------------------------------------------
 
 -- Active goal: fixed ids so the actions below can refer to them.
-insert into public.pillars (id, user_id, goal_id, title) values
-  ('33333333-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', '22222222-0000-0000-0000-000000000001', 'Conditioning'),
-  ('33333333-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', '22222222-0000-0000-0000-000000000001', 'Technique'),
-  ('33333333-0000-0000-0000-000000000003', '11111111-1111-1111-1111-111111111111', '22222222-0000-0000-0000-000000000001', 'Sparring'),
-  ('33333333-0000-0000-0000-000000000004', '11111111-1111-1111-1111-111111111111', '22222222-0000-0000-0000-000000000001', 'Strength and mobility'),
-  ('33333333-0000-0000-0000-000000000005', '11111111-1111-1111-1111-111111111111', '22222222-0000-0000-0000-000000000001', 'Weight and nutrition'),
-  ('33333333-0000-0000-0000-000000000006', '11111111-1111-1111-1111-111111111111', '22222222-0000-0000-0000-000000000001', 'Sleep and recovery'),
-  ('33333333-0000-0000-0000-000000000007', '11111111-1111-1111-1111-111111111111', '22222222-0000-0000-0000-000000000001', 'Mental prep'),
-  ('33333333-0000-0000-0000-000000000008', '11111111-1111-1111-1111-111111111111', '22222222-0000-0000-0000-000000000001', 'Logistics and rules');
+insert into public.pillars (id, goal_id, title) values
+  ('33333333-0000-0000-0000-000000000001', '22222222-0000-0000-0000-000000000001', 'Conditioning'),
+  ('33333333-0000-0000-0000-000000000002', '22222222-0000-0000-0000-000000000001', 'Technique'),
+  ('33333333-0000-0000-0000-000000000003', '22222222-0000-0000-0000-000000000001', 'Sparring'),
+  ('33333333-0000-0000-0000-000000000004', '22222222-0000-0000-0000-000000000001', 'Strength and mobility'),
+  ('33333333-0000-0000-0000-000000000005', '22222222-0000-0000-0000-000000000001', 'Weight and nutrition'),
+  ('33333333-0000-0000-0000-000000000006', '22222222-0000-0000-0000-000000000001', 'Sleep and recovery'),
+  ('33333333-0000-0000-0000-000000000007', '22222222-0000-0000-0000-000000000001', 'Mental prep'),
+  ('33333333-0000-0000-0000-000000000008', '22222222-0000-0000-0000-000000000001', 'Logistics and rules');
 
 -- Past goals: pillars only, no actions.
-insert into public.pillars (user_id, goal_id, title)
-select '11111111-1111-1111-1111-111111111111', goal_id::uuid, title
+insert into public.pillars (goal_id, title)
+select goal_id::uuid, title
 from (values
   ('22222222-0000-0000-0000-000000000002', array['Easy runs', 'Speed work', 'Long runs', 'Strength', 'Mobility', 'Nutrition', 'Sleep', 'Race prep']),
   ('22222222-0000-0000-0000-000000000003', array['Scope', 'Backend', 'Frontend', 'Testing', 'Team meetings', 'Report', 'Demo', 'Feedback']),
@@ -118,9 +122,8 @@ unnest(g.titles) as title;
 -- Actions for the active goal, from notes/season_plan_fall2026.md
 -- ---------------------------------------------------------------------------------------------
 
-insert into public.actions (user_id, pillar_id, title, frequency, difficulty, start_date)
+insert into public.actions (pillar_id, title, frequency, difficulty, start_date)
 select
-  '11111111-1111-1111-1111-111111111111',
   ('33333333-0000-0000-0000-00000000000' || pillar)::uuid,
   title,
   frequency::public.frequency,
