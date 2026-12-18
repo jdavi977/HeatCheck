@@ -26,24 +26,24 @@ export const getActionsByFrequency = async (
   return data;
 };
 
-export const getLeadGoal = async (seasonId: string) => {
-  const { data, error } = await supabase
-    .from('lead_goals')
-    .select(
-      `
-      title,
-      center_statement,
-      season:seasons!inner (
-        name
-      )
-    `,
-    )
-    .eq('season_id', seasonId);
+// export const getLeadGoal = async (seasonId: string) => {
+//   const { data, error } = await supabase
+//     .from('lead_goals')
+//     .select(
+//       `
+//       title,
+//       center_statement,
+//       season:seasons!inner (
+//         name
+//       )
+//     `,
+//     )
+//     .eq('season_id', seasonId);
 
-  if (error) throw error;
+//   if (error) throw error;
 
-  return data;
-};
+//   return data;
+// };
 
 export const getPillars = async (goalId: string) => {
   const { data, error } = await supabase

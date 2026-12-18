@@ -38,7 +38,12 @@ psql postgresql://postgres:postgres@127.0.0.1:54322/postgres
    ```bash
    supabase db reset
    ```
-3. Apply it to production (preview first):
+3. Regenerate the frontend types and fix whatever the build flags (see [TypeScript types](#typescript-types)):
+   ```bash
+   npm --prefix frontend run gen:types
+   npm --prefix frontend run build
+   ```
+4. Apply it to production (preview first):
    ```bash
    supabase db push --remote --dry-run
    supabase db push --remote
@@ -51,6 +56,18 @@ supabase db diff -f add_streaks
 ```
 
 Never edit or delete a migration that has been pushed. Fix mistakes with a new migration.
+
+## TypeScript types
+
+`frontend/src/lib/database.types.ts` is generated from the local database and passed to `createClient<Database>()` in `frontend/src/lib/supabase.ts`. With it, the compiler checks table names, column names, `.select()` strings and `.rpc()` arguments against the real schema, and query results come back typed instead of `any`.
+
+Regenerate it after every schema change (the local stack must be running):
+
+```bash
+npm --prefix frontend run gen:types
+```
+
+Don't edit the file by hand, and commit it: the GitHub Pages build needs it. If the build fails after regenerating, the errors point at code that no longer matches the schema.
 
 ## Keeping in sync with production
 
