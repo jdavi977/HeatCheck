@@ -26,7 +26,7 @@ export const getActionsByFrequency = async (
   return data;
 };
 
-export const getActiveGoalData = async (userId: string) => {
+export const getGoalData = async (userId: string) => {
   const { data, error } = await supabase
     .from('lead_goals')
     .select('*')

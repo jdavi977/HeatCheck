@@ -10,13 +10,9 @@ import {
 import '../styles/home.css';
 import { useAuth } from '../auth/AuthContext';
 import { useState, useEffect } from 'react';
-import {
-  getActiveGoalData,
-  getPillarsData,
-  getUserName,
-} from '../lib/database';
+import { getGoalData, getPillarsData, getUserName } from '../lib/database';
 
-type LeadGoal = Awaited<ReturnType<typeof getActiveGoalData>>;
+type LeadGoal = Awaited<ReturnType<typeof getGoalData>>;
 type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
 type Name = Awaited<ReturnType<typeof getUserName>>;
 
@@ -46,7 +42,8 @@ export default function Home() {
   const formatDate = (date: string | null) => {
     if (date === null) return;
     const [y, m, d] = date.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+    const JS_MONTH_OFFSET = 1;
+    return new Date(y, m - JS_MONTH_OFFSET, d).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -62,7 +59,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!userId) return;
-    getActiveGoalData(userId)
+    getGoalData(userId)
       .then((data) => setGoals(data))
       .catch((err) => setError(err.message));
   }, [userId]);
@@ -104,7 +101,9 @@ export default function Home() {
             ? error
             : (activeGoal?.center_statement ?? 'No active goal yet')}
         </h2>
-        <span className="goal__meta">Day 41 · started Sep 7</span>
+        <span className="goal__meta">
+          {activeGoal ? `Started at ${formatDate(activeGoal?.start_date)}` : ''}
+        </span>
       </section>
 
       <section
