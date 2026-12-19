@@ -4,6 +4,13 @@ This folder describes the database: `migrations/` holds every schema change in o
 
 Run every command from the repo root. Commands target the **local** database by default; add `--remote` to target the linked production project.
 
+# Test User
+
+```
+Email: test@example.com
+Password: password
+```
+
 ## Local database
 
 Needs Docker running.
@@ -15,12 +22,12 @@ supabase stop       # stop it; data is kept until the next reset
 supabase db reset   # wipe local, re-run all migrations, then seed.sql
 ```
 
-| What | Where |
-|---|---|
-| Studio (table editor and SQL editor) | http://localhost:54323 |
-| Postgres | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` |
-| API (for the frontend) | http://localhost:54321 |
-| Emails sent by auth (sign-up, reset) | http://localhost:54324 |
+| What                                 | Where                                                     |
+| ------------------------------------ | --------------------------------------------------------- |
+| Studio (table editor and SQL editor) | http://localhost:54323                                    |
+| Postgres                             | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` |
+| API (for the frontend)               | http://localhost:54321                                    |
+| Emails sent by auth (sign-up, reset) | http://localhost:54324                                    |
 
 Open a SQL shell (`psql` comes from `sudo pacman -S postgresql-libs`):
 

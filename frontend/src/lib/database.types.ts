@@ -72,7 +72,6 @@ export type Database = {
           pillar_id: string;
           start_date: string;
           title: string;
-          user_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -82,7 +81,6 @@ export type Database = {
           pillar_id: string;
           start_date: string;
           title: string;
-          user_id?: string | null;
         };
         Update: {
           difficulty?: Database['public']['Enums']['difficulty'];
@@ -91,7 +89,6 @@ export type Database = {
           pillar_id?: string;
           start_date?: string;
           title?: string;
-          user_id?: string | null;
         };
         Relationships: [
           {
@@ -108,26 +105,29 @@ export type Database = {
           center_statement: string | null;
           completed_at: string | null;
           id: string;
+          is_active: boolean;
           start_date: string | null;
           title: string;
-          user_id: string | null;
+          user_id: string;
         };
         ComputedFields: never;
         Insert: {
           center_statement?: string | null;
           completed_at?: string | null;
           id?: string;
+          is_active?: boolean;
           start_date?: string | null;
           title: string;
-          user_id?: string | null;
+          user_id?: string;
         };
         Update: {
           center_statement?: string | null;
           completed_at?: string | null;
           id?: string;
+          is_active?: boolean;
           start_date?: string | null;
           title?: string;
-          user_id?: string | null;
+          user_id?: string;
         };
         Relationships: [];
       };
@@ -136,20 +136,17 @@ export type Database = {
           goal_id: string;
           id: string;
           title: string;
-          user_id: string | null;
         };
         ComputedFields: never;
         Insert: {
           goal_id: string;
           id?: string;
           title: string;
-          user_id?: string | null;
         };
         Update: {
           goal_id?: string;
           id?: string;
           title?: string;
-          user_id?: string | null;
         };
         Relationships: [
           {
@@ -164,20 +161,20 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string | null;
-          display_name: string | null;
+          display_name: string;
           id: string;
           timezone: string | null;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string | null;
-          display_name?: string | null;
+          display_name: string;
           id: string;
           timezone?: string | null;
         };
         Update: {
           created_at?: string | null;
-          display_name?: string | null;
+          display_name?: string;
           id?: string;
           timezone?: string | null;
         };

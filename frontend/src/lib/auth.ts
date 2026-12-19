@@ -41,8 +41,7 @@ export type AuthResult =
 export interface SignUpInput {
   email: string;
   password: string;
-  /** Display name. If it is blank after trimming, it is not sent and the
-   *  trigger falls back to the email prefix. */
+  /** Display name. Required: blank after trimming is an error. */
   name: string;
   /** Where the confirmation link sends the user. Must be an allowed redirect URL. */
   redirectTo?: string;
@@ -93,7 +92,8 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
 
   const name = input.name.trim();
 
-  if (name && name.length > MAX_NAME_LENGTH) {
+  if (!name) return fail('Please enter your name.');
+  if (name.length > MAX_NAME_LENGTH) {
     return fail(`Name must be ${MAX_NAME_LENGTH} characters or fewer.`);
   }
 
@@ -106,7 +106,7 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
       options: {
         // These keys are read by the handle_new_user trigger. Keep them in sync.
         data: {
-          ...(name ? { display_name: name } : {}),
+          display_name: name,
           timezone: timezone,
         },
         emailRedirectTo: input.redirectTo,
