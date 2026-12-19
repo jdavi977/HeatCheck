@@ -6,9 +6,41 @@ import {
   TickIcon,
 } from '../components/icons';
 import '../styles/tasks.css';
+import { useState, useEffect } from 'react';
+import {
+  getActiveGoalId,
+  getActionsByFrequency,
+  type Frequency,
+} from '../lib/database';
+import { useAuth } from '../auth/AuthContext';
+
+type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
+type Actions = Awaited<ReturnType<typeof getActionsByFrequency>>;
 
 /* Static markup with hardcoded sample data. Shows the Daily tab selected. */
 export default function Tasks() {
+  const [tabOpen, setTabOpen] = useState<Frequency>('daily');
+  const [error, setError] = useState(null);
+  const [activeGoalId, setActiveGoalId] = useState<ActiveGoalId>();
+  const [actions, setActions] = useState<Actions>([]);
+
+  const { session } = useAuth();
+  const userId = session?.user.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    getActiveGoalId(userId)
+      .then((data) => setActiveGoalId(data))
+      .catch((err) => setError(err.message));
+  }, [userId]);
+
+  useEffect(() => {
+    if (!activeGoalId) return;
+    getActionsByFrequency(activeGoalId, tabOpen)
+      .then((data) => setActions(data))
+      .catch((err) => setError(err.message));
+  }, [activeGoalId, tabOpen]);
+
   return (
     <>
       <header className="page-head">
@@ -89,7 +121,8 @@ export default function Tasks() {
           role="tab"
           id="tab-daily"
           aria-controls="cadence-panel"
-          aria-selected="true"
+          aria-selected={tabOpen === 'daily' ? true : false}
+          onClick={() => setTabOpen('daily')}
         >
           Daily
         </button>
@@ -99,7 +132,8 @@ export default function Tasks() {
           role="tab"
           id="tab-weekly"
           aria-controls="cadence-panel"
-          aria-selected="false"
+          aria-selected={tabOpen === 'weekly' ? true : false}
+          onClick={() => setTabOpen('weekly')}
           tabIndex={-1}
         >
           Weekly
@@ -110,7 +144,8 @@ export default function Tasks() {
           role="tab"
           id="tab-monthly"
           aria-controls="cadence-panel"
-          aria-selected="false"
+          aria-selected={tabOpen === 'monthly' ? true : false}
+          onClick={() => setTabOpen('monthly')}
           tabIndex={-1}
         >
           Monthly
@@ -130,54 +165,29 @@ export default function Tasks() {
           <strong>All daily tasks done</strong>
         </div>
         <ul className="task-list">
-          <li>
-            <button
-              className="task"
-              type="button"
-              aria-label="Practice guitar, due today. Mark done"
-            >
-              <span className="check check--today" aria-hidden="true" />
-              <span className="task__body">
-                <span className="task__name">Practice guitar</span>
-                <span className="task__meta">
-                  <span className="tag tag--personal">Personal</span>
-                  30 min
-                </span>
-              </span>
-            </button>
-          </li>
-          <li>
-            <button
-              className="task"
-              type="button"
-              aria-label="No phone after 10 PM, due today. Mark done"
-            >
-              <span className="check check--today" aria-hidden="true" />
-              <span className="task__body">
-                <span className="task__name">No phone after 10 PM</span>
-                <span className="task__meta">
-                  <span className="tag tag--learning">Learning</span>
-                  Tonight
-                </span>
-              </span>
-            </button>
-          </li>
-          <li>
-            <button
-              className="task"
-              type="button"
-              aria-label="Drink 2 L of water, due today. Mark done"
-            >
-              <span className="check check--today" aria-hidden="true" />
-              <span className="task__body">
-                <span className="task__name">Drink 2 L of water</span>
-                <span className="task__meta">
-                  <span className="tag tag--health">Health</span>
-                  All day
-                </span>
-              </span>
-            </button>
-          </li>
+          {actions.map((action) => {
+            return (
+              <li key={action.id}>
+                <button
+                  className="task"
+                  type="button"
+                  aria-label="Practice guitar, due today. Mark done"
+                >
+                  <span className="check check--today" aria-hidden="true" />
+                  <span className="task__body">
+                    <span className="task__name">{action.title}</span>
+                    <span className="task__meta">
+                      <span className="tag tag--personal">
+                        {action.pillar.title}
+                      </span>
+                      {action.difficulty.charAt(0).toUpperCase() +
+                        action.difficulty.slice(1)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
