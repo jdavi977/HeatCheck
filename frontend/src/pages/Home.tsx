@@ -9,21 +9,84 @@ import {
 } from '../components/icons';
 import '../styles/home.css';
 import { useAuth } from '../auth/AuthContext';
+import { useState, useEffect } from 'react';
+import {
+  getActiveGoalData,
+  getPillarsData,
+  getUserName,
+} from '../lib/database';
+
+type LeadGoal = Awaited<ReturnType<typeof getActiveGoalData>>;
+type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
+type Name = Awaited<ReturnType<typeof getUserName>>;
 
 /* Static markup with hardcoded sample data. */
 export default function Home() {
-  const { signOut } = useAuth();
+  const { signOut, session } = useAuth();
+  const userId = session?.user.id;
+
+  const [error, setError] = useState<string | null>(null);
+  const [name, setName] = useState<Name>();
+  const [goals, setGoals] = useState<LeadGoal>([]);
+  const [pastOpen, setPastOpen] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
+
+  const now = new Date();
+  const date = now.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+
   const handleSignOut = async () => {
     const error = await signOut();
     if (error) window.alert(error); // placeholder: swap for your own message/toast UI
   };
 
+  const formatDate = (date: string | null) => {
+    if (date === null) return;
+    const [y, m, d] = date.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
+
+  useEffect(() => {
+    if (!userId) return;
+    getUserName(userId)
+      .then((data) => setName(data))
+      .catch((err) => setError(err.message));
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
+    getActiveGoalData(userId)
+      .then((data) => setGoals(data))
+      .catch((err) => setError(err.message));
+  }, [userId]);
+
+  const activeGoal = goals.find((goal) => goal?.is_active === true);
+  const activeGoalId = activeGoal?.id;
+
+  const [pillars, setPillars] = useState<Pillars>([]);
+
+  useEffect(() => {
+    if (!activeGoalId) return;
+    getPillarsData(activeGoalId)
+      .then((data) => setPillars(data))
+      .catch((err) => setError(err.message));
+  }, [activeGoalId]);
+
   return (
     <>
       <header className="page-head">
         <div className="page-head__titles">
-          <span className="page-head__date">Saturday, October 17</span>
-          <h1 className="page-head__title">Hi, J</h1>
+          <span className="page-head__date">{date}</span>
+          <h1 className="page-head__title">
+            {name ? `Hi ${name.display_name}` : 'Hello'}
+          </h1>
         </div>
         <button className="logout" type="button" onClick={handleSignOut}>
           <LogoutIcon />
@@ -34,10 +97,12 @@ export default function Home() {
       <section className="card card--lg goal" aria-labelledby="goal-title">
         <span className="goal__eyebrow">
           <TargetIcon />
-          Your lead goal
+          {error ? error : (activeGoal?.title ?? 'No active goal yet')}{' '}
         </span>
         <h2 className="goal__title" id="goal-title">
-          Run my first half marathon — and keep reading and guitar going.
+          {error
+            ? error
+            : (activeGoal?.center_statement ?? 'No active goal yet')}
         </h2>
         <span className="goal__meta">Day 41 · started Sep 7</span>
       </section>
@@ -81,75 +146,33 @@ export default function Home() {
         </div>
       </section>
 
-      <nav className="pillars" aria-label="Pillars">
-        <Link
-          className="pillar"
-          to="/heatmaps#body"
-          aria-label="Body pillar, 18-day streak"
-        >
-          <span className="tag tag--lg tag--health">Body</span>
-          <span className="pillar__streak">
-            <FlameIcon size={13} />
-            18-day streak
-          </span>
-        </Link>
-        <Link
-          className="pillar"
-          to="/heatmaps#mind"
-          aria-label="Mind pillar, 9-day streak"
-        >
-          <span className="tag tag--lg tag--learning">Mind</span>
-          <span className="pillar__streak">
-            <FlameIcon size={13} />
-            9-day streak
-          </span>
-        </Link>
-        <Link
-          className="pillar"
-          to="/heatmaps#craft"
-          aria-label="Craft pillar, 4-day streak"
-        >
-          <span className="tag tag--lg tag--personal">Craft</span>
-          <span className="pillar__streak">
-            <FlameIcon size={13} />
-            4-day streak
-          </span>
-        </Link>
-      </nav>
-
-      <section className="card collapse">
-        <button
-          className="collapse__toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="past-goals"
-        >
-          <HistoryIcon className="collapse__icon--muted" />
-          <span className="collapse__label">Past goals</span>
-          <ChevronIcon className="collapse__chevron" />
-        </button>
-        <ul className="collapse__body" id="past-goals" hidden>
-          <li className="past-goal">
-            <span className="past-goal__text">
-              <span className="past-goal__name">Run 5 km without stopping</span>
-              <span className="past-goal__dates">Jun 1 – Aug 23</span>
-            </span>
-            <span className="outcome outcome--reached">Reached</span>
-          </li>
-          <li className="past-goal">
-            <span className="past-goal__text">
-              <span className="past-goal__name">Read 12 books</span>
-              <span className="past-goal__dates">Mar 2 – May 24</span>
-            </span>
-            <span className="outcome outcome--partly">Partly</span>
-          </li>
-          <li className="past-goal">
-            <span className="past-goal__text">
-              <span className="past-goal__name">Build a morning routine</span>
-              <span className="past-goal__dates">Jan 5 – Feb 1</span>
-            </span>
-            <span className="outcome outcome--missed">Not reached</span>
-          </li>
+      <section className="pillars-section" aria-labelledby="pillars-title">
+        <h2 className="section-title" id="pillars-title">
+          Pillars
+        </h2>
+        {/* Up to 8 pillars. Two columns; an odd last pillar spans the full row (handled in CSS). */}
+        <ul className="pillars">
+          {pillars.map((pillar) => {
+            // Placeholder until streak/history data is wired up.
+            const streak = 18;
+            return (
+              <li key={pillar.title}>
+                <Link
+                  className="pillar"
+                  to={`/heatmaps#${pillar.title.toLowerCase()}`}
+                  aria-label={`${pillar.title} pillar, ${streak}-day streak`}
+                >
+                  <span className="pillar__name">{pillar.title}</span>
+                  <span className="pillar__meta">
+                    <span className="pillar__streak">
+                      <FlameIcon size={13} />
+                      <span>{streak} days</span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -157,14 +180,53 @@ export default function Home() {
         <button
           className="collapse__toggle"
           type="button"
-          aria-expanded="false"
+          aria-expanded={pastOpen}
+          aria-controls="past-goals"
+          onClick={() => setPastOpen((open) => !open)}
+        >
+          <HistoryIcon className="collapse__icon--muted" />
+          <span className="collapse__label">Past goals</span>
+          <ChevronIcon className="collapse__chevron" />
+        </button>
+        <ul className="collapse__body" id="past-goals" hidden={!pastOpen}>
+          {goals ? (
+            goals
+              .filter((goal) => goal.is_active === false)
+              .map((goal) => (
+                <li className="past-goal">
+                  <span className="past-goal__text">
+                    <span className="past-goal__name">{goal.title}</span>
+                    <span className="past-goal__dates">
+                      {formatDate(goal.start_date)} –{' '}
+                      {formatDate(goal.completed_at)}
+                    </span>
+                  </span>
+                  <span className="outcome outcome--reached">Reached</span>
+                </li>
+              ))
+          ) : (
+            <li className="past-goal">'No past goals'</li>
+          )}
+        </ul>
+      </section>
+
+      <section className="card collapse">
+        <button
+          className="collapse__toggle"
+          type="button"
+          aria-expanded={goalOpen}
           aria-controls="new-goal"
+          onClick={() => setGoalOpen((open) => !open)}
         >
           <CirclePlusIcon />
           <span className="collapse__label">Start a new lead goal</span>
           <ChevronIcon className="collapse__chevron" />
         </button>
-        <div className="collapse__body new-goal" id="new-goal" hidden>
+        <div
+          className="collapse__body new-goal"
+          id="new-goal"
+          hidden={!goalOpen}
+        >
           <div className="new-goal__ask">
             <p className="new-goal__intro">
               You can only work on one lead goal at a time. Starting a new one{' '}

@@ -101,22 +101,47 @@
   color: var(--muted);
 }
 
-/* ---------- Home: pillar tiles ---------- */
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* ---------- Home: pillar tiles (1–8 pillars) ---------- */
+.pillars-section {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pillars > li {
+  min-width: 0;
+}
+/* An odd number of pillars: the last one spans the full row */
+.pillars > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .pillar {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 12px;
+  gap: 8px;
+  height: 100%;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--surface);
   border: 1px solid var(--line);
   text-decoration: none;
+}
+.pillar__name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* long names cut off with "…" */
+}
+.pillar__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .pillar__streak {
   display: inline-flex;
@@ -124,6 +149,27 @@
   gap: 4px;
   font-size: 13px;
   color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Last 7 days: teal = done, grey = not done, today outlined */
+.week {
+  flex: none;
+  display: inline-flex;
+  gap: 3px;
+}
+.week__day {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.week__day--done {
+  background: var(--heat-3);
+}
+.week__day--today {
+  outline: 1.5px solid var(--text);
+  outline-offset: -1.5px;
 }
 
 /* ---------- Home: past goals ---------- */

@@ -161,20 +161,20 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string | null;
-          display_name: string | null;
+          display_name: string;
           id: string;
           timezone: string | null;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string | null;
-          display_name?: string | null;
+          display_name: string;
           id: string;
           timezone?: string | null;
         };
         Update: {
           created_at?: string | null;
-          display_name?: string | null;
+          display_name?: string;
           id?: string;
           timezone?: string | null;
         };
