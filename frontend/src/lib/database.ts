@@ -26,6 +26,16 @@ export const getActiveGoalId = async (userId: string) => {
   return data?.id;
 };
 
+export const getTodayActions = async (goalId: string) => {
+  const { data, error } = await supabase.rpc('get_today_actions', {
+    p_goal_id: goalId,
+  });
+
+  if (error) throw error;
+
+  return data;
+};
+
 export const getUserName = async (userId: string) => {
   const { data, error } = await supabase
     .from('profiles')
@@ -49,17 +59,26 @@ export const getPillarsData = async (goalId: string) => {
   return data;
 };
 
-export const getActionsByFrequency = async (
-  goalId: string,
-  frequency: Frequency,
+export const addActionComplete = async (
+  actionId: string,
+  periodStart: string,
 ) => {
-  const { data, error } = await supabase
-    .from('actions')
-    .select('id, title, frequency, difficulty, pillar:pillars!inner(title)')
-    .eq('pillar.goal_id', goalId)
-    .eq('frequency', frequency);
+  const { error } = await supabase
+    .from('action_completion')
+    .insert({ action_id: actionId, period_start: periodStart });
 
   if (error) throw error;
+};
 
-  return data;
+export const removeActionComplete = async (
+  actionId: string,
+  periodStart: string,
+) => {
+  const { error } = await supabase
+    .from('action_completion')
+    .delete()
+    .eq('action_id', actionId)
+    .eq('period_start', periodStart);
+
+  if (error) throw error;
 };
