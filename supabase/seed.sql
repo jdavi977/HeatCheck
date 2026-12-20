@@ -29,7 +29,7 @@ insert into auth.users (
   extensions.crypt('password', extensions.gen_salt('bf')),
   now(),
   '{"provider": "email", "providers": ["email"]}',
-  '{"display_name": "Test User"}',
+  '{"display_name": "Test User", "timezone": "America/Toronto"}',
   now() - interval '1 year',
   now(),
   '', '', '', ''
@@ -47,9 +47,6 @@ insert into auth.identities (
   now() - interval '1 year',
   now()
 );
-
-insert into public.profiles (id, display_name, timezone)
-values ('11111111-1111-1111-1111-111111111111', 'Test User', 'America/Toronto');
 
 -- ---------------------------------------------------------------------------------------------
 -- Goals: one active, three past (inactive and completed)
