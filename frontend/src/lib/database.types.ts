@@ -37,22 +37,22 @@ export type Database = {
       action_completion: {
         Row: {
           action_id: string;
-          completed_at: string | null;
-          completion: boolean;
+          completed_at: string;
           id: string;
+          period_start: string;
         };
         ComputedFields: never;
         Insert: {
           action_id: string;
-          completed_at?: string | null;
-          completion: boolean;
+          completed_at?: string;
           id?: string;
+          period_start: string;
         };
         Update: {
           action_id?: string;
-          completed_at?: string | null;
-          completion?: boolean;
+          completed_at?: string;
           id?: string;
+          period_start?: string;
         };
         Relationships: [
           {
@@ -163,20 +163,20 @@ export type Database = {
           created_at: string | null;
           display_name: string;
           id: string;
-          timezone: string | null;
+          timezone: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string | null;
           display_name: string;
           id: string;
-          timezone?: string | null;
+          timezone?: string;
         };
         Update: {
           created_at?: string | null;
           display_name?: string;
           id?: string;
-          timezone?: string | null;
+          timezone?: string;
         };
         Relationships: [];
       };
@@ -185,14 +185,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      goal_creation: {
-        Args: {
-          l_start: string;
-          l_statement: string;
-          l_title: string;
-          p_titles: string[];
-        };
-        Returns: string;
+      get_today_actions: {
+        Args: { p_goal_id: string };
+        Returns: {
+          current_period: string;
+          difficulty: Database['public']['Enums']['difficulty'];
+          done: boolean;
+          frequency: Database['public']['Enums']['frequency'];
+          id: string;
+          overdue: boolean;
+          pillar_title: string;
+          previous_period: string;
+          title: string;
+        }[];
       };
     };
     Enums: {

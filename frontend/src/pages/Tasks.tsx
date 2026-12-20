@@ -6,14 +6,88 @@ import {
   TickIcon,
 } from '../components/icons';
 import '../styles/tasks.css';
+import { useState, useEffect } from 'react';
+import {
+  getActiveGoalId,
+  getTodayActions,
+  addActionComplete,
+  removeActionComplete,
+  type Frequency,
+} from '../lib/database';
+import { useAuth } from '../auth/AuthContext';
+
+type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
+type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
 /* Static markup with hardcoded sample data. Shows the Daily tab selected. */
 export default function Tasks() {
+  const [tabOpen, setTabOpen] = useState<Frequency>('daily');
+  const [actionOpen, setActionOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activeGoalId, setActiveGoalId] = useState<ActiveGoalId>();
+  const [actions, setActions] = useState<Actions>([]);
+
+  const overDue = actions.filter((a) => a.overdue);
+  const tabList = actions.filter((a) => a.frequency === tabOpen && !a.done);
+  const finished = actions.filter((a) => a.frequency === tabOpen && a.done);
+
+  const totalCount = tabList.length + finished.length;
+  const doneCount = finished.length;
+  const donePercent = totalCount ? (doneCount / totalCount) * 100 : 0;
+
+  const { session } = useAuth();
+  const userId = session?.user.id;
+
+  const now = new Date();
+  const date = now.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+
+  const addAction = async (actionId: string, period: string) => {
+    if (!activeGoalId) return;
+
+    try {
+      await addActionComplete(actionId, period);
+      setActions(await getTodayActions(activeGoalId));
+      setError(null);
+    } catch {
+      setError('Could not mark the task done. Please try again.');
+    }
+  };
+
+  const undoAction = async (actionId: string, period: string) => {
+    if (!activeGoalId) return;
+
+    try {
+      await removeActionComplete(actionId, period);
+      setActions(await getTodayActions(activeGoalId));
+      setError(null);
+    } catch {
+      setError('Could not undo the task. Please try again.');
+    }
+  };
+
+  useEffect(() => {
+    if (!userId) return;
+    getActiveGoalId(userId)
+      .then((data) => setActiveGoalId(data))
+      .catch(() => setError('Could not load your active goal.'));
+  }, [userId]);
+
+  useEffect(() => {
+    if (!activeGoalId) return;
+    getTodayActions(activeGoalId)
+      .then((data) => setActions(data))
+      .catch(() => setError("Could not load today's tasks."));
+  }, [activeGoalId]);
+
   return (
     <>
       <header className="page-head">
         <div className="page-head__titles">
-          <span className="page-head__date">Saturday, October 17</span>
+          <span className="page-head__date">{date}</span>
           <h1 className="page-head__title">Today</h1>
         </div>
         <button className="avatar" type="button" aria-label="Account">
@@ -21,9 +95,17 @@ export default function Tasks() {
         </button>
       </header>
 
+      {error && (
+        <div className="card error-banner" role="alert">
+          {error}
+        </div>
+      )}
+
       <div className="card progress-card">
         <div className="progress-card__row">
-          <span className="progress-card__label">2 of 5 daily tasks done</span>
+          <span className="progress-card__label">
+            {doneCount} of {totalCount} {tabOpen} tasks done
+          </span>
           <span className="streak">
             <FlameIcon />
             24-day streak
@@ -32,12 +114,12 @@ export default function Tasks() {
         <span
           className="bar"
           role="progressbar"
-          aria-label="Daily tasks done"
+          aria-label={`${tabOpen} tasks done`}
           aria-valuemin={0}
-          aria-valuemax={5}
-          aria-valuenow={2}
+          aria-valuemax={totalCount}
+          aria-valuenow={doneCount}
         >
-          <span className="bar__fill" style={{ width: '40%' }} />
+          <span className="bar__fill" style={{ width: `${donePercent}%` }} />
         </span>
       </div>
 
@@ -47,38 +129,35 @@ export default function Tasks() {
           Overdue
         </h2>
         <ul className="task-group">
-          <li>
-            <button
-              className="task"
-              type="button"
-              aria-label="Write a blog post, overdue. Mark done"
-            >
-              <span className="check check--overdue" aria-hidden="true" />
-              <span className="task__body">
-                <span className="task__name">Write a blog post</span>
-                <span className="task__meta task__meta--strong">
-                  <span className="tag tag--personal">Personal</span>
-                  Weekly · was due Thursday
+          {overDue.map((action) => (
+            <li>
+              <button
+                className="task"
+                type="button"
+                aria-label="Write a blog post, overdue. Mark done"
+                onClick={() => addAction(action.id, action.previous_period)}
+              >
+                <span className="check check--overdue" aria-hidden="true" />
+                <span className="task__body">
+                  <span className="task__name">{action.title}</span>
+                  <span className="task__meta task__meta--strong">
+                    <span className="tag tag--personal">
+                      {action.pillar_title}
+                    </span>
+                    {action.frequency.charAt(0).toUpperCase() +
+                      action.frequency.slice(1)}{' '}
+                    · was due{' '}
+                    {action.previous_period &&
+                      new Date(
+                        `${action.previous_period}T00:00`,
+                      ).toLocaleDateString('en-US', {
+                        weekday: 'long',
+                      })}
+                  </span>
                 </span>
-              </span>
-            </button>
-          </li>
-          <li>
-            <button
-              className="task"
-              type="button"
-              aria-label="Plan next month’s long runs, overdue. Mark done"
-            >
-              <span className="check check--overdue" aria-hidden="true" />
-              <span className="task__body">
-                <span className="task__name">Plan next month’s long runs</span>
-                <span className="task__meta task__meta--strong">
-                  <span className="tag tag--health">Health</span>
-                  Monthly · was due Oct 15
-                </span>
-              </span>
-            </button>
-          </li>
+              </button>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -89,7 +168,8 @@ export default function Tasks() {
           role="tab"
           id="tab-daily"
           aria-controls="cadence-panel"
-          aria-selected="true"
+          aria-selected={tabOpen === 'daily' ? true : false}
+          onClick={() => setTabOpen('daily')}
         >
           Daily
         </button>
@@ -99,7 +179,8 @@ export default function Tasks() {
           role="tab"
           id="tab-weekly"
           aria-controls="cadence-panel"
-          aria-selected="false"
+          aria-selected={tabOpen === 'weekly' ? true : false}
+          onClick={() => setTabOpen('weekly')}
           tabIndex={-1}
         >
           Weekly
@@ -110,7 +191,8 @@ export default function Tasks() {
           role="tab"
           id="tab-monthly"
           aria-controls="cadence-panel"
-          aria-selected="false"
+          aria-selected={tabOpen === 'monthly' ? true : false}
+          onClick={() => setTabOpen('monthly')}
           tabIndex={-1}
         >
           Monthly
@@ -123,61 +205,41 @@ export default function Tasks() {
         aria-labelledby="tab-daily"
         className="section"
       >
-        <div className="card all-done" role="status" hidden>
+        <div
+          className="card all-done"
+          role="status"
+          hidden={totalCount === 0 || doneCount < totalCount}
+        >
           <span className="all-done__icon">
             <TickIcon size={16} strokeWidth={3} />
           </span>
-          <strong>All daily tasks done</strong>
+          <strong>All {tabOpen} tasks done</strong>
         </div>
         <ul className="task-list">
-          <li>
-            <button
-              className="task"
-              type="button"
-              aria-label="Practice guitar, due today. Mark done"
-            >
-              <span className="check check--today" aria-hidden="true" />
-              <span className="task__body">
-                <span className="task__name">Practice guitar</span>
-                <span className="task__meta">
-                  <span className="tag tag--personal">Personal</span>
-                  30 min
-                </span>
-              </span>
-            </button>
-          </li>
-          <li>
-            <button
-              className="task"
-              type="button"
-              aria-label="No phone after 10 PM, due today. Mark done"
-            >
-              <span className="check check--today" aria-hidden="true" />
-              <span className="task__body">
-                <span className="task__name">No phone after 10 PM</span>
-                <span className="task__meta">
-                  <span className="tag tag--learning">Learning</span>
-                  Tonight
-                </span>
-              </span>
-            </button>
-          </li>
-          <li>
-            <button
-              className="task"
-              type="button"
-              aria-label="Drink 2 L of water, due today. Mark done"
-            >
-              <span className="check check--today" aria-hidden="true" />
-              <span className="task__body">
-                <span className="task__name">Drink 2 L of water</span>
-                <span className="task__meta">
-                  <span className="tag tag--health">Health</span>
-                  All day
-                </span>
-              </span>
-            </button>
-          </li>
+          {tabList.map((action) => {
+            return (
+              <li key={action.id}>
+                <button
+                  className="task"
+                  type="button"
+                  aria-label="Practice guitar, due today. Mark done"
+                  onClick={() => addAction(action.id, action.current_period)}
+                >
+                  <span className="check check--today" aria-hidden="true" />
+                  <span className="task__body">
+                    <span className="task__name">{action.title}</span>
+                    <span className="task__meta">
+                      <span className="tag tag--personal">
+                        {action.pillar_title}
+                      </span>
+                      {action.difficulty.charAt(0).toUpperCase() +
+                        action.difficulty.slice(1)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
@@ -185,48 +247,37 @@ export default function Tasks() {
         <button
           className="collapse__toggle"
           type="button"
-          aria-expanded="false"
+          aria-expanded={actionOpen}
           aria-controls="finished"
+          onClick={() => setActionOpen((open) => !open)}
         >
           <CircleTickIcon className="collapse__icon--done" />
           <span className="collapse__label">Finished tasks</span>
           <ChevronIcon className="collapse__chevron" />
         </button>
-        <ul className="collapse__body" id="finished" hidden>
-          <li>
-            <button
-              className="task task--finished"
-              type="button"
-              aria-pressed="true"
-              aria-label="Morning run, finished. Tap to mark not done"
-            >
-              <span className="check check--done" aria-hidden="true">
-                <TickIcon />
-              </span>
-              <span className="task__body">
-                <span className="task__name">Morning run</span>
-                <span className="task__sub">Health · Daily</span>
-              </span>
-              <span className="task__undo">Undo</span>
-            </button>
-          </li>
-          <li>
-            <button
-              className="task task--finished"
-              type="button"
-              aria-pressed="true"
-              aria-label="Read 20 pages, finished. Tap to mark not done"
-            >
-              <span className="check check--done" aria-hidden="true">
-                <TickIcon />
-              </span>
-              <span className="task__body">
-                <span className="task__name">Read 20 pages</span>
-                <span className="task__sub">Learning · Daily</span>
-              </span>
-              <span className="task__undo">Undo</span>
-            </button>
-          </li>
+        <ul className="collapse__body" id="finished" hidden={!actionOpen}>
+          {finished.map((action) => (
+            <li>
+              <button
+                className="task task--finished"
+                type="button"
+                aria-pressed="true"
+                aria-label="Morning run, finished. Tap to mark not done"
+                onClick={() => undoAction(action.id, action.current_period)}
+              >
+                <span className="check check--done" aria-hidden="true">
+                  <TickIcon />
+                </span>
+                <span className="task__body">
+                  <span className="task__name">{action.title}</span>
+                  <span className="task__sub">
+                    {action.pillar_title} · {action.frequency}
+                  </span>
+                </span>
+                <span className="task__undo">Undo</span>
+              </button>
+            </li>
+          ))}
         </ul>
       </section>
     </>

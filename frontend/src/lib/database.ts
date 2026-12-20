@@ -1,36 +1,35 @@
 import { supabase } from './supabase';
 
-type Frequency = 'daily' | 'weekly' | 'monthly';
-
-export const getActionsByFrequency = async (
-  goalId: string,
-  frequency: Frequency,
-) => {
-  const { data, error } = await supabase
-    .from('actions')
-    .select(
-      `
-      frequency,
-      difficulty,
-      action_title:title,
-      pillar:pillars!inner (
-        title
-      )
-    `,
-    )
-    .eq('pillars.goal_id', goalId)
-    .eq('frequency', frequency);
-
-  if (error) throw error;
-
-  return data;
-};
+export type Frequency = 'daily' | 'weekly' | 'monthly';
 
 export const getGoalData = async (userId: string) => {
   const { data, error } = await supabase
     .from('lead_goals')
     .select('*')
     .eq('user_id', userId);
+
+  if (error) throw error;
+
+  return data;
+};
+
+export const getActiveGoalId = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('lead_goals')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('is_active', true)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data?.id;
+};
+
+export const getTodayActions = async (goalId: string) => {
+  const { data, error } = await supabase.rpc('get_today_actions', {
+    p_goal_id: goalId,
+  });
 
   if (error) throw error;
 
@@ -52,10 +51,34 @@ export const getUserName = async (userId: string) => {
 export const getPillarsData = async (goalId: string) => {
   const { data, error } = await supabase
     .from('pillars')
-    .select('title')
+    .select('id, title')
     .eq('goal_id', goalId);
 
   if (error) throw error;
 
   return data;
+};
+
+export const addActionComplete = async (
+  actionId: string,
+  periodStart: string,
+) => {
+  const { error } = await supabase
+    .from('action_completion')
+    .insert({ action_id: actionId, period_start: periodStart });
+
+  if (error) throw error;
+};
+
+export const removeActionComplete = async (
+  actionId: string,
+  periodStart: string,
+) => {
+  const { error } = await supabase
+    .from('action_completion')
+    .delete()
+    .eq('action_id', actionId)
+    .eq('period_start', periodStart);
+
+  if (error) throw error;
 };
