@@ -51,8 +51,9 @@ export default function Tasks() {
     try {
       await addActionComplete(actionId, period);
       setActions(await getTodayActions(activeGoalId));
-    } catch (err) {
-      setError('Something went wrong');
+      setError(null);
+    } catch {
+      setError('Could not mark the task done. Please try again.');
     }
   };
 
@@ -62,8 +63,9 @@ export default function Tasks() {
     try {
       await removeActionComplete(actionId, period);
       setActions(await getTodayActions(activeGoalId));
-    } catch (err) {
-      setError('Something went wrong');
+      setError(null);
+    } catch {
+      setError('Could not undo the task. Please try again.');
     }
   };
 
@@ -71,14 +73,14 @@ export default function Tasks() {
     if (!userId) return;
     getActiveGoalId(userId)
       .then((data) => setActiveGoalId(data))
-      .catch((err) => setError(err.message));
+      .catch(() => setError('Could not load your active goal.'));
   }, [userId]);
 
   useEffect(() => {
     if (!activeGoalId) return;
     getTodayActions(activeGoalId)
       .then((data) => setActions(data))
-      .catch((err) => setError(err.message));
+      .catch(() => setError("Could not load today's tasks."));
   }, [activeGoalId]);
 
   return (
@@ -92,6 +94,12 @@ export default function Tasks() {
           J
         </button>
       </header>
+
+      {error && (
+        <div className="card error-banner" role="alert">
+          {error}
+        </div>
+      )}
 
       <div className="card progress-card">
         <div className="progress-card__row">

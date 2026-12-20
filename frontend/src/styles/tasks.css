@@ -135,3 +135,11 @@
 .all-done[hidden] {
   display: none;
 }
+
+/* ---------- Error message ---------- */
+.error-banner {
+  padding: var(--pad);
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+  color: var(--danger-ink);
+}
