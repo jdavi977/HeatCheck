@@ -6,7 +6,8 @@
 -- goals ownerless. Each goal sets user_id explicitly; pillars and actions inherit it from their goal.
 --
 -- Dates are relative to current_date, so the data always ends yesterday and never goes stale.
--- Today is left empty so you can check things off by hand.
+-- A few actions are already done this period so the Finished list has something to show; the
+-- rest are left for you to check off by hand.
 
 -- Same random completions on every reset.
 select setseed(0.42);
@@ -167,7 +168,7 @@ from (values
 -- Completions: one row per done period, from the action's start date to the last full period
 -- ---------------------------------------------------------------------------------------------
 -- period_start is the day, the week's Monday or the month's 1st. The current period is left
--- empty so the Today page starts with nothing ticked, and some previous periods are missed so
+-- empty here (a few are filled in the next section), and some previous periods are missed so
 -- the Overdue section has something to show. "Today" is the Toronto date, not the server's UTC
 -- date, which runs ahead in the evening.
 -- The chance of a completion depends on difficulty and rises over the 90 days, so early weeks
@@ -213,3 +214,26 @@ from public.actions a
 cross join generate_series(date_trunc('month', a.start_date), date_trunc('month', (now() at time zone 'America/Toronto')::date) - interval '1 month', interval '1 month') as m
 where a.frequency = 'monthly'
   and random() < 0.8;
+
+-- ---------------------------------------------------------------------------------------------
+-- Done this period: a few completions in the current period, so the Finished list is not empty
+-- ---------------------------------------------------------------------------------------------
+-- period_start is today's Toronto date; the align trigger moves it to the week's Monday or the
+-- month's 1st for weekly and monthly actions. completed_at is a little before now.
+
+insert into public.action_completion (action_id, period_start, completed_at)
+select a.id, (now() at time zone 'America/Toronto')::date, now() - interval '30 minutes'
+from public.actions a
+join public.pillars p on p.id = a.pillar_id
+where p.goal_id = '22222222-0000-0000-0000-000000000001'
+  and a.title in (
+    -- Daily
+    'Morning weigh-in',
+    'Skipping rope 3 × 3 min',
+    'Hip and shoulder mobility, 10 min',
+    -- Weekly
+    'Roadwork 30–40 min, easy pace',
+    'Write my fight plan in 3 lines and reread it',
+    -- Monthly
+    'Check gear: gloves, headgear, mouthguard, cup, boots'
+  );
