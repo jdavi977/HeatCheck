@@ -167,48 +167,52 @@ from (values
 ) as a (pillar, title, frequency, difficulty);
 
 -- ---------------------------------------------------------------------------------------------
--- Completions: one row per done period, from the action's start date to yesterday
+-- Completions: one row per done period, from the action's start date to the last full period
 -- ---------------------------------------------------------------------------------------------
+-- period_start is the day, the week's Monday or the month's 1st. The current period is left
+-- empty so the Today page starts with nothing ticked, and some previous periods are missed so
+-- the Overdue section has something to show. "Today" is the Toronto date, not the server's UTC
+-- date, which runs ahead in the evening.
 -- The chance of a completion depends on difficulty and rises over the 90 days, so early weeks
 -- look patchy and recent weeks show real streaks. Times are in the evening, Toronto time.
 
 -- Daily actions: one row per done day.
-insert into public.action_completion (action_id, completion, completed_at)
+insert into public.action_completion (action_id, period_start, completed_at)
 select
   a.id,
-  true,
+  d::date,
   (d + time '18:00' + random() * interval '4 hours') at time zone 'America/Toronto'
 from public.actions a
-cross join generate_series(a.start_date, current_date - 1, interval '1 day') as d
+cross join generate_series(a.start_date, (now() at time zone 'America/Toronto')::date - 1, interval '1 day') as d
 where a.frequency = 'daily'
   and random() < case a.difficulty when 'easy' then 0.65 when 'medium' then 0.55 else 0.45 end
                + 0.3 * ((d::date - a.start_date)::numeric / 90);
 
 -- Weekly actions: one row per done week, on a random day inside it.
-insert into public.action_completion (action_id, completion, completed_at)
+insert into public.action_completion (action_id, period_start, completed_at)
 select
   a.id,
-  true,
+  w::date,
   (
-    least(greatest(w::date + floor(random() * 7)::int, a.start_date), current_date - 1)
+    least(greatest(w::date + floor(random() * 7)::int, a.start_date), (now() at time zone 'America/Toronto')::date - 1)
     + time '18:00' + random() * interval '4 hours'
   ) at time zone 'America/Toronto'
 from public.actions a
-cross join generate_series(date_trunc('week', a.start_date), current_date - 1, interval '1 week') as w
+cross join generate_series(date_trunc('week', a.start_date), date_trunc('week', (now() at time zone 'America/Toronto')::date) - interval '1 week', interval '1 week') as w
 where a.frequency = 'weekly'
   and random() < case a.difficulty when 'easy' then 0.75 when 'medium' then 0.65 else 0.55 end
                + 0.3 * ((w::date - a.start_date)::numeric / 90);
 
 -- Monthly actions: one row per done month, on a random day inside it.
-insert into public.action_completion (action_id, completion, completed_at)
+insert into public.action_completion (action_id, period_start, completed_at)
 select
   a.id,
-  true,
+  m::date,
   (
-    least(greatest(m::date + floor(random() * 28)::int, a.start_date), current_date - 1)
+    least(greatest(m::date + floor(random() * 28)::int, a.start_date), (now() at time zone 'America/Toronto')::date - 1)
     + time '18:00' + random() * interval '4 hours'
   ) at time zone 'America/Toronto'
 from public.actions a
-cross join generate_series(date_trunc('month', a.start_date), current_date - 1, interval '1 month') as m
+cross join generate_series(date_trunc('month', a.start_date), date_trunc('month', (now() at time zone 'America/Toronto')::date) - interval '1 month', interval '1 month') as m
 where a.frequency = 'monthly'
   and random() < 0.8;

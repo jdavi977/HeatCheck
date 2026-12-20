@@ -37,22 +37,22 @@ export type Database = {
       action_completion: {
         Row: {
           action_id: string;
-          completed_at: string | null;
-          completion: boolean;
+          completed_at: string;
           id: string;
+          period_start: string;
         };
         ComputedFields: never;
         Insert: {
           action_id: string;
-          completed_at?: string | null;
-          completion: boolean;
+          completed_at?: string;
           id?: string;
+          period_start: string;
         };
         Update: {
           action_id?: string;
-          completed_at?: string | null;
-          completion?: boolean;
+          completed_at?: string;
           id?: string;
+          period_start?: string;
         };
         Relationships: [
           {
