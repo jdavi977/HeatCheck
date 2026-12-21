@@ -104,6 +104,10 @@
   border-top: 1px solid var(--line);
 }
 
+.action-bar .error-banner {
+  margin-bottom: 12px;
+}
+
 /* ---------- Confirmation ---------- */
 .goal-done {
   flex: 1;

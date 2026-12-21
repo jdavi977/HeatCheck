@@ -312,3 +312,11 @@
   color: var(--text);
   box-shadow: var(--shadow-sm);
 }
+
+/* ---------- Error banner (Tasks, New goal) ---------- */
+.error-banner {
+  padding: var(--pad);
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+  color: var(--danger-ink);
+}
