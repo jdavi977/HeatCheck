@@ -102,7 +102,7 @@ export type Database = {
       };
       lead_goals: {
         Row: {
-          center_statement: string | null;
+          center_statement: string;
           completed_at: string | null;
           id: string;
           is_active: boolean;
@@ -112,7 +112,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          center_statement?: string | null;
+          center_statement: string;
           completed_at?: string | null;
           id?: string;
           is_active?: boolean;
@@ -121,7 +121,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
-          center_statement?: string | null;
+          center_statement?: string;
           completed_at?: string | null;
           id?: string;
           is_active?: boolean;
@@ -198,6 +198,15 @@ export type Database = {
           previous_period: string;
           title: string;
         }[];
+      };
+      goal_creation: {
+        Args: {
+          l_start: string;
+          l_statement: string;
+          l_title: string;
+          p_titles: string[];
+        };
+        Returns: string;
       };
     };
     Enums: {
