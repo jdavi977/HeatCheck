@@ -110,7 +110,7 @@ export function NewActionSheet({
         <label className="sheet__label">
           Name
           <input
-            className="field"
+            className="sheet__field"
             name="title"
             autoComplete="off"
             placeholder="e.g. Morning run"
@@ -119,7 +119,7 @@ export function NewActionSheet({
         </label>
         <label className="sheet__label">
           Pillar
-          <select className="field" name="pillar" required>
+          <select className="sheet__field" name="pillar" required>
             {pillars?.map((pillar) => (
               <option key={pillar.id} value={pillar.id}>
                 {pillar.title}
@@ -129,7 +129,7 @@ export function NewActionSheet({
         </label>
         <label className="sheet__label">
           How often
-          <select className="field" name="frequency">
+          <select className="sheet__field" name="frequency">
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
             <option value="monthly">Monthly</option>
@@ -137,7 +137,11 @@ export function NewActionSheet({
         </label>
         <label className="sheet__label">
           Difficulty
-          <select className="field" name="difficulty" defaultValue="medium">
+          <select
+            className="sheet__field"
+            name="difficulty"
+            defaultValue="medium"
+          >
             <option value="easy">Easy</option>
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
@@ -146,7 +150,7 @@ export function NewActionSheet({
         <label className="sheet__label">
           Starts
           <input
-            className="field"
+            className="sheet__field"
             name="startDate"
             type="date"
             min={today}
