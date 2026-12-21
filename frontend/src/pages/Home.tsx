@@ -9,6 +9,8 @@ import {
 } from '../components/icons';
 import '../styles/home.css';
 import { useAuth } from '../auth/AuthContext';
+import { useLayoutContext } from '../layouts/LayoutContext';
+import { todayLabelIn } from '../lib/dates';
 import { useState, useEffect } from 'react';
 import {
   getGoalData,
@@ -28,6 +30,7 @@ export default function Home() {
   const [goalOpen, setGoalOpen] = useState(false);
 
   const { signOut, session } = useAuth();
+  const { timeZone } = useLayoutContext();
   const userId = session?.user.id;
   const [error, setError] = useState<string | null>(null);
 
@@ -38,12 +41,8 @@ export default function Home() {
   const activeGoalId = activeGoal?.id;
   const [pillars, setPillars] = useState<Pillars>([]);
 
-  const now = new Date();
-  const date = now.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  });
+  // Today in the profile's time zone, matching the actions listed below.
+  const date = timeZone ? todayLabelIn(timeZone) : '';
 
   const daily = actions.filter((a) => a.frequency === 'daily');
   const doneCount = daily.filter((a) => a.done).length;

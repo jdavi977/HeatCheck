@@ -49,6 +49,19 @@ export const getUserName = async (userId: string) => {
   return data;
 };
 
+/** The profile's time zone, which the database uses for "today". See lib/dates.ts. */
+export const getTimezone = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('timezone')
+    .eq('id', userId)
+    .single();
+
+  if (error) throw error;
+
+  return data.timezone;
+};
+
 export const getPillarsData = async (goalId: string) => {
   const { data, error } = await supabase
     .from('pillars')

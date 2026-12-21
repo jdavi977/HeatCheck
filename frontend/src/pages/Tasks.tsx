@@ -15,14 +15,15 @@ import {
   type Frequency,
 } from '../lib/database';
 import { useAuth } from '../auth/AuthContext';
-import { useOutletContext } from 'react-router';
+import { useLayoutContext } from '../layouts/LayoutContext';
+import { todayLabelIn } from '../lib/dates';
 
 type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
 type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
 /* Static markup with hardcoded sample data. Shows the Daily tab selected. */
 export default function Tasks() {
-  const { refreshKey } = useOutletContext<{ refreshKey: number }>();
+  const { refreshKey, timeZone } = useLayoutContext();
   const [tabOpen, setTabOpen] = useState<Frequency>('daily');
   const [actionOpen, setActionOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,12 +41,8 @@ export default function Tasks() {
   const { session } = useAuth();
   const userId = session?.user.id;
 
-  const now = new Date();
-  const date = now.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  });
+  // Today in the profile's time zone, matching the actions listed below.
+  const date = timeZone ? todayLabelIn(timeZone) : '';
 
   const addAction = async (actionId: string, period: string) => {
     if (!activeGoalId) return;

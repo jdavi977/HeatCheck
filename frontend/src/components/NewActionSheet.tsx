@@ -9,18 +9,23 @@ import {
   type Frequency,
 } from '../lib/database';
 import { useAuth } from '../auth/AuthContext';
+import { todayIn } from '../lib/dates';
 
 type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
 
 export function NewActionSheet({
+  timeZone,
   onClose,
   onAdded,
 }: {
+  /** The profile's time zone; undefined while it loads. */
+  timeZone: string | undefined;
   onClose: () => void;
   onAdded: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const today = new Date().toLocaleDateString('en-CA');
+  // Today in the profile's time zone, the same day get_today_actions uses.
+  const today = timeZone ? todayIn(timeZone) : undefined;
 
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -53,7 +58,7 @@ export function NewActionSheet({
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submitting) return;
+    if (submitting || !today) return;
     const formData = new FormData(event.currentTarget);
     const title = String(formData.get('title')).trim();
     if (!title) {
@@ -150,6 +155,8 @@ export function NewActionSheet({
         <label className="sheet__label">
           Starts
           <input
+            // Remount once today is known, so defaultValue takes effect.
+            key={today}
             className="sheet__field"
             name="startDate"
             type="date"
@@ -161,7 +168,7 @@ export function NewActionSheet({
         <button
           className="btn btn--primary btn--block"
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !today}
         >
           Add action
         </button>

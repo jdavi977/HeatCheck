@@ -3,6 +3,8 @@ import { CloseIcon, PlusIcon, TickIcon } from '../components/icons';
 import '../styles/newgoal.css';
 import { useRef, useState, type SubmitEvent } from 'react';
 import { insertLeadGoal } from '../lib/database';
+import { todayIn } from '../lib/dates';
+import { useLayoutContext } from '../layouts/LayoutContext';
 
 const SAMPLE_PILLARS = ['Running', 'Nutrition', 'Sleep'];
 const STARTING_ROWS = 3;
@@ -12,6 +14,7 @@ export default function NewGoal() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { timeZone } = useLayoutContext();
 
   const [pillarIds, setPillarIds] = useState([0, 1, 2]);
   const nextPillarId = useRef(STARTING_ROWS);
@@ -27,12 +30,10 @@ export default function NewGoal() {
     setPillarIds((ids) => ids.filter((other) => other !== id));
   }
 
-  const today = new Date().toLocaleDateString('en-CA');
-
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submitting) return;
+    if (submitting || !timeZone) return;
     const formData = new FormData(event.currentTarget);
 
     const title = String(formData.get('title') ?? '').trim();
@@ -59,7 +60,7 @@ export default function NewGoal() {
     setSubmitting(true);
 
     try {
-      await insertLeadGoal(title, statement, today, pillars);
+      await insertLeadGoal(title, statement, todayIn(timeZone), pillars);
       navigate('/');
     } catch (err) {
       console.error(err);
@@ -187,6 +188,7 @@ export default function NewGoal() {
           <button
             className="btn btn--primary btn--block btn--tall"
             type="submit"
+            disabled={submitting || !timeZone}
           >
             Create lead goal
           </button>
