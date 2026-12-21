@@ -181,6 +181,34 @@ export function CloseIcon({ size = 20 }: IconProps) {
   );
 }
 
+export function BackIcon({ size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      {...stroke}
+      strokeWidth={2.4}
+    >
+      <path d="M15 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
+export function PencilIcon({ size = 16 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      {...stroke}
+      strokeWidth={2.2}
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+    </svg>
+  );
+}
+
 export function PlusIcon({ size = 24 }: IconProps) {
   return (
     <svg

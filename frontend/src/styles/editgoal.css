@@ -1,0 +1,234 @@
+/* Edit lead goal page. Imported by pages/EditGoal.tsx.
+   Page shell (topbar, goal-form, action-bar, add-pillar) comes from newgoal.css,
+   the remove-pillar confirm box from components.css. */
+
+/* Back arrow sits on the left, so pull it to the edge */
+.topbar__close:first-child {
+  margin-left: -8px;
+}
+
+.edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--pad);
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.edit-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.edit-pillars__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.edit-pillars__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.edit-pillars__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.edit-sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Pillar card (closed by default) */
+.pillar-card {
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.pillar-card.is-open {
+  border-color: var(--btn-line);
+}
+.pillar-card__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.pillar-card__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pillar-card__count {
+  flex: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pillar-card__chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.pillar-card.is-open .pillar-card__chevron {
+  transform: rotate(180deg);
+}
+.pillar-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Action rows */
+.action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.action-item {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+}
+.action-item.is-open {
+  border-color: var(--btn-line);
+  background: var(--bg);
+}
+.action-item__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+}
+.action-item__toggle svg {
+  flex: none;
+  color: var(--muted);
+}
+.action-item__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.action-item__name {
+  font-weight: 500;
+}
+.action-item__name.is-empty {
+  color: var(--muted);
+}
+.action-item__meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.action-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 12px 12px;
+}
+.action-editor__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Small segmented choice (How often / Difficulty) */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--track);
+}
+.seg__opt {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.seg__opt[aria-checked='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.link-danger {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--danger-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.btn-small {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--btn-line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.add-dashed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--btn-line);
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Save status above the button */
+.save-status {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.save-status:empty {
+  display: none;
+}
+.save-status.is-saved {
+  color: var(--done-ink);
+}
+.save-status.is-saved::before {
+  content: '✓ ';
+}
+.save-status.is-error {
+  color: var(--danger-ink);
+}
