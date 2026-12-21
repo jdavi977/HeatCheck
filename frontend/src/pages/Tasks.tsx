@@ -129,7 +129,7 @@ export default function Tasks() {
         </h2>
         <ul className="task-group">
           {overDue.map((action) => (
-            <li>
+            <li key={action.id}>
               <button
                 className="task"
                 type="button"
@@ -256,7 +256,7 @@ export default function Tasks() {
         </button>
         <ul className="collapse__body" id="finished" hidden={!actionOpen}>
           {finished.map((action) => (
-            <li>
+            <li key={action.id}>
               <button
                 className="task task--finished"
                 type="button"

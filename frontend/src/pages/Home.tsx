@@ -39,6 +39,7 @@ export default function Home() {
   const [actions, setActions] = useState<Actions>([]);
   const activeGoal = goals.find((goal) => goal?.is_active === true);
   const activeGoalId = activeGoal?.id;
+  const pastGoals = goals.filter((goal) => !goal.is_active);
   const [pillars, setPillars] = useState<Pillars>([]);
 
   // Today in the profile's time zone, matching the actions listed below.
@@ -180,10 +181,10 @@ export default function Home() {
             // Placeholder until streak/history data is wired up.
             const streak = 18;
             return (
-              <li key={pillar.title}>
+              <li key={pillar.id}>
                 <Link
                   className="pillar"
-                  to={`/heatmaps#${pillar.title.toLowerCase()}`}
+                  to={`/heatmaps#${pillar.id}`}
                   aria-label={`${pillar.title} pillar, ${streak}-day streak`}
                 >
                   <span className="pillar__name">{pillar.title}</span>
@@ -213,21 +214,19 @@ export default function Home() {
           <ChevronIcon className="collapse__chevron" />
         </button>
         <ul className="collapse__body" id="past-goals" hidden={!pastOpen}>
-          {goals ? (
-            goals
-              .filter((goal) => goal.is_active === false)
-              .map((goal) => (
-                <li className="past-goal">
-                  <span className="past-goal__text">
-                    <span className="past-goal__name">{goal.title}</span>
-                    <span className="past-goal__dates">
-                      {formatDate(goal.start_date)} –{' '}
-                      {formatDate(goal.completed_at)}
-                    </span>
+          {pastGoals.length !== 0 ? (
+            pastGoals.map((goal) => (
+              <li className="past-goal" key={goal.id}>
+                <span className="past-goal__text">
+                  <span className="past-goal__name">{goal.title}</span>
+                  <span className="past-goal__dates">
+                    {formatDate(goal.start_date)} –{' '}
+                    {formatDate(goal.completed_at)}
                   </span>
-                  <span className="outcome outcome--reached">Reached</span>
-                </li>
-              ))
+                </span>
+                <span className="outcome outcome--reached">Reached</span>
+              </li>
+            ))
           ) : (
             <li className="past-goal">'No past goals'</li>
           )}
