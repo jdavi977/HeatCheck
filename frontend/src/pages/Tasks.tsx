@@ -15,12 +15,14 @@ import {
   type Frequency,
 } from '../lib/database';
 import { useAuth } from '../auth/AuthContext';
+import { useOutletContext } from 'react-router';
 
 type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
 type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
 /* Static markup with hardcoded sample data. Shows the Daily tab selected. */
 export default function Tasks() {
+  const { refreshKey } = useOutletContext<{ refreshKey: number }>();
   const [tabOpen, setTabOpen] = useState<Frequency>('daily');
   const [actionOpen, setActionOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +83,7 @@ export default function Tasks() {
     getTodayActions(activeGoalId)
       .then((data) => setActions(data))
       .catch(() => setError("Could not load today's tasks."));
-  }, [activeGoalId]);
+  }, [activeGoalId, refreshKey]);
 
   return (
     <>

@@ -23,7 +23,7 @@ repos:
     hooks:
       - id: prettier
         name: prettier
-        entry: frontend/node_modules/.bin/prettier --write --ignore-unknown --ignore-path frontend/.prettierignore
+        entry: node frontend/node_modules/prettier/bin/prettier.cjs --write --ignore-unknown --ignore-path frontend/.prettierignore
         language: system
         files: ^frontend/
         types: [text]

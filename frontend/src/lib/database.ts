@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 
 export type Frequency = 'daily' | 'weekly' | 'monthly';
+export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export const getGoalData = async (userId: string) => {
   const { data, error } = await supabase
@@ -79,6 +80,24 @@ export const removeActionComplete = async (
     .delete()
     .eq('action_id', actionId)
     .eq('period_start', periodStart);
+
+  if (error) throw error;
+};
+
+export const addAction = async (
+  title: string,
+  pillarId: string,
+  startDate: string,
+  frequency: Frequency,
+  difficulty: Difficulty,
+) => {
+  const { error } = await supabase.from('actions').insert({
+    pillar_id: pillarId,
+    title: title,
+    start_date: startDate,
+    frequency: frequency,
+    difficulty: difficulty,
+  });
 
   if (error) throw error;
 };

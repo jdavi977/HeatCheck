@@ -2,7 +2,7 @@ import { NavLink } from 'react-router';
 import { FriendsIcon, GridIcon, HomeIcon, PlusIcon, TodayIcon } from './icons';
 
 /** Bottom tab bar (styles in styles/layout.css). NavLink sets aria-current="page" on the active tab. */
-export function BottomNav() {
+export function BottomNav({ onAdd }: { onAdd: () => void }) {
   return (
     <nav className="tabbar" aria-label="Primary">
       <div className="tabbar__inner">
@@ -14,8 +14,13 @@ export function BottomNav() {
           <TodayIcon />
           Today
         </NavLink>
-        {/* No add-task page yet: wire this up when it exists. */}
-        <button type="button" className="tabbar__add" aria-label="Add task">
+        <button
+          type="button"
+          className="tabbar__add"
+          aria-label="Add action"
+          aria-haspopup="dialog"
+          onClick={onAdd}
+        >
           <PlusIcon />
         </button>
         <NavLink className="tabbar__link" to="/heatmaps">
