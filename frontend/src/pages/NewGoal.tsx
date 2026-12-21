@@ -1,15 +1,74 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { CloseIcon, PlusIcon, TickIcon } from '../components/icons';
 import '../styles/newgoal.css';
-
-/* Static markup with hardcoded sample data. Shows the empty form; the error
-   messages, max-pillars note and confirmation step are in place but hidden. */
-
-const PILLAR_ROWS = [1, 2, 3];
+import { useRef, useState, type SubmitEvent } from 'react';
+import { insertLeadGoal } from '../lib/database';
 
 const SAMPLE_PILLARS = ['Running', 'Nutrition', 'Sleep'];
+const STARTING_ROWS = 3;
+const MAX_PILLARS = 8;
 
 export default function NewGoal() {
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  const [pillarIds, setPillarIds] = useState([0, 1, 2]);
+  const nextPillarId = useRef(STARTING_ROWS);
+  const atMaxPillars = pillarIds.length >= MAX_PILLARS;
+
+  function addPillar() {
+    if (atMaxPillars) return;
+    const id = nextPillarId.current++;
+    setPillarIds((ids) => [...ids, id]);
+  }
+
+  function removePillar(id: number) {
+    setPillarIds((ids) => ids.filter((other) => other !== id));
+  }
+
+  const today = new Date().toLocaleDateString('en-CA');
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (submitting) return;
+    const formData = new FormData(event.currentTarget);
+
+    const title = String(formData.get('title') ?? '').trim();
+    const statement = String(formData.get('statement') ?? '').trim();
+    const pillars = formData
+      .getAll('pillar')
+      .map((p) => String(p).trim())
+      .filter(Boolean);
+
+    if (!title) {
+      setMessage('Give your goal a title.');
+      return;
+    }
+    if (!statement) {
+      setMessage('Write your center statement.');
+      return;
+    }
+    if (pillars.length === 0) {
+      setMessage('Add at least one pillar.');
+      return;
+    }
+
+    setMessage(null);
+    setSubmitting(true);
+
+    try {
+      await insertLeadGoal(title, statement, today, pillars);
+      navigate('/');
+    } catch (err) {
+      console.error(err);
+      setMessage((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="goal-page">
       <header className="topbar">
@@ -20,7 +79,7 @@ export default function NewGoal() {
       </header>
 
       {/* Step 1: the form */}
-      <form className="goal-form" noValidate>
+      <form className="goal-form" noValidate onSubmit={handleSubmit}>
         <div className="goal-form__body">
           <div className="form-group">
             <label className="form-label" htmlFor="goal-title">
@@ -70,33 +129,47 @@ export default function NewGoal() {
               The areas you’ll break your statement into. Add up to 8.
             </span>
             <ul className="pillar-inputs">
-              {PILLAR_ROWS.map((n) => (
-                <li className="pillar-input" key={n}>
-                  <label className="visually-hidden" htmlFor={`pillar-${n}`}>
-                    Pillar {n}
+              {pillarIds.map((id, index) => (
+                <li className="pillar-input" key={id}>
+                  <label className="visually-hidden" htmlFor={`pillar-${id}`}>
+                    Pillar {index + 1}
                   </label>
                   <input
                     className="form-input"
-                    id={`pillar-${n}`}
+                    id={`pillar-${id}`}
+                    name="pillar"
                     type="text"
                     autoComplete="off"
-                    placeholder="Pillar name, e.g. Nutrition"
+                    autoFocus={id >= STARTING_ROWS} // only rows the user added
+                    placeholder={
+                      SAMPLE_PILLARS[id]
+                        ? `Pillar name, e.g. ${SAMPLE_PILLARS[id]}`
+                        : 'Pillar name'
+                    }
                   />
-                  <button
-                    className="pillar-input__remove"
-                    type="button"
-                    aria-label={`Remove pillar ${n}`}
-                  >
-                    <CloseIcon size={18} />
-                  </button>
+                  {pillarIds.length > 1 && (
+                    <button
+                      className="pillar-input__remove"
+                      type="button"
+                      aria-label={`Remove pillar ${index + 1}`}
+                      onClick={() => removePillar(id)}
+                    >
+                      <CloseIcon size={18} />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
-            <button className="add-pillar" type="button">
+            <button
+              className="add-pillar"
+              type="button"
+              hidden={atMaxPillars}
+              onClick={addPillar}
+            >
               <PlusIcon size={18} />
               Add pillar
             </button>
-            <p className="form-hint" hidden>
+            <p className="form-hint" hidden={!atMaxPillars}>
               8 pillars is the most a goal can have.
             </p>
             <p className="form-error" id="pillars-error" hidden>
@@ -106,6 +179,11 @@ export default function NewGoal() {
         </div>
 
         <div className="action-bar">
+          {message && (
+            <div className="card error-banner" role="alert">
+              {message}
+            </div>
+          )}
           <button
             className="btn btn--primary btn--block btn--tall"
             type="submit"

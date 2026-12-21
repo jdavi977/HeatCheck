@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import Home from './pages/Home';
 import Tasks from './pages/Tasks';
 import Heatmaps from './pages/Heatmaps';
+import NewGoal from './pages/NewGoal';
 import NotFound from './pages/NotFound';
 import { PublicOnly, RequireAuth } from './auth/RouteGuards';
 // import { useEffect } from "react";
@@ -38,6 +39,7 @@ function App() {
             <Route index element={<Home />} />
             <Route path="tasks" element={<Tasks />} />
             <Route path="heatmaps" element={<Heatmaps />} />
+            <Route path="goal" element={<NewGoal />} />
             {/* Catch-all for URLs that match nothing above. Kept inside RequireAuth so
                 signed-out visitors are redirected instead of seeing a public 404. */}
             <Route path="*" element={<NotFound />} />

@@ -86,10 +86,15 @@ export const removeActionComplete = async (
 export const insertLeadGoal = async (
   title: string,
   centerStatement: string,
+  startDate: string,
+  pillars: string[],
 ) => {
-  const { error } = await supabase
-    .from('lead_goals')
-    .insert({ title: title, center_statement: centerStatement });
+  const { error } = await supabase.rpc('goal_creation', {
+    l_title: title,
+    l_statement: centerStatement,
+    l_start: startDate,
+    p_titles: pillars,
+  });
 
   if (error) throw error;
 };
