@@ -167,11 +167,25 @@ export function TodayIcon() {
   );
 }
 
-export function PlusIcon() {
+export function CloseIcon({ size = 20 }: IconProps) {
   return (
     <svg
-      width={24}
-      height={24}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      {...stroke}
+      strokeWidth={2.2}
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+export function PlusIcon({ size = 24 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       {...stroke}
       strokeWidth={2.6}

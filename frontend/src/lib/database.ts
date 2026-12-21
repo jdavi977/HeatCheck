@@ -82,3 +82,14 @@ export const removeActionComplete = async (
 
   if (error) throw error;
 };
+
+export const insertLeadGoal = async (
+  title: string,
+  centerStatement: string,
+) => {
+  const { error } = await supabase
+    .from('lead_goals')
+    .insert({ title: title, center_statement: centerStatement });
+
+  if (error) throw error;
+};
