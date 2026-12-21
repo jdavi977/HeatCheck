@@ -58,6 +58,7 @@
   justify-self: center;
   width: 52px;
   height: 52px;
+  border: 0;
   border-radius: 18px;
   background: var(--btn-bg);
   color: var(--btn-fg);
