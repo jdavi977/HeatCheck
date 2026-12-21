@@ -10,22 +10,33 @@ import {
 import '../styles/home.css';
 import { useAuth } from '../auth/AuthContext';
 import { useState, useEffect } from 'react';
-import { getGoalData, getPillarsData, getUserName } from '../lib/database';
+import {
+  getGoalData,
+  getPillarsData,
+  getUserName,
+  getTodayActions,
+} from '../lib/database';
 
 type LeadGoal = Awaited<ReturnType<typeof getGoalData>>;
 type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
 type Name = Awaited<ReturnType<typeof getUserName>>;
+type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
 /* Static markup with hardcoded sample data. */
 export default function Home() {
-  const { signOut, session } = useAuth();
-  const userId = session?.user.id;
-
-  const [error, setError] = useState<string | null>(null);
-  const [name, setName] = useState<Name>();
-  const [goals, setGoals] = useState<LeadGoal>([]);
   const [pastOpen, setPastOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
+
+  const { signOut, session } = useAuth();
+  const userId = session?.user.id;
+  const [error, setError] = useState<string | null>(null);
+
+  const [name, setName] = useState<Name>();
+  const [goals, setGoals] = useState<LeadGoal>([]);
+  const [actions, setActions] = useState<Actions>([]);
+  const activeGoal = goals.find((goal) => goal?.is_active === true);
+  const activeGoalId = activeGoal?.id;
+  const [pillars, setPillars] = useState<Pillars>([]);
 
   const now = new Date();
   const date = now.toLocaleDateString('en-US', {
@@ -33,6 +44,17 @@ export default function Home() {
     month: 'long',
     day: 'numeric',
   });
+
+  const daily = actions.filter((a) => a.frequency === 'daily');
+  const doneCount = daily.filter((a) => a.done).length;
+  const totalCount = daily.length;
+  const leftCount = totalCount - doneCount;
+  const overDueCount = actions.filter((a) => a.overdue).length;
+  const donePercent = totalCount
+    ? Math.round((doneCount / totalCount) * 100)
+    : 0;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 47; // ring radius is 47
+  const ringFill = (donePercent / 100) * RING_CIRCUMFERENCE;
 
   const handleSignOut = async () => {
     const error = await signOut();
@@ -64,10 +86,13 @@ export default function Home() {
       .catch((err) => setError(err.message));
   }, [userId]);
 
-  const activeGoal = goals.find((goal) => goal?.is_active === true);
-  const activeGoalId = activeGoal?.id;
+  useEffect(() => {
+    if (!activeGoalId) return;
 
-  const [pillars, setPillars] = useState<Pillars>([]);
+    getTodayActions(activeGoalId)
+      .then((data) => setActions(data))
+      .catch((err) => setError(err.message));
+  }, [activeGoalId]);
 
   useEffect(() => {
     if (!activeGoalId) return;
@@ -110,12 +135,11 @@ export default function Home() {
         className="card card--lg today-sum"
         aria-labelledby="today-label"
       >
-        {/* 2 of 5 = 40%. Ring circumference is 2π × 47 ≈ 295.3, so 40% ≈ 118.1. */}
         <svg
           className="ring"
           viewBox="0 0 112 112"
           role="img"
-          aria-label="2 of 5 daily tasks done"
+          aria-label={`${doneCount} of ${totalCount} daily tasks done`}
         >
           <circle className="ring__track" cx="56" cy="56" r="47" />
           <circle
@@ -124,23 +148,25 @@ export default function Home() {
             cy="56"
             r="47"
             transform="rotate(-90 56 56)"
-            strokeDasharray="118.1 295.3"
+            strokeDasharray={`${ringFill} ${RING_CIRCUMFERENCE}`}
           />
           <text className="ring__text" x="56" y="63" textAnchor="middle">
-            40%
+            {donePercent}%
           </text>
         </svg>
         <div className="today-sum__text">
           <h2 className="today-sum__label" id="today-label">
             Today
           </h2>
-          <span className="today-sum__count">2 of 5 done</span>
+          <span className="today-sum__count">
+            {doneCount} of {totalCount} done
+          </span>
           <span className="today-sum__left">
             <span
               className="check check--sm check--overdue"
               aria-hidden="true"
             />
-            1 overdue · 3 left
+            {overDueCount} overdue · {leftCount} left
           </span>
         </div>
       </section>
