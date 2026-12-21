@@ -1,11 +1,78 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { CloseIcon } from './icons';
 import '../styles/sheet.css';
+import {
+  addAction,
+  getActiveGoalId,
+  getPillarsData,
+  type Difficulty,
+  type Frequency,
+} from '../lib/database';
+import { useAuth } from '../auth/AuthContext';
 
-/** "New action" dialog, opened from the + button. Mount it to open it. */
+type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
+
 export function NewActionSheet({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local date
+  const today = new Date().toLocaleDateString('en-CA');
+
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [pillars, setPillars] = useState<Pillars>();
+
+  const { session } = useAuth();
+  const userId = session?.user.id;
+
+  useEffect(() => {
+    if (!userId) return;
+    let ignore = false;
+
+    async function loadPillars(uid: string) {
+      try {
+        const goalId = await getActiveGoalId(uid);
+        if (!goalId) return;
+        const data = await getPillarsData(goalId);
+        if (!ignore) setPillars(data);
+      } catch {
+        if (!ignore) setMessage('Could not load pillars');
+      }
+    }
+
+    loadPillars(userId);
+    return () => {
+      ignore = true;
+    };
+  }, [userId]);
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (submitting) return;
+    const formData = new FormData(event.currentTarget);
+    const title = String(formData.get('title')).trim();
+    if (!title) {
+      setMessage('Please enter a name.');
+      return;
+    }
+
+    setMessage('');
+    setSubmitting(true);
+
+    try {
+      await addAction(
+        title,
+        String(formData.get('pillar')),
+        String(formData.get('startDate')),
+        formData.get('frequency') as Frequency,
+        formData.get('difficulty') as Difficulty,
+      );
+      ref.current?.close();
+    } catch {
+      setMessage('Could not add the action. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
@@ -32,8 +99,7 @@ export function NewActionSheet({ onClose }: { onClose: () => void }) {
         </button>
       </div>
 
-      {/* Not saved yet: method="dialog" only closes the sheet on submit. */}
-      <form className="sheet__form" method="dialog">
+      <form className="sheet__form" onSubmit={handleSubmit}>
         <label className="sheet__label">
           Name
           <input
@@ -46,8 +112,13 @@ export function NewActionSheet({ onClose }: { onClose: () => void }) {
         </label>
         <label className="sheet__label">
           Pillar
-          {/* TODO: options from getPillarsData */}
-          <select className="field" name="pillar" />
+          <select className="field" name="pillar" required>
+            {pillars?.map((pillar) => (
+              <option key={pillar.id} value={pillar.id}>
+                {pillar.title}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="sheet__label">
           How often
@@ -76,9 +147,18 @@ export function NewActionSheet({ onClose }: { onClose: () => void }) {
             required
           />
         </label>
-        <button className="btn btn--primary btn--block" type="submit">
+        <button
+          className="btn btn--primary btn--block"
+          type="submit"
+          disabled={submitting}
+        >
           Add action
         </button>
+        {message && (
+          <p className="form__message" role="alert">
+            {message}
+          </p>
+        )}
       </form>
     </dialog>
   );
