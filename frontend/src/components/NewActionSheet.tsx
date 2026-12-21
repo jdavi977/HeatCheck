@@ -12,7 +12,13 @@ import { useAuth } from '../auth/AuthContext';
 
 type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
 
-export function NewActionSheet({ onClose }: { onClose: () => void }) {
+export function NewActionSheet({
+  onClose,
+  onAdded,
+}: {
+  onClose: () => void;
+  onAdded: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const today = new Date().toLocaleDateString('en-CA');
 
@@ -66,6 +72,7 @@ export function NewActionSheet({ onClose }: { onClose: () => void }) {
         formData.get('frequency') as Frequency,
         formData.get('difficulty') as Difficulty,
       );
+      onAdded();
       ref.current?.close();
     } catch {
       setMessage('Could not add the action. Please try again.');
