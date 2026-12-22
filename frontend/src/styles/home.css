@@ -271,3 +271,76 @@
   flex-direction: column;
   gap: 14px;
 }
+
+/* ---------- Home with no lead goal ---------- */
+.start-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.start-goal__title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.start-goal__text {
+  font-size: 15px;
+  color: var(--muted);
+}
+.start-goal__btn {
+  min-height: 54px;
+  margin-top: 4px;
+  border-radius: 14px;
+  font-size: 17px;
+}
+
+.steps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px var(--pad);
+}
+.step + .step {
+  border-top: 1px solid var(--line-soft);
+}
+.step__num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--btn-line);
+  font-size: 13px;
+  font-weight: 700;
+}
+.step__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.step__title {
+  font-weight: 600;
+}
+.step__desc {
+  font-size: 14px;
+  color: var(--muted);
+}
