@@ -67,6 +67,7 @@ export type Database = {
       actions: {
         Row: {
           difficulty: Database['public']['Enums']['difficulty'];
+          end_date: string | null;
           frequency: Database['public']['Enums']['frequency'];
           id: string;
           pillar_id: string;
@@ -76,6 +77,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           difficulty: Database['public']['Enums']['difficulty'];
+          end_date?: string | null;
           frequency: Database['public']['Enums']['frequency'];
           id?: string;
           pillar_id: string;
@@ -84,6 +86,7 @@ export type Database = {
         };
         Update: {
           difficulty?: Database['public']['Enums']['difficulty'];
+          end_date?: string | null;
           frequency?: Database['public']['Enums']['frequency'];
           id?: string;
           pillar_id?: string;
@@ -133,17 +136,20 @@ export type Database = {
       };
       pillars: {
         Row: {
+          end_date: string | null;
           goal_id: string;
           id: string;
           title: string;
         };
         ComputedFields: never;
         Insert: {
+          end_date?: string | null;
           goal_id: string;
           id?: string;
           title: string;
         };
         Update: {
+          end_date?: string | null;
           goal_id?: string;
           id?: string;
           title?: string;
@@ -208,6 +214,8 @@ export type Database = {
         };
         Returns: string;
       };
+      remove_action: { Args: { p_action_id: string }; Returns: undefined };
+      remove_pillar: { Args: { p_pillar_id: string }; Returns: undefined };
     };
     Enums: {
       difficulty: 'easy' | 'medium' | 'hard';

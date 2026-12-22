@@ -1,19 +1,215 @@
-import { Link } from 'react-router';
-import {
-  BackIcon,
-  ChevronIcon,
-  PencilIcon,
-  PlusIcon,
-} from '../components/icons';
-import '../styles/newgoal.css'; // page shell: topbar, goal-form, action-bar, add-pillar
+import { Link, useNavigate } from 'react-router';
+import { BackIcon, ChevronIcon, PlusIcon } from '../components/icons';
+import '../styles/newgoal.css';
 import '../styles/editgoal.css';
+import { useState, useEffect, type SubmitEvent } from 'react';
+import { useAuth } from '../auth/AuthContext';
+import {
+  getActions,
+  getGoalData,
+  getPillarsData,
+  removeAction,
+  removePillar,
+  updateLeadGoal,
+  updatePillarTitle,
+} from '../lib/database';
 
-const FREQ = ['Daily', 'Weekly', 'Monthly'];
-const DIFF = ['Easy', 'Medium', 'Hard'];
+type LeadGoal = Awaited<ReturnType<typeof getGoalData>>[number];
+type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
+type Actions = Awaited<ReturnType<typeof getActions>>;
 
 export default function EditGoal() {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  const navigate = useNavigate();
+
+  const [error, setError] = useState<string | null>(null);
+  const [leadGoal, setLeadGoal] = useState<LeadGoal>();
+  const [pillars, setPillars] = useState<Pillars>([]);
+  const [actions, setActions] = useState<Actions>([]);
+  const [openPillarId, setOpenPillarId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  // Deletes are staged here and only sent when the form is saved.
+  const [removedPillarIds, setRemovedPillarIds] = useState<string[]>([]);
+  const [removedActionIds, setRemovedActionIds] = useState<string[]>([]);
+  // Edited pillar names by pillar id. Kept in state because a pillar's input
+  // only renders while its card is open, so FormData would miss closed ones.
+  const [pillarTitles, setPillarTitles] = useState<Record<string, string>>({});
+  // Unsaved goal fields; undefined means unchanged from leadGoal.
+  const [draftTitle, setDraftTitle] = useState<string>();
+  const [draftStatement, setDraftStatement] = useState<string>();
+  const goalId = leadGoal?.id;
+  const goalTitle = draftTitle ?? leadGoal?.title ?? '';
+  const goalStatement = draftStatement ?? leadGoal?.center_statement ?? '';
+
+  const visiblePillars = pillars.filter(
+    (pillar) => !removedPillarIds.includes(pillar.id),
+  );
+  const visibleActions = actions.filter(
+    (action) => !removedActionIds.includes(action.id),
+  );
+
+  useEffect(() => {
+    if (!userId) return;
+    getGoalData(userId)
+      .then((goals) => setLeadGoal(goals.find((goal) => goal.is_active)))
+      .catch((err) => setError(err.message));
+  }, [userId]);
+
+  useEffect(() => {
+    if (!goalId) return;
+    getPillarsData(goalId)
+      .then((data) => setPillars(data))
+      .catch((err) => setError(err.message));
+    getActions(goalId)
+      .then((data) => setActions(data))
+      .catch((err) => setError(err.message));
+  }, [goalId]);
+
+  function stagePillarRemoval(pillarId: string) {
+    setRemovedPillarIds((ids) => [...ids, pillarId]);
+    setOpenPillarId(null);
+  }
+
+  function renamePillar(pillarId: string, title: string) {
+    setPillarTitles((titles) => ({ ...titles, [pillarId]: title }));
+  }
+
+  function stageActionRemoval(actionId: string) {
+    setRemovedActionIds((ids) => [...ids, actionId]);
+  }
+
+  // Everything the user has changed but not saved yet, for the summary list.
+  const pendingChanges: PendingChange[] = [];
+  if (leadGoal && goalTitle.trim() !== leadGoal.title) {
+    pendingChanges.push({
+      key: 'goal-title',
+      kind: 'Edited',
+      label: 'Lead goal',
+      detail: `${leadGoal.title} → ${goalTitle.trim() || '(empty)'}`,
+      undo: () => setDraftTitle(undefined),
+    });
+  }
+  if (leadGoal && goalStatement.trim() !== leadGoal.center_statement) {
+    pendingChanges.push({
+      key: 'goal-statement',
+      kind: 'Edited',
+      label: 'Center statement',
+      undo: () => setDraftStatement(undefined),
+    });
+  }
+  for (const pillar of visiblePillars) {
+    const title = (pillarTitles[pillar.id] ?? pillar.title).trim();
+    if (title === pillar.title) continue;
+    pendingChanges.push({
+      key: `rename-${pillar.id}`,
+      kind: 'Renamed',
+      label: 'Pillar',
+      detail: `${pillar.title} → ${title || '(empty)'}`,
+      undo: () => setPillarTitles(({ [pillar.id]: _, ...rest }) => rest),
+    });
+  }
+  for (const pillar of pillars) {
+    if (!removedPillarIds.includes(pillar.id)) continue;
+    const actionCount = actions.filter(
+      (action) => action.pillar_id === pillar.id,
+    ).length;
+    pendingChanges.push({
+      key: `pillar-${pillar.id}`,
+      kind: 'Removed',
+      label: `Pillar: ${pillar.title}`,
+      detail:
+        actionCount > 0
+          ? `and its ${actionCount} ${actionCount === 1 ? 'action' : 'actions'}`
+          : undefined,
+      undo: () =>
+        setRemovedPillarIds((ids) => ids.filter((id) => id !== pillar.id)),
+    });
+  }
+  for (const action of actions) {
+    // Actions under a removed pillar are covered by the pillar's row.
+    if (
+      !removedActionIds.includes(action.id) ||
+      removedPillarIds.includes(action.pillar_id)
+    )
+      continue;
+    const pillarTitle = pillars.find((p) => p.id === action.pillar_id)?.title;
+    pendingChanges.push({
+      key: `action-${action.id}`,
+      kind: 'Removed',
+      label: `Action: ${action.title}`,
+      detail: pillarTitle ? `from ${pillarTitle}` : undefined,
+      undo: () =>
+        setRemovedActionIds((ids) => ids.filter((id) => id !== action.id)),
+    });
+  }
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (submitting || !leadGoal) return;
+
+    const title = goalTitle.trim();
+    const statement = goalStatement.trim();
+
+    if (!title) {
+      setError('Give your goal a title.');
+      return;
+    }
+    if (!statement) {
+      setError('Write your center statement.');
+      return;
+    }
+
+    const renamedPillars = visiblePillars
+      .map((pillar) => ({
+        id: pillar.id,
+        oldTitle: pillar.title,
+        title: (pillarTitles[pillar.id] ?? pillar.title).trim(),
+      }))
+      .filter((pillar) => pillar.title !== pillar.oldTitle);
+
+    if (renamedPillars.some((pillar) => !pillar.title)) {
+      setError('Every pillar needs a name.');
+      return;
+    }
+
+    const goalChanged =
+      title !== leadGoal.title || statement !== leadGoal.center_statement;
+    // remove_pillar already takes care of its own actions, so skip those here.
+    const actionIdsToRemove = actions
+      .filter(
+        (action) =>
+          removedActionIds.includes(action.id) &&
+          !removedPillarIds.includes(action.pillar_id),
+      )
+      .map((action) => action.id);
+
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      await Promise.all([
+        goalChanged
+          ? updateLeadGoal(leadGoal.id, title, statement)
+          : Promise.resolve(),
+        ...renamedPillars.map((pillar) =>
+          updatePillarTitle(pillar.id, pillar.title),
+        ),
+        ...removedPillarIds.map((id) => removePillar(id)),
+        ...actionIdsToRemove.map((id) => removeAction(id)),
+      ]);
+      navigate('/');
+    } catch (err) {
+      console.error(err);
+      setError((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
-    <div className="goal-page">
+    <div className="goal-page goal-page--edit">
       <header className="topbar">
         <Link className="topbar__close" to="/" aria-label="Back to Home">
           <BackIcon />
@@ -21,7 +217,12 @@ export default function EditGoal() {
         <h1 className="topbar__title">Edit lead goal</h1>
       </header>
 
-      <form className="goal-form" noValidate>
+      <form
+        className="goal-form"
+        noValidate
+        key={goalId ?? 'loading'}
+        onSubmit={handleSubmit}
+      >
         <div className="goal-form__body">
           <section className="edit-card" aria-label="Goal">
             <div className="form-group">
@@ -33,6 +234,8 @@ export default function EditGoal() {
                 id="goal-title"
                 name="title"
                 rows={2}
+                value={goalTitle}
+                onChange={(event) => setDraftTitle(event.target.value)}
               />
             </div>
             <div className="form-group">
@@ -44,6 +247,8 @@ export default function EditGoal() {
                 id="goal-statement"
                 name="statement"
                 rows={3}
+                value={goalStatement}
+                onChange={(event) => setDraftStatement(event.target.value)}
                 aria-describedby="goal-statement-hint"
               />
               <span className="form-hint" id="goal-statement-hint">
@@ -61,87 +266,92 @@ export default function EditGoal() {
             </div>
 
             <div className="edit-pillars__list">
-              {/* One pillar card, shown open. Closed: drop .is-open and the body. */}
-              <article className="pillar-card is-open">
-                <button
-                  className="pillar-card__toggle"
-                  type="button"
-                  aria-expanded="true"
-                >
-                  <span className="pillar-card__name">Body</span>
-                  <span className="pillar-card__count">1 action</span>
-                  <ChevronIcon className="pillar-card__chevron" />
-                </button>
+              {visiblePillars.map((pillar) => {
+                const pillarActions = visibleActions.filter(
+                  (action) => action.pillar_id === pillar.id,
+                );
+                const isOpen = openPillarId === pillar.id;
+                const pillarTitle = pillarTitles[pillar.id] ?? pillar.title;
+                return (
+                  <article
+                    key={pillar.id}
+                    className={`pillar-card${isOpen ? ' is-open' : ''}`}
+                  >
+                    <button
+                      className="pillar-card__toggle"
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenPillarId(isOpen ? null : pillar.id)}
+                    >
+                      <span className="pillar-card__name">
+                        {pillarTitle.trim() || 'Untitled pillar'}
+                      </span>
+                      <span className="pillar-card__count">
+                        {pillarActions.length}{' '}
+                        {pillarActions.length === 1 ? 'action' : 'actions'}
+                      </span>
+                      <ChevronIcon className="pillar-card__chevron" />
+                    </button>
 
-                <div className="pillar-card__body">
-                  <div className="form-group">
-                    <label className="edit-sub" htmlFor="pillar-name">
-                      Pillar name
-                    </label>
-                    <input
-                      className="form-input"
-                      id="pillar-name"
-                      type="text"
-                      autoComplete="off"
-                      placeholder="Name this pillar"
-                    />
-                  </div>
-
-                  <span className="edit-sub">Actions</span>
-                  <ul className="action-list">
-                    {/* One action, shown open. Closed: drop .is-open and the editor. */}
-                    <li className="action-item is-open">
-                      <button
-                        className="action-item__toggle"
-                        type="button"
-                        aria-expanded="true"
-                      >
-                        <span className="action-item__text">
-                          <span className="action-item__name">Morning run</span>
-                          <span className="action-item__meta">
-                            Daily · Hard
-                          </span>
-                        </span>
-                        <PencilIcon />
-                      </button>
-
-                      <div className="action-editor">
-                        <label
-                          className="visually-hidden"
-                          htmlFor="action-name"
-                        >
-                          Action name
-                        </label>
-                        <input
-                          className="form-input"
-                          id="action-name"
-                          type="text"
-                          autoComplete="off"
-                          placeholder="Name the action"
-                        />
-                        <Seg label="How often" options={FREQ} value="Daily" />
-                        <Seg label="Difficulty" options={DIFF} value="Hard" />
-                        <div className="action-editor__foot">
-                          <button className="link-danger" type="button">
-                            Delete action
-                          </button>
-                          <button className="btn-small" type="button">
-                            Done
-                          </button>
+                    {isOpen && (
+                      <div className="pillar-card__body">
+                        <div className="form-group">
+                          <label
+                            className="edit-sub"
+                            htmlFor={`pillar-name-${pillar.id}`}
+                          >
+                            Pillar name
+                          </label>
+                          <input
+                            className="form-input"
+                            id={`pillar-name-${pillar.id}`}
+                            type="text"
+                            autoComplete="off"
+                            placeholder="Name this pillar"
+                            value={pillarTitle}
+                            onChange={(event) =>
+                              renamePillar(pillar.id, event.target.value)
+                            }
+                          />
                         </div>
-                      </div>
-                    </li>
-                  </ul>
 
-                  <button className="add-dashed" type="button">
-                    <PlusIcon size={16} />
-                    Add action
-                  </button>
-                  <button className="link-danger" type="button">
-                    Remove this pillar
-                  </button>
-                </div>
-              </article>
+                        <span className="edit-sub">Actions</span>
+                        <ul className="action-list">
+                          {pillarActions.map((action) => (
+                            <li key={action.id} className="action-item">
+                              <span className="action-item__text">
+                                <span className="action-item__name">
+                                  {action.title}
+                                </span>
+                                <span className="action-item__meta">
+                                  {capitalize(action.frequency)} ·{' '}
+                                  {capitalize(action.difficulty)}
+                                </span>
+                              </span>
+                              <button
+                                className="link-danger"
+                                type="button"
+                                aria-label={`Delete ${action.title}`}
+                                onClick={() => stageActionRemoval(action.id)}
+                              >
+                                Delete
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <button
+                          className="link-danger"
+                          type="button"
+                          onClick={() => stagePillarRemoval(pillar.id)}
+                        >
+                          Remove this pillar
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
             </div>
 
             <button className="add-pillar" type="button">
@@ -149,15 +359,52 @@ export default function EditGoal() {
               Add pillar
             </button>
           </section>
+
+          {pendingChanges.length > 0 && (
+            <section className="pending" aria-labelledby="pending-title">
+              <h2 className="edit-pillars__title" id="pending-title">
+                Unsaved changes ({pendingChanges.length})
+              </h2>
+              <ul className="pending__list">
+                {pendingChanges.map((change) => (
+                  <li
+                    key={change.key}
+                    className={`pending__item pending__item--${change.kind.toLowerCase()}`}
+                  >
+                    <span className="pending__text">
+                      <span className="pending__kind">{change.kind}</span>
+                      <span className="pending__label">{change.label}</span>
+                      {change.detail && (
+                        <span className="pending__detail">{change.detail}</span>
+                      )}
+                    </span>
+                    <button
+                      className="pending__undo"
+                      type="button"
+                      onClick={change.undo}
+                    >
+                      Undo
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="form-hint">
+                Nothing is saved until you press Save changes.
+              </p>
+            </section>
+          )}
         </div>
 
         <div className="action-bar">
-          <p className="save-status" role="status"></p>
+          <p className="save-status" role="status">
+            {error}
+          </p>
           <button
             className="btn btn--primary btn--block btn--tall"
             type="submit"
+            disabled={submitting || !leadGoal}
           >
-            Save changes
+            {submitting ? 'Saving…' : 'Save changes'}
           </button>
         </div>
       </form>
@@ -165,28 +412,13 @@ export default function EditGoal() {
   );
 }
 
-function Seg({
-  label,
-  options,
-  value,
-}: {
+type PendingChange = {
+  key: string;
+  kind: 'Edited' | 'Renamed' | 'Removed';
   label: string;
-  options: string[];
-  value: string;
-}) {
-  return (
-    <div className="seg" role="radiogroup" aria-label={label}>
-      {options.map((option) => (
-        <button
-          key={option}
-          className="seg__opt"
-          type="button"
-          role="radio"
-          aria-checked={option === value}
-        >
-          {option}
-        </button>
-      ))}
-    </div>
-  );
-}
+  detail?: string;
+  undo: () => void;
+};
+
+const capitalize = (word: string) =>
+  word.charAt(0).toUpperCase() + word.slice(1);
