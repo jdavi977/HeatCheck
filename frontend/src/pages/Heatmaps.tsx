@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import PillarHeatmap from '../components/PillarHeatmap';
 import {
+  fetchGoalActionHeatmaps,
   fetchPillarHeatmap,
   getActiveGoalId,
   getPillarsData,
+  type ActionHeatmap,
   type HeatmapCell,
 } from '../lib/database';
 import { supabase } from '../lib/supabase';
@@ -16,6 +18,7 @@ interface PillarProgress {
   id: string;
   title: string;
   cells: HeatmapCell[];
+  actions: ActionHeatmap[];
 }
 
 type HeatmapsState =
@@ -77,14 +80,27 @@ export default function Heatmaps() {
           return;
         }
 
-        // Fetch full history for accurate streak summaries; the chart itself shows 13 weeks.
-        const progress = await Promise.all(
-          pillars.map(async ({ id, title }) => ({
-            id,
-            title,
-            cells: await fetchPillarHeatmap(supabase, id),
-          })),
-        );
+        // Fetch pillar history and action histories together; action histories already use the 13-week view.
+        const [pillarHistory, actionHistory] = await Promise.all([
+          Promise.all(
+            pillars.map(async ({ id, title }) => ({
+              id,
+              title,
+              cells: await fetchPillarHeatmap(supabase, id),
+            })),
+          ),
+          fetchGoalActionHeatmaps(userId, goalId, VISIBLE_WEEKS),
+        ]);
+        const actionsByPillar = new Map<string, ActionHeatmap[]>();
+        for (const action of actionHistory) {
+          const actions = actionsByPillar.get(action.pillarId) ?? [];
+          actions.push(action);
+          actionsByPillar.set(action.pillarId, actions);
+        }
+        const progress = pillarHistory.map((pillar) => ({
+          ...pillar,
+          actions: actionsByPillar.get(pillar.id) ?? [],
+        }));
 
         if (!cancelled) {
           setState({ status: 'ready', pillars: progress });
@@ -246,6 +262,45 @@ export default function Heatmaps() {
                 <span>A day counts when every expected task is complete.</span>
               </div>
             </article>
+
+            <section
+              className="section action-heatmaps"
+              aria-labelledby="actions-title"
+            >
+              <h2 className="section-title" id="actions-title">
+                Actions
+              </h2>
+              {selectedPillar.actions.length > 0 ? (
+                selectedPillar.actions.map((action) => (
+                  <article
+                    className="card card--lg action-heatmap"
+                    key={action.id}
+                    aria-labelledby={`action-${action.id}`}
+                  >
+                    <div className="action-heatmap__heading">
+                      <h3
+                        className="action-heatmap__title"
+                        id={`action-${action.id}`}
+                      >
+                        {action.title}
+                      </h3>
+                      <span className="action-heatmap__frequency">
+                        {action.frequency}
+                      </span>
+                    </div>
+                    <PillarHeatmap
+                      cells={action.cells}
+                      maxWeeks={VISIBLE_WEEKS}
+                      label={`${action.title}, ${action.frequency} completion history`}
+                    />
+                  </article>
+                ))
+              ) : (
+                <p className="heatmaps-empty">
+                  No actions are assigned to this pillar yet.
+                </p>
+              )}
+            </section>
           </div>
         </>
       )}

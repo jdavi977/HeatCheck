@@ -68,6 +68,37 @@
   font-size: 14px;
 }
 
+.action-heatmaps {
+  gap: 8px;
+}
+
+.action-heatmap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px var(--pad);
+}
+
+.action-heatmap__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.action-heatmap__title {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.action-heatmap__frequency {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
 @media (prefers-color-scheme: dark) {
   .ph {
     --ph-l0: #2a2f2e;

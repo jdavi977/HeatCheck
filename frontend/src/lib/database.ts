@@ -105,6 +105,14 @@ export interface HeatmapCell {
   complete: boolean; // every expected task done; this is what a streak counts
 }
 
+export interface ActionHeatmap {
+  id: string;
+  pillarId: string;
+  title: string;
+  frequency: Frequency;
+  cells: HeatmapCell[];
+}
+
 /**
  * Map a day's done/expected to a 0-4 level.
  *
@@ -156,4 +164,123 @@ export async function fetchPillarHeatmap(
 
   // Rows arrive ordered by day, one per calendar day, so no sorting or gap-filling is needed here.
   return ((data ?? []) as PillarDayRow[]).map(toCell);
+}
+
+function getDateInTimeZone(date: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const values = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value]),
+  );
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function shiftDate(date: string, days: number): string {
+  const shifted = new Date(`${date}T00:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().slice(0, 10);
+}
+
+function isExpectedDate(date: string, startDate: string, frequency: Frequency) {
+  if (date < startDate) return false;
+  if (frequency === 'daily') return true;
+  if (frequency === 'weekly')
+    return new Date(`${date}T00:00:00Z`).getUTCDay() === 1;
+  return date.endsWith('-01');
+}
+
+/**
+ * Fetch actions through get_today_actions, then load their visible completion
+ * history and build calendar cells according to each action's frequency.
+ */
+export async function fetchGoalActionHeatmaps(
+  userId: string,
+  goalId: string,
+  weeks = 13,
+): Promise<ActionHeatmap[]> {
+  const [{ data: profile, error: profileError }, actions] = await Promise.all([
+    supabase.from('profiles').select('timezone').eq('id', userId).maybeSingle(),
+    getTodayActions(goalId),
+  ]);
+
+  if (profileError) throw profileError;
+  if (!profile) throw new Error('Could not find your profile timezone.');
+  if (actions.length === 0) return [];
+
+  const actionIds = actions.map((action) => action.id);
+  const { data: metadata, error: metadataError } = await supabase
+    .from('actions')
+    .select('id, pillar_id, start_date')
+    .in('id', actionIds);
+
+  if (metadataError) throw metadataError;
+
+  const metadataById = new Map(metadata.map((action) => [action.id, action]));
+  const missingMetadata = actions.find(
+    (action) => !metadataById.has(action.id),
+  );
+  if (missingMetadata) {
+    throw new Error(
+      `Could not load metadata for action "${missingMetadata.title}".`,
+    );
+  }
+
+  const today = getDateInTimeZone(new Date(), profile.timezone);
+  const todayWeekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  const rangeStart = shiftDate(today, -(todayWeekday + (weeks - 1) * 7));
+  const { data: completions, error: completionError } = await supabase
+    .from('action_completion')
+    .select('action_id, period_start')
+    .in('action_id', actionIds)
+    .gte('period_start', rangeStart)
+    .lte('period_start', today);
+
+  if (completionError) throw completionError;
+
+  const completedPeriods = new Map<string, Set<string>>();
+  for (const completion of completions) {
+    const periods =
+      completedPeriods.get(completion.action_id) ?? new Set<string>();
+    periods.add(completion.period_start);
+    completedPeriods.set(completion.action_id, periods);
+  }
+
+  return actions.map((action) => {
+    const details = metadataById.get(action.id);
+    if (!details) {
+      throw new Error(`Could not load metadata for action "${action.title}".`);
+    }
+
+    const periods = completedPeriods.get(action.id) ?? new Set<string>();
+    const cells: HeatmapCell[] = [];
+    for (let date = rangeStart; date <= today; date = shiftDate(date, 1)) {
+      const expected = isExpectedDate(
+        date,
+        details.start_date,
+        action.frequency,
+      )
+        ? 1
+        : 0;
+      const done = expected > 0 && periods.has(date) ? 1 : 0;
+      cells.push({
+        date,
+        count: done,
+        level: toLevel(done, expected),
+        expected,
+        complete: expected > 0 && done >= expected,
+      });
+    }
+
+    return {
+      id: action.id,
+      pillarId: details.pillar_id,
+      title: action.title,
+      frequency: action.frequency,
+      cells,
+    };
+  });
 }
