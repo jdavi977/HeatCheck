@@ -18,7 +18,8 @@
  *     The page decides where to navigate. The one browser API used is Intl,
  *     to read the user's timezone at sign-up.
  *   - The database trigger (handle_new_user) creates the profiles row from the
- *     user metadata sent below. This module never writes to the database.
+ *     user metadata sent below. This module never writes to the database; it
+ *     only calls display_name_available to check the name is free.
  *   - Validation here is a sanity check only. The real authority on password
  *     rules is the Supabase Auth settings. Keep MIN_PASSWORD_LENGTH in sync with
  *     the "Minimum password length" setting in the dashboard.
@@ -100,6 +101,15 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   try {
+    // Names are unique (see the display_name_available function). Checked first so the user gets
+    // a clear message; if someone takes the name in between, signUp fails with GENERIC_ERROR.
+    const { data: available, error: nameError } = await supabase.rpc(
+      'display_name_available',
+      { p_name: name },
+    );
+    if (nameError) return fail(GENERIC_ERROR);
+    if (!available) return fail('That name is taken. Please choose another.');
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password: input.password,

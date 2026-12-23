@@ -197,6 +197,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      display_name_available: { Args: { p_name: string }; Returns: boolean };
       get_today_actions: {
         Args: { p_goal_id: string };
         Returns: {
