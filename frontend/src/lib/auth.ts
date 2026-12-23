@@ -128,7 +128,7 @@ export async function logIn(input: LogInInput): Promise<AuthResult> {
   const email = input.email.trim();
 
   const problem = emailVerification(email);
-  if (problem !== null) fail(problem);
+  if (problem !== null) return fail(problem);
 
   const password = input.password;
   if (!password) return fail('Please enter your password.');
