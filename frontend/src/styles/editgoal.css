@@ -1,6 +1,5 @@
 /* Edit lead goal page. Imported by pages/EditGoal.tsx.
-   Page shell (topbar, goal-form, action-bar, add-pillar) comes from newgoal.css,
-   the remove-pillar confirm box from components.css. */
+   Page shell (topbar, goal-form, action-bar, add-pillar) comes from newgoal.css. */
 
 /* Back arrow sits on the left, so pull it to the edge */
 .topbar__close:first-child {
