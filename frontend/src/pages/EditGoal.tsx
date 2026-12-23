@@ -6,6 +6,7 @@ import { useState, useEffect, type SubmitEvent } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { capitalize } from '../lib/text';
 import {
+  addPillar,
   getActions,
   getGoalData,
   getPillarsData,
@@ -18,6 +19,10 @@ import {
 type LeadGoal = Awaited<ReturnType<typeof getGoalData>>[number];
 type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
 type Actions = Awaited<ReturnType<typeof getActions>>;
+// A pillar added on this page but not saved yet; its id is temporary.
+type NewPillar = { id: string; title: string };
+
+const MAX_PILLARS = 8;
 
 export default function EditGoal() {
   const { session } = useAuth();
@@ -33,6 +38,8 @@ export default function EditGoal() {
   // Deletes are staged here and only sent when the form is saved.
   const [removedPillarIds, setRemovedPillarIds] = useState<string[]>([]);
   const [removedActionIds, setRemovedActionIds] = useState<string[]>([]);
+  // Additions are staged too, and inserted when the form is saved.
+  const [newPillars, setNewPillars] = useState<NewPillar[]>([]);
   // Edited pillar names by pillar id. Kept in state because a pillar's input
   // only renders while its card is open, so FormData would miss closed ones.
   const [pillarTitles, setPillarTitles] = useState<Record<string, string>>({});
@@ -49,6 +56,16 @@ export default function EditGoal() {
   const visibleActions = actions.filter(
     (action) => !removedActionIds.includes(action.id),
   );
+  // Saved pillars first, then the ones added on this page.
+  const listedPillars = [
+    ...visiblePillars.map((pillar) => ({
+      id: pillar.id,
+      title: pillarTitles[pillar.id] ?? pillar.title,
+      isNew: false,
+    })),
+    ...newPillars.map((pillar) => ({ ...pillar, isNew: true })),
+  ];
+  const atMaxPillars = listedPillars.length >= MAX_PILLARS;
 
   useEffect(() => {
     if (!userId) return;
@@ -74,6 +91,28 @@ export default function EditGoal() {
 
   function renamePillar(pillarId: string, title: string) {
     setPillarTitles((titles) => ({ ...titles, [pillarId]: title }));
+  }
+
+  function stagePillarAddition() {
+    if (atMaxPillars) return;
+    const id = `new-${crypto.randomUUID()}`;
+    setNewPillars((pillars) => [...pillars, { id, title: '' }]);
+    setOpenPillarId(id);
+  }
+
+  function renameNewPillar(pillarId: string, title: string) {
+    setNewPillars((pillars) =>
+      pillars.map((pillar) =>
+        pillar.id === pillarId ? { ...pillar, title } : pillar,
+      ),
+    );
+  }
+
+  function dropNewPillar(pillarId: string) {
+    setNewPillars((pillars) =>
+      pillars.filter((pillar) => pillar.id !== pillarId),
+    );
+    setOpenPillarId(null);
   }
 
   function stageActionRemoval(actionId: string) {
@@ -108,6 +147,14 @@ export default function EditGoal() {
       label: 'Pillar',
       detail: `${pillar.title} → ${title || '(empty)'}`,
       undo: () => setPillarTitles(({ [pillar.id]: _, ...rest }) => rest),
+    });
+  }
+  for (const pillar of newPillars) {
+    pendingChanges.push({
+      key: `add-${pillar.id}`,
+      kind: 'Added',
+      label: `Pillar: ${pillar.title.trim() || 'Untitled pillar'}`,
+      undo: () => dropNewPillar(pillar.id),
     });
   }
   for (const pillar of pillars) {
@@ -170,7 +217,12 @@ export default function EditGoal() {
       }))
       .filter((pillar) => pillar.title !== pillar.oldTitle);
 
-    if (renamedPillars.some((pillar) => !pillar.title)) {
+    const addedTitles = newPillars.map((pillar) => pillar.title.trim());
+
+    if (
+      renamedPillars.some((pillar) => !pillar.title) ||
+      addedTitles.some((pillarTitle) => !pillarTitle)
+    ) {
       setError('Every pillar needs a name.');
       return;
     }
@@ -196,6 +248,9 @@ export default function EditGoal() {
           : Promise.resolve(),
         ...renamedPillars.map((pillar) =>
           updatePillarTitle(pillar.id, pillar.title),
+        ),
+        ...addedTitles.map((pillarTitle) =>
+          addPillar(leadGoal.id, pillarTitle),
         ),
         ...removedPillarIds.map((id) => removePillar(id)),
         ...actionIdsToRemove.map((id) => removeAction(id)),
@@ -267,12 +322,12 @@ export default function EditGoal() {
             </div>
 
             <div className="edit-pillars__list">
-              {visiblePillars.map((pillar) => {
+              {listedPillars.map((pillar) => {
                 const pillarActions = visibleActions.filter(
                   (action) => action.pillar_id === pillar.id,
                 );
                 const isOpen = openPillarId === pillar.id;
-                const pillarTitle = pillarTitles[pillar.id] ?? pillar.title;
+                const pillarTitle = pillar.title;
                 return (
                   <article
                     key={pillar.id}
@@ -309,14 +364,22 @@ export default function EditGoal() {
                             type="text"
                             autoComplete="off"
                             placeholder="Name this pillar"
+                            autoFocus={pillar.isNew}
                             value={pillarTitle}
                             onChange={(event) =>
-                              renamePillar(pillar.id, event.target.value)
+                              pillar.isNew
+                                ? renameNewPillar(pillar.id, event.target.value)
+                                : renamePillar(pillar.id, event.target.value)
                             }
                           />
                         </div>
 
                         <span className="edit-sub">Actions</span>
+                        {pillar.isNew && (
+                          <span className="form-hint">
+                            Save your changes to add actions to this pillar.
+                          </span>
+                        )}
                         <ul className="action-list">
                           {pillarActions.map((action) => (
                             <li key={action.id} className="action-item">
@@ -344,7 +407,11 @@ export default function EditGoal() {
                         <button
                           className="link-danger"
                           type="button"
-                          onClick={() => stagePillarRemoval(pillar.id)}
+                          onClick={() =>
+                            pillar.isNew
+                              ? dropNewPillar(pillar.id)
+                              : stagePillarRemoval(pillar.id)
+                          }
                         >
                           Remove this pillar
                         </button>
@@ -355,10 +422,18 @@ export default function EditGoal() {
               })}
             </div>
 
-            <button className="add-pillar" type="button">
+            <button
+              className="add-pillar"
+              type="button"
+              hidden={atMaxPillars}
+              onClick={stagePillarAddition}
+            >
               <PlusIcon size={18} />
               Add pillar
             </button>
+            <p className="form-hint" hidden={!atMaxPillars}>
+              A goal can have up to {MAX_PILLARS} pillars.
+            </p>
           </section>
 
           {pendingChanges.length > 0 && (
@@ -415,7 +490,7 @@ export default function EditGoal() {
 
 type PendingChange = {
   key: string;
-  kind: 'Edited' | 'Renamed' | 'Removed';
+  kind: 'Added' | 'Edited' | 'Renamed' | 'Removed';
   label: string;
   detail?: string;
   undo: () => void;

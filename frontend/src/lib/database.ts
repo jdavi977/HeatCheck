@@ -179,6 +179,18 @@ export const updateLeadGoal = async (
   if (error) throw error;
 };
 
+export const addPillar = async (goalId: string, title: string) => {
+  const { data, error } = await supabase
+    .from('pillars')
+    .insert({ goal_id: goalId, title: title })
+    .select('id, title')
+    .single();
+
+  if (error) throw error;
+
+  return data;
+};
+
 export const updatePillarTitle = async (pillarId: string, title: string) => {
   const { error } = await supabase
     .from('pillars')

@@ -188,6 +188,12 @@
   border-left-color: var(--danger-ink);
   background: var(--danger-bg);
 }
+.pending__item--added {
+  border-left-color: var(--accent);
+}
+.pending__item--added .pending__kind {
+  color: var(--accent-text);
+}
 .pending__text {
   flex: 1;
   min-width: 0;
