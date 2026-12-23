@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import {
   ChevronIcon,
   FlagIcon,
@@ -51,9 +51,7 @@ const FINISH_OPTIONS: {
   { value: 'missed', name: 'Not reached', hint: 'It didn’t happen this time.' },
 ];
 
-/* Static markup with hardcoded sample data. */
 export default function Home() {
-  const navigate = useNavigate();
   const [pastOpen, setPastOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -70,7 +68,14 @@ export default function Home() {
   const [actions, setActions] = useState<Actions>([]);
   const activeGoal = goals.find((goal) => goal?.is_active === true);
   const activeGoalId = activeGoal?.id;
-  const pastGoals = goals.filter((goal) => !goal.is_active);
+  // Most recently completed first; goals without a completed_at go last.
+  const pastGoals = goals
+    .filter((goal) => !goal.is_active)
+    .sort((a, b) => {
+      const aTime = a.completed_at ? new Date(a.completed_at).getTime() : 0;
+      const bTime = b.completed_at ? new Date(b.completed_at).getTime() : 0;
+      return bTime - aTime;
+    });
   const [pillars, setPillars] = useState<Pillars>([]);
 
   // Today in the profile's time zone, matching the actions listed below.
@@ -173,122 +178,6 @@ export default function Home() {
         </div>
       )}
 
-      <section className="pillars-section" aria-labelledby="pillars-title">
-        {/* Up to 8 pillars. Two columns; an odd last pillar spans the full row (handled in CSS). */}
-        <ul className="pillars">
-          {pillars.map((pillar) => {
-            // Placeholder until streak/history data is wired up.
-            const streak = 18;
-            return (
-              <li key={pillar.title}>
-                <Link
-                  className="pillar"
-                  to={`/heatmaps#${pillar.title.toLowerCase()}`}
-                  aria-label={`${pillar.title} pillar, ${streak}-day streak`}
-                >
-                  <span className="pillar__name">{pillar.title}</span>
-                  <span className="pillar__meta">
-                    <span className="pillar__streak">
-                      <FlameIcon size={13} />
-                      <span>{streak} days</span>
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {activeGoal && (
-        <section className="goal-manage" aria-label="Manage lead goal">
-          <div className="goal-manage__buttons">
-            <Link className="btn btn--ghost" to="/goal/edit">
-              <PencilIcon />
-              Edit goal
-            </Link>
-            <button
-              className="btn btn--ghost goal-manage__finish"
-              type="button"
-              aria-expanded={finishOpen}
-              aria-controls="finish-goal"
-              onClick={() => (finishOpen ? closeFinish() : setFinishOpen(true))}
-            >
-              <FlagIcon />
-              Finish goal
-            </button>
-          </div>
-
-          <form
-            className="card finish"
-            id="finish-goal"
-            hidden={!finishOpen}
-            onSubmit={handleFinish}
-          >
-            <fieldset className="finish__set">
-              <legend className="finish__title">How did it go?</legend>
-              <p className="finish__text">
-                Finishing ends this goal today. It moves to Past goals, and its
-                heatmaps and streaks are kept.
-              </p>
-              {FINISH_OPTIONS.map((option) => (
-                <label className="finish__option" key={option.value}>
-                  <input
-                    type="radio"
-                    name="outcome"
-                    value={option.value}
-                    checked={outcome === option.value}
-                    onChange={() => setOutcome(option.value)}
-                  />
-                  <span
-                    className={`finish__dot ${option.dot ?? ''}`}
-                    aria-hidden="true"
-                  />
-                  <span className="finish__label">
-                    <span className="finish__name">{option.name}</span>
-                    <span className="finish__hint">{option.hint}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            <div className="finish__actions">
-              <button
-                className="btn btn--ghost"
-                type="button"
-                onClick={closeFinish}
-              >
-                Keep going
-              </button>
-              <button
-                className="btn btn--primary"
-                type="submit"
-                disabled={!outcome}
-              >
-                Finish goal
-              </button>
-            </div>
-          </form>
-        </section>
-      )}
-
-      <section className="card collapse">
-        <button
-          className="collapse__toggle"
-          type="button"
-          aria-expanded={pastOpen}
-          aria-controls="past-goals"
-          onClick={() => setPastOpen((open) => !open)}
-        >
-          <HistoryIcon className="collapse__icon--muted" />
-          <span className="collapse__label">Past goals</span>
-          <ChevronIcon className="collapse__chevron" />
-        </button>
-        <ul className="collapse__body" id="past-goals" hidden={!pastOpen}>
-          {goals ? (
-            goals
-              .filter((goal) => goal.is_active === false)
-              .map((goal) => (
-                <li className="past-goal">
       {!goalsLoading && !error && !activeGoal && (
         <StartGoal isNewUser={pastGoals.length === 0} />
       )}
@@ -374,10 +263,80 @@ export default function Home() {
               })}
             </ul>
           </section>
+
+          <section className="goal-manage" aria-label="Manage lead goal">
+            <div className="goal-manage__buttons">
+              <Link className="btn btn--ghost" to="/goal/edit">
+                <PencilIcon />
+                Edit goal
+              </Link>
+              <button
+                className="btn btn--ghost goal-manage__finish"
+                type="button"
+                aria-expanded={finishOpen}
+                aria-controls="finish-goal"
+                onClick={() =>
+                  finishOpen ? closeFinish() : setFinishOpen(true)
+                }
+              >
+                <FlagIcon />
+                Finish goal
+              </button>
+            </div>
+
+            <form
+              className="card finish"
+              id="finish-goal"
+              hidden={!finishOpen}
+              onSubmit={handleFinish}
+            >
+              <fieldset className="finish__set">
+                <legend className="finish__title">How did it go?</legend>
+                <p className="finish__text">
+                  Finishing ends this goal today. It moves to Past goals, and
+                  its heatmaps and streaks are kept.
+                </p>
+                {FINISH_OPTIONS.map((option) => (
+                  <label className="finish__option" key={option.value}>
+                    <input
+                      type="radio"
+                      name="outcome"
+                      value={option.value}
+                      checked={outcome === option.value}
+                      onChange={() => setOutcome(option.value)}
+                    />
+                    <span
+                      className={`finish__dot ${option.dot ?? ''}`}
+                      aria-hidden="true"
+                    />
+                    <span className="finish__label">
+                      <span className="finish__name">{option.name}</span>
+                      <span className="finish__hint">{option.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              <div className="finish__actions">
+                <button
+                  className="btn btn--ghost"
+                  type="button"
+                  onClick={closeFinish}
+                >
+                  Keep going
+                </button>
+                <button
+                  className="btn btn--primary"
+                  type="submit"
+                  disabled={!outcome}
+                >
+                  Finish goal
+                </button>
+              </div>
+            </form>
+          </section>
         </>
       )}
 
-      {/* Past goals: always with an active goal; otherwise only if there are any. */}
       {(activeGoal || pastGoals.length > 0) && (
         <section className="card collapse">
           <button
@@ -402,83 +361,19 @@ export default function Home() {
                       {formatDate(goal.completed_at)}
                     </span>
                   </span>
-                  <span className="outcome outcome--reached">
-                    {goal.completion_status &&
-                      capitalize(goal.completion_status)}
-                  </span>
+                  {goal.completion_status && (
+                    <span
+                      className={`outcome outcome--${goal.completion_status}`}
+                    >
+                      {capitalize(goal.completion_status)}
+                    </span>
+                  )}
                 </li>
               ))
-          ) : (
-            <li className="past-goal">'No past goals'</li>
-          )}
-        </ul>
-      </section>
             ) : (
               <li className="past-goal">No past goals</li>
             )}
           </ul>
-        </section>
-      )}
-
-      {activeGoal && (
-        <section className="card collapse">
-          <button
-            className="collapse__toggle"
-            type="button"
-            aria-expanded={goalOpen}
-            aria-controls="new-goal"
-            onClick={() => setGoalOpen((open) => !open)}
-          >
-            <CirclePlusIcon />
-            <span className="collapse__label">Start a new lead goal</span>
-            <ChevronIcon className="collapse__chevron" />
-          </button>
-          <div
-            className="collapse__body new-goal"
-            id="new-goal"
-            hidden={!goalOpen}
-          >
-            <div className="new-goal__ask">
-              <p className="new-goal__intro">
-                You can only work on one lead goal at a time. Starting a new one{' '}
-                <strong>stops your current goal</strong>.
-              </p>
-              <ul className="new-goal__list">
-                <li>It moves to Past goals.</li>
-                <li>Its heatmaps and streaks are kept.</li>
-                <li>Its pillars and tasks stop showing on Today.</li>
-              </ul>
-              <button
-                className="btn btn--danger btn--block"
-                type="button"
-                onClick={() => navigate('/goal')}
-              >
-                Stop current goal and start new
-              </button>
-            </div>
-            <div
-              className="confirm"
-              role="alertdialog"
-              aria-labelledby="confirm-title"
-              aria-describedby="confirm-text"
-              hidden
-            >
-              <strong className="confirm__title" id="confirm-title">
-                Stop “Run my first half marathon”?
-              </strong>
-              <span className="confirm__text" id="confirm-text">
-                It ends today, on day 41. You can’t restart it later.
-              </span>
-              <div className="confirm__actions">
-                <button className="btn btn--ghost" type="button">
-                  Keep it
-                </button>
-                <button className="btn btn--primary" type="button">
-                  Yes, stop it
-                </button>
-              </div>
-            </div>
-          </div>
         </section>
       )}
     </>
