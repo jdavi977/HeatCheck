@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import type { Enums } from './database.types';
 
 export type Frequency = 'daily' | 'weekly' | 'monthly';
 export type Difficulty = 'easy' | 'medium' | 'hard';
@@ -183,6 +184,25 @@ export const updatePillarTitle = async (pillarId: string, title: string) => {
     .from('pillars')
     .update({ title: title })
     .eq('id', pillarId);
+
+  if (error) throw error;
+};
+
+/** Ends the active goal: records how it went and the day it ended, and retires it. */
+export const finishLeadGoal = async (
+  goalId: string,
+  status: Enums<'goal_completion_status'>,
+  completedAt: string,
+) => {
+  const { error } = await supabase
+    .from('lead_goals')
+    .update({
+      completion_status: status,
+      completed_at: completedAt,
+      is_active: false,
+    })
+    .eq('id', goalId)
+    .eq('is_active', true);
 
   if (error) throw error;
 };

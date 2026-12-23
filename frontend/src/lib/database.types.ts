@@ -107,6 +107,8 @@ export type Database = {
         Row: {
           center_statement: string;
           completed_at: string | null;
+          completion_status:
+            Database['public']['Enums']['goal_completion_status'] | null;
           id: string;
           is_active: boolean;
           start_date: string | null;
@@ -117,6 +119,8 @@ export type Database = {
         Insert: {
           center_statement: string;
           completed_at?: string | null;
+          completion_status?:
+            Database['public']['Enums']['goal_completion_status'] | null;
           id?: string;
           is_active?: boolean;
           start_date?: string | null;
@@ -126,6 +130,8 @@ export type Database = {
         Update: {
           center_statement?: string;
           completed_at?: string | null;
+          completion_status?:
+            Database['public']['Enums']['goal_completion_status'] | null;
           id?: string;
           is_active?: boolean;
           start_date?: string | null;
@@ -220,6 +226,7 @@ export type Database = {
     Enums: {
       difficulty: 'easy' | 'medium' | 'hard';
       frequency: 'daily' | 'weekly' | 'monthly';
+      goal_completion_status: 'reached' | 'partly' | 'missed';
       priority: 'low' | 'medium' | 'high';
     };
     CompositeTypes: {
@@ -353,6 +360,7 @@ export const Constants = {
     Enums: {
       difficulty: ['easy', 'medium', 'hard'],
       frequency: ['daily', 'weekly', 'monthly'],
+      goal_completion_status: ['reached', 'partly', 'missed'],
       priority: ['low', 'medium', 'high'],
     },
   },
