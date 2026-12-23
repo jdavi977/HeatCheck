@@ -184,23 +184,18 @@ export default function Home() {
 
       {activeGoal && (
         <>
-          <section className="card card--lg goal" aria-labelledby="goal-title">
+          <section className="card card--lg goal">
             <span className="goal__eyebrow">
               <TargetIcon />
               {activeGoal.title}
             </span>
-            <h2 className="goal__title" id="goal-title">
-              {activeGoal.center_statement}
-            </h2>
+            <h2 className="goal__title">{activeGoal.center_statement}</h2>
             <span className="goal__meta">
               Started at {formatDate(activeGoal.start_date)}
             </span>
           </section>
 
-          <section
-            className="card card--lg today-sum"
-            aria-labelledby="today-label"
-          >
+          <section className="card card--lg today-sum">
             <svg
               className="ring"
               viewBox="0 0 112 112"
@@ -221,9 +216,7 @@ export default function Home() {
               </text>
             </svg>
             <div className="today-sum__text">
-              <h2 className="today-sum__label" id="today-label">
-                Today
-              </h2>
+              <h2 className="today-sum__label">Today</h2>
               <span className="today-sum__count">
                 {doneCount} of {totalCount} done
               </span>
@@ -237,7 +230,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="pillars-section" aria-labelledby="pillars-title">
+          <section className="pillars-section">
             {/* Up to 8 pillars. Two columns; an odd last pillar spans the full row (handled in CSS). */}
             <ul className="pillars">
               {pillars.map((pillar) => {
@@ -264,7 +257,7 @@ export default function Home() {
             </ul>
           </section>
 
-          <section className="goal-manage" aria-label="Manage lead goal">
+          <section className="goal-manage">
             <div className="goal-manage__buttons">
               <Link className="btn btn--ghost" to="/goal/edit">
                 <PencilIcon />

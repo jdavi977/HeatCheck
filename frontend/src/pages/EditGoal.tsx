@@ -280,7 +280,7 @@ export default function EditGoal() {
         onSubmit={handleSubmit}
       >
         <div className="goal-form__body">
-          <section className="edit-card" aria-label="Goal">
+          <section className="edit-card">
             <div className="form-group">
               <label className="form-label" htmlFor="goal-title">
                 Lead goal
@@ -313,11 +313,9 @@ export default function EditGoal() {
             </div>
           </section>
 
-          <section className="edit-pillars" aria-labelledby="pillars-title">
+          <section className="edit-pillars">
             <div className="edit-pillars__head">
-              <h2 className="edit-pillars__title" id="pillars-title">
-                Pillars and actions
-              </h2>
+              <h2 className="edit-pillars__title">Pillars and actions</h2>
               <span className="form-hint">Tap a pillar to edit</span>
             </div>
 
@@ -437,8 +435,8 @@ export default function EditGoal() {
           </section>
 
           {pendingChanges.length > 0 && (
-            <section className="pending" aria-labelledby="pending-title">
-              <h2 className="edit-pillars__title" id="pending-title">
+            <section className="pending">
+              <h2 className="edit-pillars__title">
                 Unsaved changes ({pendingChanges.length})
               </h2>
               <ul className="pending__list">

@@ -204,7 +204,7 @@ export default function NewGoal() {
         <p className="goal-done__statement">
           Run the spring 5K in my city on May 1 without stopping to walk.
         </p>
-        <ul className="goal-done__pillars" aria-label="Pillars">
+        <ul className="goal-done__pillars">
           {SAMPLE_PILLARS.map((pillar) => (
             <li key={pillar}>{pillar}</li>
           ))}

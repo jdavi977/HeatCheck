@@ -112,13 +112,7 @@ export default function Heatmaps() {
         aria-labelledby="tab-body"
         className="stack"
       >
-        <article
-          className="card card--lg pillar-card"
-          aria-labelledby="pillar-title"
-        >
-          <h2 className="visually-hidden" id="pillar-title">
-            Body heatmap
-          </h2>
+        <article className="card card--lg pillar-card">
           <dl className="stats">
             <div className="stat">
               <dt>Current streak</dt>
@@ -186,10 +180,8 @@ export default function Heatmaps() {
           </div>
         </article>
 
-        <section className="section" aria-labelledby="tasks-title">
-          <h2 className="section-title" id="tasks-title">
-            Body tasks
-          </h2>
+        <section className="section">
+          <h2 className="section-title">Body tasks</h2>
           <ul className="task-group">
             {TASKS.map((t, i) => {
               const days = t.days.split('');

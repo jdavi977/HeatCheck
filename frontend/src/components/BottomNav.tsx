@@ -4,7 +4,7 @@ import { FriendsIcon, GridIcon, HomeIcon, PlusIcon, TodayIcon } from './icons';
 /** Bottom tab bar (styles in styles/layout.css). NavLink sets aria-current="page" on the active tab. */
 export function BottomNav({ onAdd }: { onAdd: () => void }) {
   return (
-    <nav className="tabbar" aria-label="Primary">
+    <nav className="tabbar">
       <div className="tabbar__inner">
         <NavLink className="tabbar__link" to="/" end>
           <HomeIcon />
@@ -18,7 +18,6 @@ export function BottomNav({ onAdd }: { onAdd: () => void }) {
           type="button"
           className="tabbar__add"
           aria-label="Add action"
-          aria-haspopup="dialog"
           onClick={onAdd}
         >
           <PlusIcon />
