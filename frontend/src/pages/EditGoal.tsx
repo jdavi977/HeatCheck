@@ -21,6 +21,14 @@ type Pillars = Awaited<ReturnType<typeof getPillarsData>>;
 type Actions = Awaited<ReturnType<typeof getActions>>;
 // A pillar added on this page but not saved yet; its id is temporary.
 type NewPillar = { id: string; title: string };
+// One row in the unsaved-changes summary.
+type PendingChange = {
+  key: string;
+  kind: 'Added' | 'Edited' | 'Renamed' | 'Removed';
+  label: string;
+  detail?: string;
+  undo: () => void;
+};
 
 const MAX_PILLARS = 8;
 
@@ -29,12 +37,14 @@ export default function EditGoal() {
   const userId = session?.user.id;
   const navigate = useNavigate();
 
-  const [error, setError] = useState<string | null>(null);
   const [leadGoal, setLeadGoal] = useState<LeadGoal>();
   const [pillars, setPillars] = useState<Pillars>([]);
   const [actions, setActions] = useState<Actions>([]);
+  const [error, setError] = useState<string | null>(null);
+
   const [openPillarId, setOpenPillarId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
   // Deletes are staged here and only sent when the form is saved.
   const [removedPillarIds, setRemovedPillarIds] = useState<string[]>([]);
   const [removedActionIds, setRemovedActionIds] = useState<string[]>([]);
@@ -46,6 +56,7 @@ export default function EditGoal() {
   // Unsaved goal fields; undefined means unchanged from leadGoal.
   const [draftTitle, setDraftTitle] = useState<string>();
   const [draftStatement, setDraftStatement] = useState<string>();
+
   const goalId = leadGoal?.id;
   const goalTitle = draftTitle ?? leadGoal?.title ?? '';
   const goalStatement = draftStatement ?? leadGoal?.center_statement ?? '';
@@ -66,58 +77,6 @@ export default function EditGoal() {
     ...newPillars.map((pillar) => ({ ...pillar, isNew: true })),
   ];
   const atMaxPillars = listedPillars.length >= MAX_PILLARS;
-
-  useEffect(() => {
-    if (!userId) return;
-    getGoalData(userId)
-      .then((goals) => setLeadGoal(goals.find((goal) => goal.is_active)))
-      .catch((err) => setError(err.message));
-  }, [userId]);
-
-  useEffect(() => {
-    if (!goalId) return;
-    getPillarsData(goalId)
-      .then((data) => setPillars(data))
-      .catch((err) => setError(err.message));
-    getActions(goalId)
-      .then((data) => setActions(data))
-      .catch((err) => setError(err.message));
-  }, [goalId]);
-
-  function stagePillarRemoval(pillarId: string) {
-    setRemovedPillarIds((ids) => [...ids, pillarId]);
-    setOpenPillarId(null);
-  }
-
-  function renamePillar(pillarId: string, title: string) {
-    setPillarTitles((titles) => ({ ...titles, [pillarId]: title }));
-  }
-
-  function stagePillarAddition() {
-    if (atMaxPillars) return;
-    const id = `new-${crypto.randomUUID()}`;
-    setNewPillars((pillars) => [...pillars, { id, title: '' }]);
-    setOpenPillarId(id);
-  }
-
-  function renameNewPillar(pillarId: string, title: string) {
-    setNewPillars((pillars) =>
-      pillars.map((pillar) =>
-        pillar.id === pillarId ? { ...pillar, title } : pillar,
-      ),
-    );
-  }
-
-  function dropNewPillar(pillarId: string) {
-    setNewPillars((pillars) =>
-      pillars.filter((pillar) => pillar.id !== pillarId),
-    );
-    setOpenPillarId(null);
-  }
-
-  function stageActionRemoval(actionId: string) {
-    setRemovedActionIds((ids) => [...ids, actionId]);
-  }
 
   // Everything the user has changed but not saved yet, for the summary list.
   const pendingChanges: PendingChange[] = [];
@@ -192,6 +151,41 @@ export default function EditGoal() {
     });
   }
 
+  function stagePillarRemoval(pillarId: string) {
+    setRemovedPillarIds((ids) => [...ids, pillarId]);
+    setOpenPillarId(null);
+  }
+
+  function renamePillar(pillarId: string, title: string) {
+    setPillarTitles((titles) => ({ ...titles, [pillarId]: title }));
+  }
+
+  function stagePillarAddition() {
+    if (atMaxPillars) return;
+    const id = `new-${crypto.randomUUID()}`;
+    setNewPillars((pillars) => [...pillars, { id, title: '' }]);
+    setOpenPillarId(id);
+  }
+
+  function renameNewPillar(pillarId: string, title: string) {
+    setNewPillars((pillars) =>
+      pillars.map((pillar) =>
+        pillar.id === pillarId ? { ...pillar, title } : pillar,
+      ),
+    );
+  }
+
+  function dropNewPillar(pillarId: string) {
+    setNewPillars((pillars) =>
+      pillars.filter((pillar) => pillar.id !== pillarId),
+    );
+    setOpenPillarId(null);
+  }
+
+  function stageActionRemoval(actionId: string) {
+    setRemovedActionIds((ids) => [...ids, actionId]);
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -263,6 +257,23 @@ export default function EditGoal() {
       setSubmitting(false);
     }
   }
+
+  useEffect(() => {
+    if (!userId) return;
+    getGoalData(userId)
+      .then((goals) => setLeadGoal(goals.find((goal) => goal.is_active)))
+      .catch((err) => setError(err.message));
+  }, [userId]);
+
+  useEffect(() => {
+    if (!goalId) return;
+    getPillarsData(goalId)
+      .then((data) => setPillars(data))
+      .catch((err) => setError(err.message));
+    getActions(goalId)
+      .then((data) => setActions(data))
+      .catch((err) => setError(err.message));
+  }, [goalId]);
 
   return (
     <div className="goal-page goal-page--edit">
@@ -485,11 +496,3 @@ export default function EditGoal() {
     </div>
   );
 }
-
-type PendingChange = {
-  key: string;
-  kind: 'Added' | 'Edited' | 'Renamed' | 'Removed';
-  label: string;
-  detail?: string;
-  undo: () => void;
-};

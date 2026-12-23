@@ -11,13 +11,14 @@ const STARTING_ROWS = 3;
 const MAX_PILLARS = 8;
 
 export default function NewGoal() {
-  const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const navigate = useNavigate();
   const { timeZone } = useLayoutContext();
 
   const [pillarIds, setPillarIds] = useState([0, 1, 2]);
   const nextPillarId = useRef(STARTING_ROWS);
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
   const atMaxPillars = pillarIds.length >= MAX_PILLARS;
 
   function addPillar() {

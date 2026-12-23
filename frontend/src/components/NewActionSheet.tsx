@@ -23,37 +23,16 @@ export function NewActionSheet({
   onClose: () => void;
   onAdded: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  // Today in the profile's time zone, the same day get_today_actions uses.
-  const today = timeZone ? todayIn(timeZone) : undefined;
-
-  const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [pillars, setPillars] = useState<Pillars>();
-
   const { session } = useAuth();
   const userId = session?.user.id;
+  const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    if (!userId) return;
-    let ignore = false;
+  const [pillars, setPillars] = useState<Pillars>();
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-    async function loadPillars(uid: string) {
-      try {
-        const goalId = await getActiveGoalId(uid);
-        if (!goalId) return;
-        const data = await getPillarsData(goalId);
-        if (!ignore) setPillars(data);
-      } catch {
-        if (!ignore) setMessage('Could not load pillars');
-      }
-    }
-
-    loadPillars(userId);
-    return () => {
-      ignore = true;
-    };
-  }, [userId]);
+  // Today in the profile's time zone, the same day get_today_actions uses.
+  const today = timeZone ? todayIn(timeZone) : undefined;
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,6 +64,27 @@ export function NewActionSheet({
       setSubmitting(false);
     }
   }
+
+  useEffect(() => {
+    if (!userId) return;
+    let ignore = false;
+
+    async function loadPillars(uid: string) {
+      try {
+        const goalId = await getActiveGoalId(uid);
+        if (!goalId) return;
+        const data = await getPillarsData(goalId);
+        if (!ignore) setPillars(data);
+      } catch {
+        if (!ignore) setMessage('Could not load pillars');
+      }
+    }
+
+    loadPillars(userId);
+    return () => {
+      ignore = true;
+    };
+  }, [userId]);
 
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();

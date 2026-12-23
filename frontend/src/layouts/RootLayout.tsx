@@ -8,12 +8,12 @@ import type { LayoutContext } from './LayoutContext';
 import '../styles/layout.css';
 
 export default function RootLayout() {
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [timeZone, setTimeZone] = useState<string>();
-
   const { session } = useAuth();
   const userId = session?.user.id;
+
+  const [timeZone, setTimeZone] = useState<string>();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   // Load the profile's time zone once; every "today" in the app is built from it.
   // If it can't be read, fall back to the device's zone so the app still works.

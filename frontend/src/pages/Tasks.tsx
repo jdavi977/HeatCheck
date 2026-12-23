@@ -22,14 +22,17 @@ import { capitalize } from '../lib/text';
 type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
 type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
-/* Static markup with hardcoded sample data. Shows the Daily tab selected. */
 export default function Tasks() {
+  const { session } = useAuth();
   const { refreshKey, timeZone } = useLayoutContext();
-  const [tabOpen, setTabOpen] = useState<Frequency>('daily');
-  const [actionOpen, setActionOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const userId = session?.user.id;
+
   const [activeGoalId, setActiveGoalId] = useState<ActiveGoalId>();
   const [actions, setActions] = useState<Actions>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const [tabOpen, setTabOpen] = useState<Frequency>('daily');
+  const [actionOpen, setActionOpen] = useState(false);
 
   const overDue = actions.filter((a) => a.overdue);
   const tabList = actions.filter((a) => a.frequency === tabOpen && !a.done);
@@ -38,9 +41,6 @@ export default function Tasks() {
   const totalCount = tabList.length + finished.length;
   const doneCount = finished.length;
   const donePercent = totalCount ? (doneCount / totalCount) * 100 : 0;
-
-  const { session } = useAuth();
-  const userId = session?.user.id;
 
   // Today in the profile's time zone, matching the actions listed below.
   const date = timeZone ? todayLabelIn(timeZone) : '';
