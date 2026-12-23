@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { useLayoutContext } from '../layouts/LayoutContext';
 import { todayLabelIn } from '../lib/dates';
+import { capitalize } from '../lib/text';
 
 type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
 type Actions = Awaited<ReturnType<typeof getTodayActions>>;
@@ -143,9 +144,7 @@ export default function Tasks() {
                     <span className="tag tag--personal">
                       {action.pillar_title}
                     </span>
-                    {action.frequency.charAt(0).toUpperCase() +
-                      action.frequency.slice(1)}{' '}
-                    · was due{' '}
+                    {capitalize(action.frequency)} · was due{' '}
                     {action.previous_period &&
                       new Date(
                         `${action.previous_period}T00:00`,
@@ -231,8 +230,7 @@ export default function Tasks() {
                       <span className="tag tag--personal">
                         {action.pillar_title}
                       </span>
-                      {action.difficulty.charAt(0).toUpperCase() +
-                        action.difficulty.slice(1)}
+                      {capitalize(action.difficulty)}
                     </span>
                   </span>
                 </button>
@@ -270,7 +268,7 @@ export default function Tasks() {
                 <span className="task__body">
                   <span className="task__name">{action.title}</span>
                   <span className="task__sub">
-                    {action.pillar_title} · {action.frequency}
+                    {action.pillar_title} · {capitalize(action.frequency)}
                   </span>
                 </span>
                 <span className="task__undo">Undo</span>

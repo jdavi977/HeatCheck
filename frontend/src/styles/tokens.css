@@ -33,7 +33,7 @@
   --overdue: #e0694f;
   --missed: #d9dce1; /* grey, never red */
   --later: #8a9099; /* not due yet (passes 3:1 on white) */
-  --danger-ink: #a63d26; /* text on the "stop goal" button */
+  --danger-ink: #a63d26; /* text on remove links and error banners */
   --danger-bg: #fdf1ee;
   --danger-line: #f3c9be;
 

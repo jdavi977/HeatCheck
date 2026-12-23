@@ -167,13 +167,6 @@
   border-color: var(--btn-line);
   font-weight: 600;
 }
-.btn--danger {
-  background: var(--surface);
-  color: var(--danger-ink);
-  border: 1.5px solid var(--overdue);
-  min-height: 50px;
-  border-radius: var(--radius-md);
-}
 .btn--block {
   width: 100%;
 }

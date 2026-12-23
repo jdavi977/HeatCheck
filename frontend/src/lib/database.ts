@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import type { Enums } from './database.types';
 
 export type Frequency = 'daily' | 'weekly' | 'monthly';
 export type Difficulty = 'easy' | 'medium' | 'hard';
@@ -49,7 +50,6 @@ export const getUserName = async (userId: string) => {
   return data;
 };
 
-/** The profile's time zone, which the database uses for "today". See lib/dates.ts. */
 export const getTimezone = async (userId: string) => {
   const { data, error } = await supabase
     .from('profiles')
@@ -62,15 +62,50 @@ export const getTimezone = async (userId: string) => {
   return data.timezone;
 };
 
+/** The goal's current pillars: removed ones (with an end_date) are left out. */
 export const getPillarsData = async (goalId: string) => {
   const { data, error } = await supabase
     .from('pillars')
     .select('id, title')
-    .eq('goal_id', goalId);
+    .eq('goal_id', goalId)
+    .is('end_date', null);
 
   if (error) throw error;
 
   return data;
+};
+
+/** Every current action under the goal's pillars; pillar_id says which pillar each belongs to. */
+export const getActions = async (goalId: string) => {
+  const { data, error } = await supabase
+    .from('actions')
+    .select(
+      'id, title, frequency, difficulty, start_date, pillar_id, pillars!inner(goal_id)',
+    )
+    .eq('pillars.goal_id', goalId)
+    .is('end_date', null);
+
+  if (error) throw error;
+
+  return data;
+};
+
+/** Deletes the action, or ends it if it has completions, so its history stays for stats. */
+export const removeAction = async (actionId: string) => {
+  const { error } = await supabase.rpc('remove_action', {
+    p_action_id: actionId,
+  });
+
+  if (error) throw error;
+};
+
+/** Deletes the pillar, or ends it and its actions if any were completed. */
+export const removePillar = async (pillarId: string) => {
+  const { error } = await supabase.rpc('remove_pillar', {
+    p_pillar_id: pillarId,
+  });
+
+  if (error) throw error;
 };
 
 export const addActionComplete = async (
@@ -127,6 +162,47 @@ export const insertLeadGoal = async (
     l_start: startDate,
     p_titles: pillars,
   });
+
+  if (error) throw error;
+};
+
+export const updateLeadGoal = async (
+  goalId: string,
+  title: string,
+  centerStatement: string,
+) => {
+  const { error } = await supabase
+    .from('lead_goals')
+    .update({ title: title, center_statement: centerStatement })
+    .eq('id', goalId);
+
+  if (error) throw error;
+};
+
+export const updatePillarTitle = async (pillarId: string, title: string) => {
+  const { error } = await supabase
+    .from('pillars')
+    .update({ title: title })
+    .eq('id', pillarId);
+
+  if (error) throw error;
+};
+
+/** Ends the active goal: records how it went and the day it ended, and retires it. */
+export const finishLeadGoal = async (
+  goalId: string,
+  status: Enums<'goal_completion_status'>,
+  completedAt: string,
+) => {
+  const { error } = await supabase
+    .from('lead_goals')
+    .update({
+      completion_status: status,
+      completed_at: completedAt,
+      is_active: false,
+    })
+    .eq('id', goalId)
+    .eq('is_active', true);
 
   if (error) throw error;
 };

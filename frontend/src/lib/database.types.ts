@@ -67,6 +67,7 @@ export type Database = {
       actions: {
         Row: {
           difficulty: Database['public']['Enums']['difficulty'];
+          end_date: string | null;
           frequency: Database['public']['Enums']['frequency'];
           id: string;
           pillar_id: string;
@@ -76,6 +77,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           difficulty: Database['public']['Enums']['difficulty'];
+          end_date?: string | null;
           frequency: Database['public']['Enums']['frequency'];
           id?: string;
           pillar_id: string;
@@ -84,6 +86,7 @@ export type Database = {
         };
         Update: {
           difficulty?: Database['public']['Enums']['difficulty'];
+          end_date?: string | null;
           frequency?: Database['public']['Enums']['frequency'];
           id?: string;
           pillar_id?: string;
@@ -104,6 +107,8 @@ export type Database = {
         Row: {
           center_statement: string;
           completed_at: string | null;
+          completion_status:
+            Database['public']['Enums']['goal_completion_status'] | null;
           id: string;
           is_active: boolean;
           start_date: string | null;
@@ -114,6 +119,8 @@ export type Database = {
         Insert: {
           center_statement: string;
           completed_at?: string | null;
+          completion_status?:
+            Database['public']['Enums']['goal_completion_status'] | null;
           id?: string;
           is_active?: boolean;
           start_date?: string | null;
@@ -123,6 +130,8 @@ export type Database = {
         Update: {
           center_statement?: string;
           completed_at?: string | null;
+          completion_status?:
+            Database['public']['Enums']['goal_completion_status'] | null;
           id?: string;
           is_active?: boolean;
           start_date?: string | null;
@@ -133,17 +142,20 @@ export type Database = {
       };
       pillars: {
         Row: {
+          end_date: string | null;
           goal_id: string;
           id: string;
           title: string;
         };
         ComputedFields: never;
         Insert: {
+          end_date?: string | null;
           goal_id: string;
           id?: string;
           title: string;
         };
         Update: {
+          end_date?: string | null;
           goal_id?: string;
           id?: string;
           title?: string;
@@ -208,10 +220,13 @@ export type Database = {
         };
         Returns: string;
       };
+      remove_action: { Args: { p_action_id: string }; Returns: undefined };
+      remove_pillar: { Args: { p_pillar_id: string }; Returns: undefined };
     };
     Enums: {
       difficulty: 'easy' | 'medium' | 'hard';
       frequency: 'daily' | 'weekly' | 'monthly';
+      goal_completion_status: 'reached' | 'partly' | 'missed';
       priority: 'low' | 'medium' | 'high';
     };
     CompositeTypes: {
@@ -345,6 +360,7 @@ export const Constants = {
     Enums: {
       difficulty: ['easy', 'medium', 'hard'],
       frequency: ['daily', 'weekly', 'monthly'],
+      goal_completion_status: ['reached', 'partly', 'missed'],
       priority: ['low', 'medium', 'high'],
     },
   },

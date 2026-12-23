@@ -53,7 +53,7 @@ insert into auth.identities (
 -- Goals: one active, three past (inactive and completed)
 -- ---------------------------------------------------------------------------------------------
 
-insert into public.lead_goals (id, user_id, title, center_statement, start_date, completed_at, is_active) values
+insert into public.lead_goals (id, user_id, title, center_statement, start_date, completed_at, is_active, completion_status) values
   (
     '22222222-0000-0000-0000-000000000001',
     '11111111-1111-1111-1111-111111111111',
@@ -61,7 +61,8 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
     'Compete at 71 kg at the city sub-novice tournament, conditioned for all 3 rounds and following my game plan.',
     current_date - 90,
     null,
-    true
+    true,
+    null
   ),
   (
     '22222222-0000-0000-0000-000000000002',
@@ -70,7 +71,8 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
     'Run 5K in under 25 minutes at the end-of-summer park run, without walking.',
     current_date - 180,
     current_date - 91,
-    false
+    false,
+    'reached'
   ),
   (
     '22222222-0000-0000-0000-000000000003',
@@ -79,7 +81,8 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
     'Deliver a working, demoed capstone with a written report that the team is proud of.',
     current_date - 270,
     current_date - 181,
-    false
+    false,
+    'partly'
   ),
   (
     '22222222-0000-0000-0000-000000000004',
@@ -88,7 +91,8 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
     'Train 4 times a week for a full season and finish it stronger than I started.',
     current_date - 365,
     current_date - 271,
-    false
+    false,
+    'missed'
   );
 
 -- ---------------------------------------------------------------------------------------------
