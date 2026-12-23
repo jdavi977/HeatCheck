@@ -147,12 +147,13 @@ export default function Tasks() {
                     {action.frequency.charAt(0).toUpperCase() +
                       action.frequency.slice(1)}{' '}
                     · was due{' '}
-                    {action.previous_period &&
-                      new Date(
-                        `${action.previous_period}T00:00`,
-                      ).toLocaleDateString('en-US', {
-                        weekday: 'long',
-                      })}
+                    {new Date(
+                      `${action.current_period}T00:00`,
+                    ).toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
                   </span>
                 </span>
               </button>

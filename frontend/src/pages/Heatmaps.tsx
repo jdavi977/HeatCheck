@@ -13,6 +13,7 @@ import { supabase } from '../lib/supabase';
 import '../styles/heatmaps.css';
 
 const VISIBLE_WEEKS = 13;
+const VISIBLE_PERIODS = 13;
 
 interface PillarProgress {
   id: string;
@@ -42,6 +43,20 @@ function getStreaks(cells: HeatmapCell[]) {
   }
 
   return { current, longest };
+}
+
+function describeActionPeriod(
+  action: ActionHeatmap,
+  periodStart: string,
+  completed: boolean,
+) {
+  const [year, month, day] = periodStart.split('-').map(Number);
+  const date = new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  return `${date}: ${action.frequency} period ${completed ? 'completed' : 'missed'}`;
 }
 
 export default function Heatmaps() {
@@ -80,7 +95,7 @@ export default function Heatmaps() {
           return;
         }
 
-        // Fetch pillar history and action histories together; action histories already use the 13-week view.
+        // Fetch pillar history and action histories together.
         const [pillarHistory, actionHistory] = await Promise.all([
           Promise.all(
             pillars.map(async ({ id, title }) => ({
@@ -89,7 +104,7 @@ export default function Heatmaps() {
               cells: await fetchPillarHeatmap(supabase, id),
             })),
           ),
-          fetchGoalActionHeatmaps(userId, goalId, VISIBLE_WEEKS),
+          fetchGoalActionHeatmaps(userId, goalId, VISIBLE_PERIODS),
         ]);
         const actionsByPillar = new Map<string, ActionHeatmap[]>();
         for (const action of actionHistory) {
@@ -288,11 +303,42 @@ export default function Heatmaps() {
                         {action.frequency}
                       </span>
                     </div>
-                    <PillarHeatmap
-                      cells={action.cells}
-                      maxWeeks={VISIBLE_WEEKS}
-                      label={`${action.title}, ${action.frequency} completion history`}
-                    />
+                    <span className="action-heatmap__streak">
+                      Current streak:{' '}
+                      {action.currentStreak === VISIBLE_PERIODS &&
+                      action.periods.length === VISIBLE_PERIODS
+                        ? `${VISIBLE_PERIODS}+`
+                        : action.currentStreak}{' '}
+                      periods
+                    </span>
+                    {action.periods.length > 0 ? (
+                      <div
+                        className="action-periods"
+                        role="group"
+                        aria-label={`${action.title}, latest ${action.periods.length} due periods`}
+                      >
+                        {action.periods.map((period) => {
+                          const description = describeActionPeriod(
+                            action,
+                            period.startDate,
+                            period.completed,
+                          );
+                          return (
+                            <span
+                              className={`action-period${period.completed ? ' action-period--done' : ' action-period--missed'}`}
+                              key={period.startDate}
+                              role="img"
+                              aria-label={description}
+                              title={description}
+                            />
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="heatmaps-empty">
+                        No periods have come due yet.
+                      </p>
+                    )}
                   </article>
                 ))
               ) : (

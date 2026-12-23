@@ -75,7 +75,7 @@
 .action-heatmap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   padding: 14px var(--pad);
 }
 
@@ -97,6 +97,31 @@
   color: var(--muted);
   font-size: 12px;
   text-transform: capitalize;
+}
+
+.action-heatmap__streak {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.action-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.action-period {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.action-period--done {
+  background: var(--heat-4);
+}
+
+.action-period--missed {
+  background: var(--heat-0);
 }
 
 @media (prefers-color-scheme: dark) {

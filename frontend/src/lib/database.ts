@@ -105,12 +105,18 @@ export interface HeatmapCell {
   complete: boolean; // every expected task done; this is what a streak counts
 }
 
+export interface ActionPeriod {
+  startDate: string;
+  completed: boolean;
+}
+
 export interface ActionHeatmap {
   id: string;
   pillarId: string;
   title: string;
   frequency: Frequency;
-  cells: HeatmapCell[];
+  periods: ActionPeriod[];
+  currentStreak: number;
 }
 
 /**
@@ -185,22 +191,63 @@ function shiftDate(date: string, days: number): string {
   return shifted.toISOString().slice(0, 10);
 }
 
+function monthlyPeriodStart(startDate: string, monthOffset: number): string {
+  const [year, month, day] = startDate.split('-').map(Number);
+  const firstOfTargetMonth = new Date(
+    Date.UTC(year, month - 1 + monthOffset, 1),
+  );
+  const targetYear = firstOfTargetMonth.getUTCFullYear();
+  const targetMonth = firstOfTargetMonth.getUTCMonth();
+  const lastDay = new Date(
+    Date.UTC(targetYear, targetMonth + 1, 0),
+  ).getUTCDate();
+  return new Date(Date.UTC(targetYear, targetMonth, Math.min(day, lastDay)))
+    .toISOString()
+    .slice(0, 10);
+}
+
 function isExpectedDate(date: string, startDate: string, frequency: Frequency) {
   if (date < startDate) return false;
   if (frequency === 'daily') return true;
-  if (frequency === 'weekly')
-    return new Date(`${date}T00:00:00Z`).getUTCDay() === 1;
-  return date.endsWith('-01');
+
+  if (frequency === 'weekly') {
+    const elapsedDays =
+      (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) /
+      86_400_000;
+    return elapsedDays % 7 === 0;
+  }
+
+  const [year, month] = date.split('-').map(Number);
+  const [startYear, startMonth] = startDate.split('-').map(Number);
+  const monthOffset = (year - startYear) * 12 + month - startMonth;
+  return date === monthlyPeriodStart(startDate, monthOffset);
+}
+
+function getClosedPeriods(
+  startDate: string,
+  currentPeriod: string,
+  frequency: Frequency,
+  limit: number,
+): string[] {
+  const periods: string[] = [];
+  for (
+    let date = shiftDate(currentPeriod, -1);
+    date >= startDate && periods.length < limit;
+    date = shiftDate(date, -1)
+  ) {
+    if (isExpectedDate(date, startDate, frequency)) periods.push(date);
+  }
+  return periods.reverse();
 }
 
 /**
- * Fetch actions through get_today_actions, then load their visible completion
- * history and build calendar cells according to each action's frequency.
+ * Fetch actions through get_today_actions, then load each action's most recent
+ * closed periods and mark which periods were completed.
  */
 export async function fetchGoalActionHeatmaps(
   userId: string,
   goalId: string,
-  weeks = 13,
+  limit = 13,
 ): Promise<ActionHeatmap[]> {
   const [{ data: profile, error: profileError }, actions] = await Promise.all([
     supabase.from('profiles').select('timezone').eq('id', userId).maybeSingle(),
@@ -230,23 +277,44 @@ export async function fetchGoalActionHeatmaps(
   }
 
   const today = getDateInTimeZone(new Date(), profile.timezone);
-  const todayWeekday = new Date(`${today}T00:00:00Z`).getUTCDay();
-  const rangeStart = shiftDate(today, -(todayWeekday + (weeks - 1) * 7));
-  const { data: completions, error: completionError } = await supabase
-    .from('action_completion')
-    .select('action_id, period_start')
-    .in('action_id', actionIds)
-    .gte('period_start', rangeStart)
-    .lte('period_start', today);
+  const periodsByAction = new Map(
+    actions.map((action) => {
+      const details = metadataById.get(action.id);
+      if (!details) {
+        throw new Error(
+          `Could not load metadata for action "${action.title}".`,
+        );
+      }
+      return [
+        action.id,
+        getClosedPeriods(
+          details.start_date,
+          action.current_period,
+          action.frequency,
+          limit,
+        ),
+      ];
+    }),
+  );
+  const earliestPeriod = [...periodsByAction.values()].flat().sort()[0];
+  const completionsByAction = new Map<string, Set<string>>();
 
-  if (completionError) throw completionError;
+  if (earliestPeriod) {
+    const { data: completions, error: completionError } = await supabase
+      .from('action_completion')
+      .select('action_id, period_start')
+      .in('action_id', actionIds)
+      .gte('period_start', earliestPeriod)
+      .lte('period_start', today);
 
-  const completedPeriods = new Map<string, Set<string>>();
-  for (const completion of completions) {
-    const periods =
-      completedPeriods.get(completion.action_id) ?? new Set<string>();
-    periods.add(completion.period_start);
-    completedPeriods.set(completion.action_id, periods);
+    if (completionError) throw completionError;
+
+    for (const completion of completions) {
+      const periods =
+        completionsByAction.get(completion.action_id) ?? new Set<string>();
+      periods.add(completion.period_start);
+      completionsByAction.set(completion.action_id, periods);
+    }
   }
 
   return actions.map((action) => {
@@ -255,24 +323,15 @@ export async function fetchGoalActionHeatmaps(
       throw new Error(`Could not load metadata for action "${action.title}".`);
     }
 
-    const periods = completedPeriods.get(action.id) ?? new Set<string>();
-    const cells: HeatmapCell[] = [];
-    for (let date = rangeStart; date <= today; date = shiftDate(date, 1)) {
-      const expected = isExpectedDate(
-        date,
-        details.start_date,
-        action.frequency,
-      )
-        ? 1
-        : 0;
-      const done = expected > 0 && periods.has(date) ? 1 : 0;
-      cells.push({
-        date,
-        count: done,
-        level: toLevel(done, expected),
-        expected,
-        complete: expected > 0 && done >= expected,
-      });
+    const completedPeriods =
+      completionsByAction.get(action.id) ?? new Set<string>();
+    const periods = (periodsByAction.get(action.id) ?? []).map((startDate) => ({
+      startDate,
+      completed: completedPeriods.has(startDate),
+    }));
+    let currentStreak = 0;
+    for (let i = periods.length - 1; i >= 0 && periods[i].completed; i -= 1) {
+      currentStreak += 1;
     }
 
     return {
@@ -280,7 +339,8 @@ export async function fetchGoalActionHeatmaps(
       pillarId: details.pillar_id,
       title: action.title,
       frequency: action.frequency,
-      cells,
+      periods,
+      currentStreak,
     };
   });
 }
