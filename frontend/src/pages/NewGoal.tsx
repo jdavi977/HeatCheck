@@ -11,13 +11,14 @@ const STARTING_ROWS = 3;
 const MAX_PILLARS = 8;
 
 export default function NewGoal() {
-  const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const navigate = useNavigate();
   const { timeZone } = useLayoutContext();
 
   const [pillarIds, setPillarIds] = useState([0, 1, 2]);
   const nextPillarId = useRef(STARTING_ROWS);
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
   const atMaxPillars = pillarIds.length >= MAX_PILLARS;
 
   function addPillar() {
@@ -204,7 +205,7 @@ export default function NewGoal() {
         <p className="goal-done__statement">
           Run the spring 5K in my city on May 1 without stopping to walk.
         </p>
-        <ul className="goal-done__pillars" aria-label="Pillars">
+        <ul className="goal-done__pillars">
           {SAMPLE_PILLARS.map((pillar) => (
             <li key={pillar}>{pillar}</li>
           ))}

@@ -20,15 +20,12 @@ const STEPS = [
 export default function StartGoal({ isNewUser }: { isNewUser: boolean }) {
   return (
     <>
-      <section
-        className="card card--lg start-goal"
-        aria-labelledby="start-title"
-      >
+      <section className="card card--lg start-goal">
         <span className="goal__eyebrow">
           <TargetIcon />
           No lead goal yet
         </span>
-        <h2 className="start-goal__title" id="start-title">
+        <h2 className="start-goal__title">
           {isNewUser
             ? 'What do you want to work toward this season?'
             : 'Ready for your next lead goal?'}
@@ -46,10 +43,8 @@ export default function StartGoal({ isNewUser }: { isNewUser: boolean }) {
         </Link>
       </section>
 
-      <section className="steps-section" aria-labelledby="how-title">
-        <h2 className="section-title" id="how-title">
-          How it works
-        </h2>
+      <section className="steps-section">
+        <h2 className="section-title">How it works</h2>
         <ol className="steps">
           {STEPS.map((step, i) => (
             <li className="step" key={step.title}>

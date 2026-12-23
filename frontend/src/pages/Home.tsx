@@ -12,9 +12,9 @@ import StartGoal from '../components/StartGoal';
 import '../styles/home.css';
 import { useAuth } from '../auth/AuthContext';
 import { useLayoutContext } from '../layouts/LayoutContext';
-import { todayIn, todayLabelIn } from '../lib/dates';
+import { formatDate, todayIn, todayLabelIn } from '../lib/dates';
 import { capitalize } from '../lib/text';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type SubmitEvent } from 'react';
 import {
   finishLeadGoal,
   getGoalData,
@@ -51,24 +51,29 @@ const FINISH_OPTIONS: {
   { value: 'missed', name: 'Not reached', hint: 'It didn’t happen this time.' },
 ];
 
+const RING_RADIUS = 47;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
 export default function Home() {
+  const { signOut, session } = useAuth();
+  const { timeZone } = useLayoutContext();
+  const userId = session?.user.id;
+
+  const [name, setName] = useState<Name>();
+  const [goals, setGoals] = useState<LeadGoal>([]);
+
+  const [goalsLoading, setGoalsLoading] = useState(true);
+  const [pillars, setPillars] = useState<Pillars>([]);
+  const [actions, setActions] = useState<Actions>([]);
+  const [error, setError] = useState<string | null>(null);
+
   const [pastOpen, setPastOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
-  const { signOut, session } = useAuth();
-  const { timeZone } = useLayoutContext();
-  const userId = session?.user.id;
-  const [error, setError] = useState<string | null>(null);
-
-  const [name, setName] = useState<Name>();
-  const [goals, setGoals] = useState<LeadGoal>([]);
-  // Avoid flashing the no-goal view before goals have loaded.
-  const [goalsLoading, setGoalsLoading] = useState(true);
-  const [actions, setActions] = useState<Actions>([]);
   const activeGoal = goals.find((goal) => goal?.is_active === true);
   const activeGoalId = activeGoal?.id;
-  // Most recently completed first; goals without a completed_at go last.
+
   const pastGoals = goals
     .filter((goal) => !goal.is_active)
     .sort((a, b) => {
@@ -76,7 +81,6 @@ export default function Home() {
       const bTime = b.completed_at ? new Date(b.completed_at).getTime() : 0;
       return bTime - aTime;
     });
-  const [pillars, setPillars] = useState<Pillars>([]);
 
   // Today in the profile's time zone, matching the actions listed below.
   const date = timeZone ? todayLabelIn(timeZone) : '';
@@ -89,7 +93,6 @@ export default function Home() {
   const donePercent = totalCount
     ? Math.round((doneCount / totalCount) * 100)
     : 0;
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 47; // ring radius is 47
   const ringFill = (donePercent / 100) * RING_CIRCUMFERENCE;
 
   const handleSignOut = async () => {
@@ -102,29 +105,20 @@ export default function Home() {
     setOutcome(null);
   };
 
-  const handleFinish = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFinish = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!outcome || !activeGoalId || !timeZone || !userId) return;
     try {
       await finishLeadGoal(activeGoalId, outcome, todayIn(timeZone));
       closeFinish();
+      // The pillar/action effects skip fetching when there's no active goal,
+      // so clear the finished goal's data here or it would linger.
       setPillars([]);
       setActions([]);
       setGoals(await getGoalData(userId));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  };
-
-  const formatDate = (date: string | null) => {
-    if (date === null) return;
-    const [y, m, d] = date.split('-').map(Number);
-    const JS_MONTH_OFFSET = 1;
-    return new Date(y, m - JS_MONTH_OFFSET, d).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
   };
 
   useEffect(() => {
@@ -184,35 +178,30 @@ export default function Home() {
 
       {activeGoal && (
         <>
-          <section className="card card--lg goal" aria-labelledby="goal-title">
+          <section className="card card--lg goal">
             <span className="goal__eyebrow">
               <TargetIcon />
               {activeGoal.title}
             </span>
-            <h2 className="goal__title" id="goal-title">
-              {activeGoal.center_statement}
-            </h2>
+            <h2 className="goal__title">{activeGoal.center_statement}</h2>
             <span className="goal__meta">
               Started at {formatDate(activeGoal.start_date)}
             </span>
           </section>
 
-          <section
-            className="card card--lg today-sum"
-            aria-labelledby="today-label"
-          >
+          <section className="card card--lg today-sum">
             <svg
               className="ring"
               viewBox="0 0 112 112"
               role="img"
               aria-label={`${doneCount} of ${totalCount} daily tasks done`}
             >
-              <circle className="ring__track" cx="56" cy="56" r="47" />
+              <circle className="ring__track" cx="56" cy="56" r={RING_RADIUS} />
               <circle
                 className="ring__fill"
                 cx="56"
                 cy="56"
-                r="47"
+                r={RING_RADIUS}
                 transform="rotate(-90 56 56)"
                 strokeDasharray={`${ringFill} ${RING_CIRCUMFERENCE}`}
               />
@@ -221,9 +210,7 @@ export default function Home() {
               </text>
             </svg>
             <div className="today-sum__text">
-              <h2 className="today-sum__label" id="today-label">
-                Today
-              </h2>
+              <h2 className="today-sum__label">Today</h2>
               <span className="today-sum__count">
                 {doneCount} of {totalCount} done
               </span>
@@ -237,7 +224,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="pillars-section" aria-labelledby="pillars-title">
+          <section className="pillars-section">
             {/* Up to 8 pillars. Two columns; an odd last pillar spans the full row (handled in CSS). */}
             <ul className="pillars">
               {pillars.map((pillar) => {
@@ -264,7 +251,7 @@ export default function Home() {
             </ul>
           </section>
 
-          <section className="goal-manage" aria-label="Manage lead goal">
+          <section className="goal-manage">
             <div className="goal-manage__buttons">
               <Link className="btn btn--ghost" to="/goal/edit">
                 <PencilIcon />

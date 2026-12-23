@@ -22,14 +22,17 @@ import { capitalize } from '../lib/text';
 type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
 type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
-/* Static markup with hardcoded sample data. Shows the Daily tab selected. */
 export default function Tasks() {
+  const { session } = useAuth();
   const { refreshKey, timeZone } = useLayoutContext();
-  const [tabOpen, setTabOpen] = useState<Frequency>('daily');
-  const [actionOpen, setActionOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const userId = session?.user.id;
+
   const [activeGoalId, setActiveGoalId] = useState<ActiveGoalId>();
   const [actions, setActions] = useState<Actions>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const [tabOpen, setTabOpen] = useState<Frequency>('daily');
+  const [actionOpen, setActionOpen] = useState(false);
 
   const overDue = actions.filter((a) => a.overdue);
   const tabList = actions.filter((a) => a.frequency === tabOpen && !a.done);
@@ -38,9 +41,6 @@ export default function Tasks() {
   const totalCount = tabList.length + finished.length;
   const doneCount = finished.length;
   const donePercent = totalCount ? (doneCount / totalCount) * 100 : 0;
-
-  const { session } = useAuth();
-  const userId = session?.user.id;
 
   // Today in the profile's time zone, matching the actions listed below.
   const date = timeZone ? todayLabelIn(timeZone) : '';
@@ -123,8 +123,8 @@ export default function Tasks() {
         </span>
       </div>
 
-      <section className="section" aria-labelledby="overdue-title">
-        <h2 className="section-title" id="overdue-title">
+      <section className="section">
+        <h2 className="section-title">
           <ClockIcon className="section-title__icon" />
           Overdue
         </h2>
@@ -134,7 +134,6 @@ export default function Tasks() {
               <button
                 className="task"
                 type="button"
-                aria-label="Write a blog post, overdue. Mark done"
                 onClick={() => addAction(action.id, action.previous_period)}
               >
                 <span className="check check--overdue" aria-hidden="true" />
@@ -166,7 +165,7 @@ export default function Tasks() {
           role="tab"
           id="tab-daily"
           aria-controls="cadence-panel"
-          aria-selected={tabOpen === 'daily' ? true : false}
+          aria-selected={tabOpen === 'daily'}
           onClick={() => setTabOpen('daily')}
         >
           Daily
@@ -177,7 +176,7 @@ export default function Tasks() {
           role="tab"
           id="tab-weekly"
           aria-controls="cadence-panel"
-          aria-selected={tabOpen === 'weekly' ? true : false}
+          aria-selected={tabOpen === 'weekly'}
           onClick={() => setTabOpen('weekly')}
           tabIndex={-1}
         >
@@ -189,7 +188,7 @@ export default function Tasks() {
           role="tab"
           id="tab-monthly"
           aria-controls="cadence-panel"
-          aria-selected={tabOpen === 'monthly' ? true : false}
+          aria-selected={tabOpen === 'monthly'}
           onClick={() => setTabOpen('monthly')}
           tabIndex={-1}
         >
@@ -220,7 +219,6 @@ export default function Tasks() {
                 <button
                   className="task"
                   type="button"
-                  aria-label="Practice guitar, due today. Mark done"
                   onClick={() => addAction(action.id, action.current_period)}
                 >
                   <span className="check check--today" aria-hidden="true" />
@@ -259,7 +257,6 @@ export default function Tasks() {
                 className="task task--finished"
                 type="button"
                 aria-pressed="true"
-                aria-label="Morning run, finished. Tap to mark not done"
                 onClick={() => undoAction(action.id, action.current_period)}
               >
                 <span className="check check--done" aria-hidden="true">
