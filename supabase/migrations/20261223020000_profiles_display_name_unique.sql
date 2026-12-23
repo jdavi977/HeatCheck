@@ -1,20 +1,6 @@
 -- Display names are unique: only one person can have a given name.
 -- Names are compared ignoring case and surrounding spaces, so "Sam", "sam" and " Sam " are one name.
 
--- Existing duplicates: the oldest profile keeps the name, later ones get " 2", " 3", ...
-WITH ranked AS (
-  SELECT
-    p.id,
-    btrim(p.display_name) AS name,
-    row_number() OVER (PARTITION BY lower(btrim(p.display_name)) ORDER BY p.created_at, p.id) AS n
-  FROM public.profiles p
-)
-UPDATE public.profiles p
-SET display_name = r.name || ' ' || r.n
-FROM ranked r
-WHERE r.id = p.id
-  AND r.n > 1;
-
 CREATE UNIQUE INDEX profiles_display_name_unique
   ON public.profiles (lower(btrim(display_name)));
 
