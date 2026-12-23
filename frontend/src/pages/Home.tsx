@@ -12,6 +12,7 @@ import '../styles/home.css';
 import { useAuth } from '../auth/AuthContext';
 import { useLayoutContext } from '../layouts/LayoutContext';
 import { todayIn, todayLabelIn } from '../lib/dates';
+import { capitalize } from '../lib/text';
 import { useState, useEffect } from 'react';
 import {
   finishLeadGoal,
@@ -338,7 +339,10 @@ export default function Home() {
                       {formatDate(goal.completed_at)}
                     </span>
                   </span>
-                  <span className="outcome outcome--reached">Reached</span>
+                  <span className="outcome outcome--reached">
+                    {goal.completion_status &&
+                      capitalize(goal.completion_status)}
+                  </span>
                 </li>
               ))
           ) : (

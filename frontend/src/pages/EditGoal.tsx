@@ -4,6 +4,7 @@ import '../styles/newgoal.css';
 import '../styles/editgoal.css';
 import { useState, useEffect, type SubmitEvent } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { capitalize } from '../lib/text';
 import {
   getActions,
   getGoalData,
@@ -419,6 +420,3 @@ type PendingChange = {
   detail?: string;
   undo: () => void;
 };
-
-const capitalize = (word: string) =>
-  word.charAt(0).toUpperCase() + word.slice(1);
