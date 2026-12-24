@@ -3,11 +3,14 @@ import { useAuth } from '../auth/AuthContext';
 import PillarHeatmap from '../components/PillarHeatmap';
 import {
   fetchGoalActionHeatmaps,
-  fetchPillarHeatmap,
   type ActionHeatmap,
   type HeatmapCell,
 } from '../lib/heatmaps';
-import { getActiveGoalId, getPillarsData } from '../lib/database';
+import {
+  fetchPillarHeatmap,
+  getActiveGoalId,
+  getPillarsData,
+} from '../lib/database';
 import { supabase } from '../lib/supabase';
 import '../styles/heatmaps.css';
 

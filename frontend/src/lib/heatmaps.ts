@@ -1,5 +1,4 @@
 import { getTodayActions, type Frequency } from './database';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
 /* Heatmap utilities */
@@ -62,31 +61,6 @@ export function toCell(row: PillarDayRow): HeatmapCell {
     expected: row.expected,
     complete: row.expected > 0 && row.done >= row.expected,
   };
-}
-
-/**
- * Fetch a pillar's daily progress via the Postgres function and map it to heatmap cells.
- *
- * @param weeks Fixed lookback in weeks. Omit it to start at the pillar's
- *              earliest daily action (the function's default).
- *
- * If you use generated types, pass `SupabaseClient<Database>` and the result
- * is typed from `Database['public']['Functions']`. Otherwise the cast below applies.
- */
-export async function fetchPillarHeatmap(
-  supabase: SupabaseClient,
-  pillarId: string,
-  weeks?: number,
-): Promise<HeatmapCell[]> {
-  const { data, error } = await supabase.rpc('get_pillar_daily_progress', {
-    p_pillar_id: pillarId,
-    ...(weeks !== undefined && { p_weeks: weeks }),
-  });
-
-  if (error) throw error;
-
-  // Rows arrive ordered by day, one per calendar day, so no sorting or gap-filling is needed here.
-  return ((data ?? []) as PillarDayRow[]).map(toCell);
 }
 
 function getDateInTimeZone(date: Date, timeZone: string): string {
