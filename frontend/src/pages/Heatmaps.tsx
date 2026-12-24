@@ -4,11 +4,10 @@ import PillarHeatmap from '../components/PillarHeatmap';
 import {
   fetchGoalActionHeatmaps,
   fetchPillarHeatmap,
-  getActiveGoalId,
-  getPillarsData,
   type ActionHeatmap,
   type HeatmapCell,
-} from '../lib/database';
+} from '../lib/heatmaps';
+import { getActiveGoalId, getPillarsData } from '../lib/database';
 import { supabase } from '../lib/supabase';
 import '../styles/heatmaps.css';
 
