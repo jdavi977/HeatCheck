@@ -65,6 +65,46 @@ One-time tasks. The app only tracks repeating actions, so these live here.
 
 ---
 
+## Quick roadmap (Dec 24 – Feb 13)
+
+### Week 1 (Dec 24 to Jan 2): resume plus quick fixes
+
+- [x] Write the master resume from the inventory doc. Then make two one-page versions, one for data roles and one for software roles.
+- [ ] Fill in the placeholders in the Wedge README with a short honest description, even before refactoring it. Recruiters are clicking that link today.
+- [ ] Start applying, aiming for about 5 to 10 a week.
+
+### Week 2 (Jan 3 to 9): finish HeatCheck
+
+Closest to done, so it's the fastest win.
+
+- [ ] Finish the heatmap.
+- [ ] Add a live link, a GIF and a README.
+
+### Weeks 3 to 4 (Jan 10 to 23): Apple Health stress pipeline
+
+Small, and I already know dbt from my internship, so two weeks is realistic.
+
+- [ ] Fix the dbt models, and add one mart and some dbt tests.
+- [ ] Write a README with a lineage diagram and one chart of my weekly stress trend.
+
+### Weeks 5 to 7 (Jan 24 to Feb 13): Wedge ownership pass
+
+- [ ] Go through it one module at a time. For each file, ask whether I could explain it in an interview. If not, simplify it or cut it.
+- [ ] Expect fewer lines of code when done. That's the goal.
+- [ ] Keep the tests passing as I go, since they're my safety net.
+- [ ] Finish by writing the README myself, in my own words.
+
+### Ongoing: READMEs for the rest
+
+About one a week, in this order. Each needs a screenshot or GIF, what it does, the tech stack, and how to run it.
+
+- [ ] habit-rpg
+- [ ] GamerQ
+- [ ] purrfect-match
+- [ ] MeepleMatchups
+
+---
+
 ## Pillars and actions
 
 Each action is checked off once per period, so "3 times a week" is written as a weekly action with the count in the name. *Start: …* is the action's start date in the app, not part of its name.
