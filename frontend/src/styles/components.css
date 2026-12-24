@@ -1,5 +1,5 @@
 /* Shared building blocks used across pages: page header, sections, cards, tags,
-   checkboxes, buttons, collapsible sections and segmented tabs. Imported once in main.tsx. */
+   checkboxes, buttons, form fields, collapsible sections and segmented tabs. Imported once in main.tsx. */
 
 /* ---------- Page header ---------- */
 .page-head {
@@ -167,15 +167,75 @@
   border-color: var(--btn-line);
   font-weight: 600;
 }
-.btn--danger {
-  background: var(--surface);
-  color: var(--danger-ink);
-  border: 1.5px solid var(--overdue);
-  min-height: 50px;
-  border-radius: var(--radius-md);
-}
 .btn--block {
   width: 100%;
+}
+.btn--tall {
+  min-height: 54px;
+  border-radius: 14px;
+  font-size: 17px;
+}
+.text-link {
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---------- Form fields ---------- */
+.form-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-label {
+  padding: 0;
+  font-weight: 600;
+}
+.form-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.form-hint strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.form-error {
+  font-size: 13px;
+  color: var(--danger-ink);
+}
+
+.form-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--btn-line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px; /* 16px+ stops iPhone zooming in on focus */
+}
+.form-input--area {
+  padding: 12px 14px;
+  line-height: 1.4;
+  resize: none;
+}
+.form-input::placeholder {
+  color: var(--muted);
+}
+.form-input[aria-invalid='true'] {
+  border-color: var(--overdue);
+}
+.form-error[hidden],
+.form-hint[hidden] {
+  display: none;
 }
 
 /* ---------- Collapsible section (Finished tasks, Past goals, New goal) ---------- */
@@ -244,4 +304,12 @@
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Error banner (Tasks, New goal) ---------- */
+.error-banner {
+  padding: var(--pad);
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+  color: var(--danger-ink);
 }

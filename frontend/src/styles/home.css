@@ -172,6 +172,128 @@
   outline-offset: -1.5px;
 }
 
+/* ---------- Home: edit / finish lead goal ---------- */
+.goal-manage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.goal-manage__buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.goal-manage__buttons .btn {
+  gap: 6px;
+}
+.goal-manage__finish[aria-expanded='true'] {
+  border-color: var(--text);
+  background: var(--line-soft);
+}
+
+.finish {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--pad);
+}
+.finish[hidden] {
+  display: none;
+}
+.finish__set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.finish__title {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.finish__text {
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.finish__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.finish__option:has(input:checked) {
+  border: 2px solid var(--text);
+  padding: 5px 13px;
+}
+.finish__option:has(input:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.finish__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--missed);
+}
+.finish__dot--reached {
+  background: var(--done);
+}
+.finish__dot--partly {
+  background: var(--heat-2);
+}
+.finish__label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.finish__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.finish__hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+/* the real radio, restyled as the ring on the right */
+.finish__option input {
+  order: 1;
+  flex: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border-radius: 50%;
+  border: 2px solid var(--later);
+  background: var(--surface);
+}
+.finish__option input:checked {
+  border: 6px solid var(--text);
+}
+
+.finish__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.finish__actions .btn:disabled {
+  background: var(--line);
+  color: var(--muted);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
 /* ---------- Home: past goals ---------- */
 .past-goal {
   display: flex;
@@ -270,4 +392,77 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* ---------- Home with no lead goal ---------- */
+.start-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.start-goal__title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.start-goal__text {
+  font-size: 15px;
+  color: var(--muted);
+}
+.start-goal__btn {
+  min-height: 54px;
+  margin-top: 4px;
+  border-radius: 14px;
+  font-size: 17px;
+}
+
+.steps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px var(--pad);
+}
+.step + .step {
+  border-top: 1px solid var(--line-soft);
+}
+.step__num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--btn-line);
+  font-size: 13px;
+  font-weight: 700;
+}
+.step__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.step__title {
+  font-weight: 600;
+}
+.step__desc {
+  font-size: 14px;
+  color: var(--muted);
 }

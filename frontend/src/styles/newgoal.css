@@ -1,0 +1,152 @@
+/* New lead goal page. Imported by pages/NewGoal.tsx, and by pages/EditGoal.tsx for the shared page shell. */
+
+/* ---------- Page shell and top bar ---------- */
+.goal-page {
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 12px var(--pad);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.topbar__title {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+.topbar__close {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--text);
+}
+
+.goal-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.goal-form[hidden],
+.goal-done[hidden],
+.add-pillar[hidden] {
+  display: none;
+}
+.goal-form__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px var(--pad) 24px;
+}
+
+/* ---------- Pillar rows ---------- */
+.pillar-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+.pillar-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pillar-input .form-input {
+  flex: 1;
+  min-width: 0;
+}
+.pillar-input__remove {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+.add-pillar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 2px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--btn-line);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- Sticky button at the bottom ---------- */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 12px var(--pad) calc(16px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.action-bar .error-banner {
+  margin-bottom: 12px;
+}
+
+/* ---------- Confirmation ---------- */
+.goal-done {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+}
+.goal-done__icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--done);
+  color: var(--on-done);
+}
+.goal-done__title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  outline: none;
+}
+.goal-done__statement {
+  color: var(--muted);
+}
+.goal-done__pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.goal-done__pillars li {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+}

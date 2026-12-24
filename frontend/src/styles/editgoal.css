@@ -1,0 +1,253 @@
+/* Edit lead goal page. Imported by pages/EditGoal.tsx.
+   Page shell (topbar, goal-form, action-bar, add-pillar) comes from newgoal.css. */
+
+/* Back arrow sits on the left, so pull it to the edge */
+.topbar__close:first-child {
+  margin-left: -8px;
+}
+
+/* This page renders inside .app__main, which already pads the sides.
+   Drop the shell's own side padding so content spans the same width as
+   Home / Tasks instead of being inset twice.
+   The shell's `margin: 0 auto` also makes it shrink-to-fit inside the
+   flex column, so stretch it to the full column width (.app caps it). */
+.goal-page--edit {
+  flex: 1;
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+}
+.goal-page--edit .topbar {
+  padding-left: 0;
+  padding-right: 0;
+}
+.goal-page--edit .goal-form__body,
+.goal-page--edit .action-bar {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--pad);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.edit-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.edit-pillars__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.edit-pillars__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.edit-pillars__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.edit-sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Pillar card (closed by default) */
+.pillar-card {
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.pillar-card.is-open {
+  border-color: var(--btn-line);
+}
+.pillar-card__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.pillar-card__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pillar-card__count {
+  flex: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pillar-card__chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.pillar-card.is-open .pillar-card__chevron {
+  transform: rotate(180deg);
+}
+.pillar-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Action rows */
+.action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.action-item__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.action-item__name {
+  font-weight: 500;
+}
+.action-item__meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.action-item .link-danger {
+  align-self: center;
+  padding: 0 12px;
+}
+
+.link-danger {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--danger-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* Unsaved changes summary */
+.pending {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pending__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pending__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 4px 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--due);
+  background: var(--surface);
+}
+.pending__item--removed {
+  border-left-color: var(--danger-ink);
+  background: var(--danger-bg);
+}
+.pending__item--added {
+  border-left-color: var(--accent);
+}
+.pending__item--added .pending__kind {
+  color: var(--accent-text);
+}
+.pending__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pending__kind {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pending__item--removed .pending__kind {
+  color: var(--danger-ink);
+}
+.pending__label {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.pending__detail {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.pending__undo {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Save status above the button */
+.save-status {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.save-status:empty {
+  display: none;
+}
+.save-status.is-saved {
+  color: var(--done-ink);
+}
+.save-status.is-saved::before {
+  content: '✓ ';
+}
+.save-status.is-error {
+  color: var(--danger-ink);
+}
