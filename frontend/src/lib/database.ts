@@ -1,8 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { toCell, type HeatmapCell, type PillarDayRow } from './heatmaps';
+import {
+  getClosedPeriods,
+  getDateInTimeZone,
+  type GoalActionHeatmapData,
+} from './helper';
 
-export type Frequency = 'daily' | 'weekly' | 'monthly';
+export type { Frequency } from './helper';
 
 export const getGoalData = async (userId: string) => {
   const { data, error } = await supabase
@@ -37,6 +42,84 @@ export const getTodayActions = async (goalId: string) => {
 
   return data;
 };
+
+export async function fetchGoalActionHeatmapData(
+  userId: string,
+  goalId: string,
+  limit = 13,
+): Promise<GoalActionHeatmapData> {
+  const [{ data: profile, error: profileError }, actions] = await Promise.all([
+    supabase.from('profiles').select('timezone').eq('id', userId).maybeSingle(),
+    getTodayActions(goalId),
+  ]);
+
+  if (profileError) throw profileError;
+  if (!profile) throw new Error('Could not find your profile timezone.');
+  if (actions.length === 0) {
+    return {
+      actions,
+      metadataById: new Map(),
+      periodsByAction: new Map(),
+      completions: [],
+    };
+  }
+
+  const actionIds = actions.map((action) => action.id);
+  const { data: metadata, error: metadataError } = await supabase
+    .from('actions')
+    .select('id, pillar_id, start_date')
+    .in('id', actionIds);
+
+  if (metadataError) throw metadataError;
+
+  const metadataById = new Map(metadata.map((action) => [action.id, action]));
+  const missingMetadata = actions.find(
+    (action) => !metadataById.has(action.id),
+  );
+  if (missingMetadata) {
+    throw new Error(
+      `Could not load metadata for action "${missingMetadata.title}".`,
+    );
+  }
+
+  const today = getDateInTimeZone(new Date(), profile.timezone);
+  const periodsByAction = new Map(
+    actions.map((action) => {
+      const details = metadataById.get(action.id);
+      if (!details) {
+        throw new Error(
+          `Could not load metadata for action "${action.title}".`,
+        );
+      }
+      return [
+        action.id,
+        getClosedPeriods(
+          details.start_date,
+          action.current_period,
+          action.frequency,
+          limit,
+        ),
+      ];
+    }),
+  );
+
+  const earliestPeriod = [...periodsByAction.values()].flat().sort()[0];
+  let completions: GoalActionHeatmapData['completions'] = [];
+
+  if (earliestPeriod) {
+    const { data, error } = await supabase
+      .from('action_completion')
+      .select('action_id, period_start')
+      .in('action_id', actionIds)
+      .gte('period_start', earliestPeriod)
+      .lte('period_start', today);
+
+    if (error) throw error;
+    completions = data;
+  }
+
+  return { actions, metadataById, periodsByAction, completions };
+}
 
 export const getUserName = async (userId: string) => {
   const { data, error } = await supabase

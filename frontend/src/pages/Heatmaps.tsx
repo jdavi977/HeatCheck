@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import PillarHeatmap from '../components/PillarHeatmap';
 import {
-  fetchGoalActionHeatmaps,
+  buildGoalActionHeatmaps,
   type ActionHeatmap,
   type HeatmapCell,
 } from '../lib/heatmaps';
 import {
+  fetchGoalActionHeatmapData,
   fetchPillarHeatmap,
   getActiveGoalId,
   getPillarsData,
@@ -106,7 +107,9 @@ export default function Heatmaps() {
               cells: await fetchPillarHeatmap(supabase, id),
             })),
           ),
-          fetchGoalActionHeatmaps(userId, goalId, VISIBLE_PERIODS),
+          fetchGoalActionHeatmapData(userId, goalId, VISIBLE_PERIODS).then(
+            buildGoalActionHeatmaps,
+          ),
         ]);
         const actionsByPillar = new Map<string, ActionHeatmap[]>();
         for (const action of actionHistory) {

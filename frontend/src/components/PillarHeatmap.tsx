@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { HeatmapCell, Level } from '../lib/database';
+import type { HeatmapCell, Level } from '../lib/heatmaps';
 import '../styles/heatmaps.css';
 
 const MONTHS = [

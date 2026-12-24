@@ -1,5 +1,4 @@
-import { getTodayActions, type Frequency } from './database';
-import { supabase } from './supabase';
+import type { Frequency, GoalActionHeatmapData } from './helper';
 
 /* Heatmap utilities */
 
@@ -63,150 +62,22 @@ export function toCell(row: PillarDayRow): HeatmapCell {
   };
 }
 
-function getDateInTimeZone(date: Date, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date);
-  const values = Object.fromEntries(
-    parts.map(({ type, value }) => [type, value]),
-  );
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-function shiftDate(date: string, days: number): string {
-  const shifted = new Date(`${date}T00:00:00Z`);
-  shifted.setUTCDate(shifted.getUTCDate() + days);
-  return shifted.toISOString().slice(0, 10);
-}
-
-function monthlyPeriodStart(startDate: string, monthOffset: number): string {
-  const [year, month, day] = startDate.split('-').map(Number);
-  const firstOfTargetMonth = new Date(
-    Date.UTC(year, month - 1 + monthOffset, 1),
-  );
-  const targetYear = firstOfTargetMonth.getUTCFullYear();
-  const targetMonth = firstOfTargetMonth.getUTCMonth();
-  const lastDay = new Date(
-    Date.UTC(targetYear, targetMonth + 1, 0),
-  ).getUTCDate();
-  return new Date(Date.UTC(targetYear, targetMonth, Math.min(day, lastDay)))
-    .toISOString()
-    .slice(0, 10);
-}
-
-function isExpectedDate(date: string, startDate: string, frequency: Frequency) {
-  if (date < startDate) return false;
-  if (frequency === 'daily') return true;
-
-  if (frequency === 'weekly') {
-    const elapsedDays =
-      (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) /
-      86_400_000;
-    return elapsedDays % 7 === 0;
-  }
-
-  const [year, month] = date.split('-').map(Number);
-  const [startYear, startMonth] = startDate.split('-').map(Number);
-  const monthOffset = (year - startYear) * 12 + month - startMonth;
-  return date === monthlyPeriodStart(startDate, monthOffset);
-}
-
-function getClosedPeriods(
-  startDate: string,
-  currentPeriod: string,
-  frequency: Frequency,
-  limit: number,
-): string[] {
-  const periods: string[] = [];
-  for (
-    let date = shiftDate(currentPeriod, -1);
-    date >= startDate && periods.length < limit;
-    date = shiftDate(date, -1)
-  ) {
-    if (isExpectedDate(date, startDate, frequency)) periods.push(date);
-  }
-  return periods.reverse();
-}
-
 /**
- * Fetch actions through get_today_actions, then load each action's most recent
- * closed periods and mark which periods were completed.
+ * Build action heatmaps from the fetched action metadata, periods, and completions.
  */
-export async function fetchGoalActionHeatmaps(
-  userId: string,
-  goalId: string,
-  limit = 13,
-): Promise<ActionHeatmap[]> {
-  const [{ data: profile, error: profileError }, actions] = await Promise.all([
-    supabase.from('profiles').select('timezone').eq('id', userId).maybeSingle(),
-    getTodayActions(goalId),
-  ]);
-
-  if (profileError) throw profileError;
-  if (!profile) throw new Error('Could not find your profile timezone.');
-  if (actions.length === 0) return [];
-
-  const actionIds = actions.map((action) => action.id);
-  const { data: metadata, error: metadataError } = await supabase
-    .from('actions')
-    .select('id, pillar_id, start_date')
-    .in('id', actionIds);
-
-  if (metadataError) throw metadataError;
-
-  const metadataById = new Map(metadata.map((action) => [action.id, action]));
-  const missingMetadata = actions.find(
-    (action) => !metadataById.has(action.id),
-  );
-  if (missingMetadata) {
-    throw new Error(
-      `Could not load metadata for action "${missingMetadata.title}".`,
-    );
-  }
-
-  const today = getDateInTimeZone(new Date(), profile.timezone);
-  const periodsByAction = new Map(
-    actions.map((action) => {
-      const details = metadataById.get(action.id);
-      if (!details) {
-        throw new Error(
-          `Could not load metadata for action "${action.title}".`,
-        );
-      }
-      return [
-        action.id,
-        getClosedPeriods(
-          details.start_date,
-          action.current_period,
-          action.frequency,
-          limit,
-        ),
-      ];
-    }),
-  );
-
-  const earliestPeriod = [...periodsByAction.values()].flat().sort()[0];
+export function buildGoalActionHeatmaps({
+  actions,
+  metadataById,
+  periodsByAction,
+  completions,
+}: GoalActionHeatmapData): ActionHeatmap[] {
   const completionsByAction = new Map<string, Set<string>>();
 
-  if (earliestPeriod) {
-    const { data: completions, error: completionError } = await supabase
-      .from('action_completion')
-      .select('action_id, period_start')
-      .in('action_id', actionIds)
-      .gte('period_start', earliestPeriod)
-      .lte('period_start', today);
-
-    if (completionError) throw completionError;
-
-    for (const completion of completions) {
-      const periods =
-        completionsByAction.get(completion.action_id) ?? new Set<string>();
-      periods.add(completion.period_start);
-      completionsByAction.set(completion.action_id, periods);
-    }
+  for (const completion of completions) {
+    const periods =
+      completionsByAction.get(completion.action_id) ?? new Set<string>();
+    periods.add(completion.period_start);
+    completionsByAction.set(completion.action_id, periods);
   }
 
   return actions.map((action) => {
@@ -215,8 +86,7 @@ export async function fetchGoalActionHeatmaps(
       throw new Error(`Could not load metadata for action "${action.title}".`);
     }
 
-    const completedPeriods =
-      completionsByAction.get(action.id) ?? new Set<string>();
+    const completedPeriods = completionsByAction.get(action.id) ?? new Set();
     const periods = (periodsByAction.get(action.id) ?? []).map((startDate) => ({
       startDate,
       completed: completedPeriods.has(startDate),
