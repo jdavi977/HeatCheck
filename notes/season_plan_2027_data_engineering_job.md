@@ -1,6 +1,8 @@
 # Season Plan: Data Engineering Job (`[start date]` – Jun 30, 2027)
 
-Built from the recipe in [research_john.md](research_john.md).
+Built from the recipe in [research_john.md](research_john.md) and the *Entry-level job search plan for a new CIS grad (Calgary)* research (Dec 18, 2026).
+
+★ = added from the Calgary job search research.
 
 ## Lead goal
 
@@ -12,108 +14,158 @@ Built from the recipe in [research_john.md](research_john.md).
 
 **Sign a full-time new-grad data engineering offer in Calgary, Vancouver, Toronto or remote, paying at least $65k, by June 30, 2027. Software developer offers count too.**
 
-Controllable target: hit the weekly application quota (10) at least 70% of weeks.
+Controllable targets:
+- Hit the weekly application quota (10) at least 70% of weeks.
+- ★ Message 1 person in tech a week, and work up from there. Referrals beat cold applications.
+
+## Strategy (from the research)
+
+1. **Get referred, not just apply.** 72.5% of employers hire through personal contacts and referrals, and many roles are never posted.
+2. **Lean into data roles.** Data engineering postings are above pre-pandemic levels, while generic junior developer postings are down about 51%.
+3. **Show proof.** 2–3 polished projects tied to local industries beat a long list of skills.
+4. **Target Calgary new-grad programs** (energy, finance, government). They recruit on a fixed calendar, often 9–12 months ahead.
+5. **Use MRU Career Services.** It's free for 2 years after graduation.
+
+**Job titles to search:** Junior Data Engineer, Data Analyst, BI / Reporting Analyst, Analytics Developer, Business Systems Analyst, Junior Software Developer, DevOps (new grad), IT Analyst.
+
+**Calgary stack to know:** SQL, Python, Power BI, Excel, Azure or AWS data tools.
+
+## Key dates
+
+| Window | What happens |
+|---|---|
+| Early Jan 2027 | Be ready: resume, LinkedIn, tracker and alerts done |
+| Jan – Mar 2027 | ★ Big hiring window for May–Sep starts |
+| Feb – Mar 2027 | ★ Add staffing agencies |
+| Apr 1, 2027 | ★ Checkpoint: no interviews yet → start applying to bridge roles too |
+| May – Jul 2027 | ★ Calgary new-grad rotational programs open for 2028 starts (e.g. Cenovus New Grad IT) |
+| Jun 30, 2027 | Deadline for a signed offer |
+
+---
+
+## Setup checklist (first 2 weeks, not in the app)
+
+One-time tasks. The app only tracks repeating actions, so these live here.
+
+- [ ] Build the master resume with all 8 projects
+- [ ] ★ Make two base versions from it: data track and software track
+- [ ] ★ Book an MRU Career Services resume review (ask when the next Career Mentorship intake opens; this one's deadline has passed)
+- [ ] Get the resume reviewed by one person in data too
+- [ ] Update LinkedIn: headline, about, featured Wedge and HeatCheck
+- [ ] ★ Set job alerts: MyCareerHub, LinkedIn, Indeed, Glassdoor (Calgary), Canada new-grad/junior lists
+- [ ] Set up the application tracker: company, role, date, ★ contact, ★ referral (yes/no), status, next step
+- [ ] ★ Pick the 2–3 projects to pin on GitHub and lead with
+- [ ] ★ Sign up for Calgary events: Platform Calgary Tech Talent Tuesdays, YYC Data Meetup, Data for Good Calgary, Calgary Dev Meetup
+- [ ] ★ Look into the Alberta Public Service Career Launch Internship (Alberta jobs site, "Internships" job family)
+- [ ] ★ Calendar reminder for May 2027: watch for Calgary new-grad programs (Cenovus, ATB, Enbridge, TC Energy, Suncor, the banks)
+- [ ] ★ Write a 3-sentence outreach template (e.g. "Hi, I'm a recent MRU CIS grad looking at data engineering. I saw you're at X. Would you be open to a 15-min chat about your work?")
+- [ ] ★ List 15–20 warm contacts to message first: classmates, POD coworkers, professors, Tech LiftOff mentors
+- [ ] Ask my POD Marketing supervisor to be a reference and for leads
+- [ ] Book an optometrist visit for the chronic red eyes and dark circles
 
 ---
 
 ## Pillars and actions
 
-Notes for entering these in the app:
-- Each action is checked off once per period, so "3 times a week" is written as a weekly action with the count in the name.
-- **(once)** = one-time task. Add it as monthly and delete it when done.
+Each action is checked off once per period, so "3 times a week" is written as a weekly action with the count in the name. *Start: …* is the action's start date in the app, not part of its name.
 
-### 1. Resume & LinkedIn
+| | Daily | Weekly | Monthly | Total |
+|---|---|---|---|---|
+| Count | 10 | 11 | 7 | 28 |
 
-| Action | Frequency | Difficulty |
-|---|---|---|
-| Build the master resume with all 8 projects **(once)** | Monthly | Hard |
-| Get the resume reviewed by the MRU career centre and one person in data **(once)** | Monthly | Medium |
-| Update LinkedIn: headline, about, featured Wedge and HeatCheck **(once)** | Monthly | Medium |
-| Note which resume version is getting responses | Weekly | Easy |
-
-### 2. Applications
+### 1. Applications & resume
 
 | Action | Frequency | Difficulty |
 |---|---|---|
-| Set up the application tracker (company, role, date, stage, next step) **(once)** | Monthly | Easy |
-| Check job boards and log any new roles in the tracker | Daily | Easy |
-| Send 10 tailored applications this week | Weekly | Hard |
+| Check job alerts and new-grad lists, and update the tracker | Daily | Easy |
+| Send 10 tailored applications this week (★ to postings from the last 3 days) | Weekly | Hard |
 | Follow up on applications with no reply after 10 days | Weekly | Easy |
-| Pipeline count: sent, responses, interviews | Weekly | Easy |
+| Pipeline count (sent, responses, interviews) and which resume version is getting responses | Weekly | Easy |
+| Refresh the master resume with any new project or result | Monthly | Medium |
+| ★ Check Calgary new-grad and rotational program pages (energy, banks, Alberta Public Service) | Monthly | Easy |
+| ★ Contact 1 tech staffing agency about junior or contract roles (e.g. Robert Half) *Start: Feb 1* | Monthly | Medium |
 
-### 3. Networking & referrals
+### 2. Networking & referrals
+
+Starting small and working up. Once this feels easy, add more (e.g. 2–3 messages a week, a coffee chat, or a Data for Good Calgary event).
 
 | Action | Frequency | Difficulty |
 |---|---|---|
-| Send 3 outreach messages (alumni, recruiters, POD contacts) | Weekly | Medium |
-| Have 1 coffee chat or informational call | Weekly | Medium |
-| Ask my POD Marketing supervisor to be a reference and for leads **(once)** | Monthly | Easy |
-| Attend 1 Calgary tech or data meetup or career event | Monthly | Medium |
-| Post 1 thing I built or learned on LinkedIn | Weekly | Medium |
+| ★ Message 1 person in tech (a stranger or someone I know), using my template | Weekly | Medium |
 
-### 4. Data engineering skills
+### 3. Data engineering skills
 
 | Action | Frequency | Difficulty |
 |---|---|---|
 | 45 min of focused data engineering study, Airflow first | Daily | Medium |
-| Read 10 data engineering postings and list the skills that repeat | Monthly | Easy |
-| Make progress on one credential (e.g. the GCP Data Engineer or an Airflow cert) | Monthly | Hard |
+| Read 10 data engineering postings (★ Calgary first) and list the skills that repeat | Monthly | Easy |
+| ★ Work toward one cloud cert: Azure Data Fundamentals or AWS Cloud Practitioner | Monthly | Hard |
 
-### 5. Portfolio
+### 4. Portfolio
 
 | Action | Frequency | Difficulty |
 |---|---|---|
 | 1 hour on a portfolio project | Daily | Medium |
-| Add Airflow orchestration to the Apple Health pipeline | Monthly | Hard |
-| Write a README or case study for one main project | Monthly | Medium |
-| Ship one visible improvement to a project | Weekly | Medium |
+| Finish the README for one past project, with visuals (screenshots, diagram): problem, approach, result, how I used AI tools. *Temporary: delete once all pinned projects are done.* | Weekly | Medium |
 
-### 6. Interviews
+### 5. Interviews
 
 | Action | Frequency | Difficulty |
 |---|---|---|
-| Solve 2 LeetCode problems | Daily | Medium |
-| Do a SQL interview practice set | Weekly | Medium |
+| Solve 3 interview problems this week (LeetCode easy/medium or SQL) | Weekly | Medium |
 | Study one data engineering system design (batch, streaming, warehouse modelling) | Weekly | Medium |
-| Do 1 mock interview with a friend, the career centre or AI | Weekly | Hard |
+| Do 1 mock interview with AI, ★ including a project walkthrough out loud | Weekly | Hard |
 | Write STAR stories: 3 to start, growing to 6 | Monthly | Medium |
 
-### 7. Training
+### 6. Training
 
 | Action | Frequency | Difficulty |
 |---|---|---|
+| Shadowbox at least 3 rounds | Daily | Easy |
+| 10 min of mobility | Daily | Easy |
+| 10k steps | Daily | Easy |
 | 3 boxing sessions this week | Weekly | Medium |
 | 3 strength sessions this week, aimed at weight gain | Weekly | Hard |
-| Shadowbox 3 rounds | Daily | Easy |
-| 10 min of mobility | Daily | Easy |
 
-### 8. Recovery & appearance
+### 7. Recovery & appearance
 
 | Action | Frequency | Difficulty |
 |---|---|---|
-| In bed by 11:00 pm with screens off 30 min before | Daily | Medium |
+| In bed by 1:00 am (move earlier over time) | Daily | Easy |
 | Hit my calorie and protein target (`[g]` protein; eat in a surplus, 122 → 130 lb) | Daily | Medium |
 | Weigh in and log it | Weekly | Easy |
-| AM/PM skincare plus SPF | Daily | Easy |
-| Book an optometrist visit for the chronic red eyes and dark circles **(once)** | Monthly | Easy |
+
+### 8. Stress & mindset
+
+| Action | Frequency | Difficulty |
+|---|---|---|
+| Journal 5–10 min: what's stressing me, what I can control, one thing I'm grateful for | Daily | Easy |
+| 10 min of meditation | Daily | Easy |
+| Reread the month's journal and write if-then plans for the top 2 stressors | Monthly | Medium |
 
 ---
 
-## Daily heatmap list (9 items)
+## Daily heatmap list (10 items)
 
-1. Check job boards and log new roles
+1. Check job alerts and update the tracker
 2. 45 min of data engineering study
 3. 1 hour on a portfolio project
-4. Solve 2 LeetCode problems
-5. Shadowbox 3 rounds
-6. 10 min of mobility
-7. In bed by 11:00 pm, screens off 30 min before
+4. Shadowbox at least 3 rounds
+5. 10 min of mobility
+6. 10k steps
+7. In bed by 1:00 am
 8. Hit calorie and protein target
-9. AM/PM skincare plus SPF
+9. Journal 5–10 min
+10. 10 min of meditation
 
 ## Weekly review (Sunday)
 
 - Score each action: periods done / periods scheduled. **70%+ = win.**
 - Pipeline numbers: applications, responses, interviews, offers.
+- ★ Outreach: did I message someone? Did anyone reply? Is it time to step up to 2 a week?
+- ★ Diagnose the bottleneck:
+  - No interviews → revisit the resume and lean harder on referrals.
+  - Interviews but no offers → shift time to interview practice.
+  - ★ No interviews by Apr 1 → also apply to 2 bridge roles a week (IT support, reporting analyst, QA, agency contract).
 - If the response rate is under 10% after 3 weeks, change the resume or the target, not just the volume.
 - Pick one action to add, drop or change for next week.
