@@ -19,6 +19,18 @@ import { useAuth } from '../auth/AuthContext';
 type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
 type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
+const formatOverdueDate = (period: string, frequency: Frequency) => {
+  if (frequency === 'daily') return '';
+
+  const date = new Date(`${period}T00:00`);
+  const weekday = date.toLocaleDateString('en-US', { weekday: 'long' });
+  if (frequency === 'weekly') return weekday;
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = date.toLocaleDateString('en-US', { month: 'short' });
+  return `${weekday} ${day}/${month}`;
+};
+
 /* Static markup with hardcoded sample data. Shows the Daily tab selected. */
 export default function Tasks() {
   const [tabOpen, setTabOpen] = useState<Frequency>('daily');
@@ -129,36 +141,36 @@ export default function Tasks() {
           Overdue
         </h2>
         <ul className="task-group">
-          {overDue.map((action) => (
-            <li>
-              <button
-                className="task"
-                type="button"
-                aria-label="Write a blog post, overdue. Mark done"
-                onClick={() => addAction(action.id, action.previous_period)}
-              >
-                <span className="check check--overdue" aria-hidden="true" />
-                <span className="task__body">
-                  <span className="task__name">{action.title}</span>
-                  <span className="task__meta task__meta--strong">
-                    <span className="tag tag--personal">
-                      {action.pillar_title}
+          {overDue.map((action) => {
+            const overdueDate = formatOverdueDate(
+              action.current_period,
+              action.frequency,
+            );
+
+            return (
+              <li>
+                <button
+                  className="task"
+                  type="button"
+                  aria-label="Write a blog post, overdue. Mark done"
+                  onClick={() => addAction(action.id, action.previous_period)}
+                >
+                  <span className="check check--overdue" aria-hidden="true" />
+                  <span className="task__body">
+                    <span className="task__name">{action.title}</span>
+                    <span className="task__meta task__meta--strong">
+                      <span className="tag tag--personal">
+                        {action.pillar_title}
+                      </span>
+                      {action.frequency.charAt(0).toUpperCase() +
+                        action.frequency.slice(1)}{' '}
+                      · was due{overdueDate && ` ${overdueDate}`}
                     </span>
-                    {action.frequency.charAt(0).toUpperCase() +
-                      action.frequency.slice(1)}{' '}
-                    · was due{' '}
-                    {new Date(
-                      `${action.current_period}T00:00`,
-                    ).toLocaleDateString('en-US', {
-                      weekday: 'long',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
                   </span>
-                </span>
-              </button>
-            </li>
-          ))}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
