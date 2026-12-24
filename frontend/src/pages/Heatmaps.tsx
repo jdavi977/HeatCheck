@@ -177,23 +177,6 @@ export default function Heatmaps() {
           Could not load your heatmaps: {state.message}
         </div>
       )}
-      <div
-        id="pillar-panel"
-        role="tabpanel"
-        aria-labelledby="tab-body"
-        className="stack"
-      >
-        <article className="card card--lg pillar-card">
-          <dl className="stats">
-            <div className="stat">
-              <dt>Current streak</dt>
-              <dd>18 days</dd>
-            </div>
-            <div className="stat">
-              <dt>Longest</dt>
-              <dd>26 days</dd>
-            </div>
-          </dl>
 
       {state.status === 'no-goal' && (
         <div className="card card--pad">
@@ -313,20 +296,6 @@ export default function Heatmaps() {
                     className="card card--lg action-heatmap"
                     key={action.id}
                     aria-labelledby={`action-${action.id}`}
-        <section className="section">
-          <h2 className="section-title">Body tasks</h2>
-          <ul className="task-group">
-            {TASKS.map((t, i) => {
-              const days = t.days.split('');
-              const panelId = `task-map-${i}`;
-              const pct = parseInt(t.rate, 10);
-              return (
-                <li key={t.name}>
-                  <button
-                    className="task-row"
-                    type="button"
-                    aria-expanded={t.open}
-                    aria-controls={panelId}
                   >
                     <div className="action-heatmap__heading">
                       <h3

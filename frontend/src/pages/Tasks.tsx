@@ -16,22 +16,41 @@ import {
 } from '../lib/database';
 import { useAuth } from '../auth/AuthContext';
 import { useLayoutContext } from '../layouts/LayoutContext';
-import { todayLabelIn } from '../lib/dates';
+import { parseDate, todayLabelIn } from '../lib/dates';
 import { capitalize } from '../lib/text';
 
 type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
 type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
+// e.g. "Dec 01"
+const formatMonthDay = (date: Date) => {
+  const month = date.toLocaleDateString('en-US', { month: 'short' });
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${month} ${day}`;
+};
+
 const formatOverdueDate = (period: string, frequency: Frequency) => {
   if (frequency === 'daily') return '';
 
-  const date = new Date(`${period}T00:00`);
-  const weekday = date.toLocaleDateString('en-US', { weekday: 'long' });
-  if (frequency === 'weekly') return weekday;
+  // The missed period ended the day before the current one started.
+  const date = parseDate(period);
+  date.setDate(date.getDate() - 1);
+  return formatMonthDay(date);
+};
 
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = date.toLocaleDateString('en-US', { month: 'short' });
-  return `${weekday} ${day}/${month}`;
+// Last day of the current period: the weekday for weekly tasks ("Sunday"),
+// the date for monthly tasks ("Dec 31"), nothing for daily tasks.
+const formatDueDate = (period: string, frequency: Frequency) => {
+  if (frequency === 'daily') return '';
+
+  const date = parseDate(period);
+  if (frequency === 'weekly') {
+    date.setDate(date.getDate() + 6);
+    return date.toLocaleDateString('en-US', { weekday: 'long' });
+  }
+
+  // Day 0 of next month is the last day of this month.
+  return formatMonthDay(new Date(date.getFullYear(), date.getMonth() + 1, 0));
 };
 
 /* Static markup with hardcoded sample data. Shows the Daily tab selected. */
@@ -149,11 +168,10 @@ export default function Tasks() {
             );
 
             return (
-              <li>
+              <li key={action.id}>
                 <button
                   className="task"
                   type="button"
-                  aria-label="Write a blog post, overdue. Mark done"
                   onClick={() => addAction(action.id, action.previous_period)}
                 >
                   <span className="check check--overdue" aria-hidden="true" />
@@ -163,31 +181,9 @@ export default function Tasks() {
                       <span className="tag tag--personal">
                         {action.pillar_title}
                       </span>
-                      {action.frequency.charAt(0).toUpperCase() +
-                        action.frequency.slice(1)}{' '}
-                      · was due{overdueDate && ` ${overdueDate}`}
+                      {capitalize(action.frequency)}
+                      {overdueDate && ` · was due ${overdueDate}`}
                     </span>
-          {overDue.map((action) => (
-            <li key={action.id}>
-              <button
-                className="task"
-                type="button"
-                onClick={() => addAction(action.id, action.previous_period)}
-              >
-                <span className="check check--overdue" aria-hidden="true" />
-                <span className="task__body">
-                  <span className="task__name">{action.title}</span>
-                  <span className="task__meta task__meta--strong">
-                    <span className="tag tag--personal">
-                      {action.pillar_title}
-                    </span>
-                    {capitalize(action.frequency)} · was due{' '}
-                    {action.previous_period &&
-                      new Date(
-                        `${action.previous_period}T00:00`,
-                      ).toLocaleDateString('en-US', {
-                        weekday: 'long',
-                      })}
                   </span>
                 </button>
               </li>
@@ -252,6 +248,11 @@ export default function Tasks() {
         </div>
         <ul className="task-list">
           {tabList.map((action) => {
+            const dueDate = formatDueDate(
+              action.current_period,
+              action.frequency,
+            );
+
             return (
               <li key={action.id}>
                 <button
@@ -267,6 +268,7 @@ export default function Tasks() {
                         {action.pillar_title}
                       </span>
                       {capitalize(action.difficulty)}
+                      {dueDate && ` · Due - ${dueDate}`}
                     </span>
                   </span>
                 </button>
