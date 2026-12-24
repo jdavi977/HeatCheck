@@ -1,6 +1,25 @@
-import type { Frequency, GoalActionHeatmapData } from './helper';
+import type { Frequency } from './database';
+import type { Database } from './database.types';
 
 /* Heatmap utilities */
+
+export type GoalAction =
+  Database['public']['Functions']['get_today_actions']['Returns'][number];
+export type GoalActionMetadata = Pick<
+  Database['public']['Tables']['actions']['Row'],
+  'id' | 'pillar_id' | 'start_date'
+>;
+export type GoalActionCompletion = Pick<
+  Database['public']['Tables']['action_completion']['Row'],
+  'action_id' | 'period_start'
+>;
+
+export interface GoalActionHeatmapData {
+  actions: GoalAction[];
+  metadataById: Map<string, GoalActionMetadata>;
+  periodsByAction: Map<string, string[]>;
+  completions: GoalActionCompletion[];
+}
 
 /** Heatmap intensity: 0 = nothing done / nothing expected, 4 = everything done. */
 export type Level = 0 | 1 | 2 | 3 | 4;
@@ -62,6 +81,101 @@ export function toCell(row: PillarDayRow): HeatmapCell {
   };
 }
 
+/** How many items in a row, counting back from the last, are complete. */
+export function getCurrentStreak(completed: boolean[]): number {
+  let streak = 0;
+  for (let i = completed.length - 1; i >= 0 && completed[i]; i -= 1) {
+    streak += 1;
+  }
+  return streak;
+}
+
+/* Action periods */
+
+function shiftDate(date: string, days: number): string {
+  const shifted = new Date(`${date}T00:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().slice(0, 10);
+}
+
+function monthlyPeriodStart(startDate: string, monthOffset: number): string {
+  const [year, month, day] = startDate.split('-').map(Number);
+  const firstOfTargetMonth = new Date(
+    Date.UTC(year, month - 1 + monthOffset, 1),
+  );
+  const targetYear = firstOfTargetMonth.getUTCFullYear();
+  const targetMonth = firstOfTargetMonth.getUTCMonth();
+  const lastDay = new Date(
+    Date.UTC(targetYear, targetMonth + 1, 0),
+  ).getUTCDate();
+  return new Date(Date.UTC(targetYear, targetMonth, Math.min(day, lastDay)))
+    .toISOString()
+    .slice(0, 10);
+}
+
+function isExpectedDate(date: string, startDate: string, frequency: Frequency) {
+  if (date < startDate) return false;
+  if (frequency === 'daily') return true;
+
+  if (frequency === 'weekly') {
+    const elapsedDays =
+      (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) /
+      86_400_000;
+    return elapsedDays % 7 === 0;
+  }
+
+  const [year, month] = date.split('-').map(Number);
+  const [startYear, startMonth] = startDate.split('-').map(Number);
+  const monthOffset = (year - startYear) * 12 + month - startMonth;
+  return date === monthlyPeriodStart(startDate, monthOffset);
+}
+
+function getClosedPeriods(
+  startDate: string,
+  currentPeriod: string,
+  frequency: Frequency,
+  limit: number,
+): string[] {
+  const periods: string[] = [];
+  for (
+    let date = shiftDate(currentPeriod, -1);
+    date >= startDate && periods.length < limit;
+    date = shiftDate(date, -1)
+  ) {
+    if (isExpectedDate(date, startDate, frequency)) periods.push(date);
+  }
+  return periods.reverse();
+}
+
+/**
+ * The closed periods (up to limit, oldest first) of each action, keyed by action id.
+ */
+export function getActionPeriods(
+  actions: GoalAction[],
+  metadataById: Map<string, GoalActionMetadata>,
+  limit: number,
+): Map<string, string[]> {
+  return new Map(
+    actions.map((action) => {
+      const details = metadataById.get(action.id);
+      if (!details) {
+        throw new Error(
+          `Could not load metadata for action "${action.title}".`,
+        );
+      }
+      return [
+        action.id,
+        getClosedPeriods(
+          details.start_date,
+          action.current_period,
+          action.frequency,
+          limit,
+        ),
+      ];
+    }),
+  );
+}
+
 /**
  * Build action heatmaps from the fetched action metadata, periods, and completions.
  */
@@ -91,18 +205,13 @@ export function buildGoalActionHeatmaps({
       startDate,
       completed: completedPeriods.has(startDate),
     }));
-    let currentStreak = 0;
-    for (let i = periods.length - 1; i >= 0 && periods[i].completed; i -= 1) {
-      currentStreak += 1;
-    }
-
     return {
       id: action.id,
       pillarId: details.pillar_id,
       title: action.title,
       frequency: action.frequency,
       periods,
-      currentStreak,
+      currentStreak: getCurrentStreak(periods.map((p) => p.completed)),
     };
   });
 }

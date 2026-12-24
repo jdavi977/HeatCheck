@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { HeatmapCell, Level } from '../lib/heatmaps';
+import { parseDate } from '../lib/dates';
 import '../styles/heatmaps.css';
 
 const MONTHS = [
@@ -18,12 +19,6 @@ const MONTHS = [
 ];
 const WEEKDAY_LABELS: Record<number, string> = { 1: 'M', 3: 'W', 5: 'F' }; // 0 = Sunday
 const LEVELS: Level[] = [0, 1, 2, 3, 4];
-
-/** Parse 'YYYY-MM-DD' as a local date (new Date('YYYY-MM-DD') would be UTC and can shift the day). */
-function parseDate(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
 
 function describe(cell: HeatmapCell): string {
   const when = parseDate(cell.date).toLocaleDateString(undefined, {

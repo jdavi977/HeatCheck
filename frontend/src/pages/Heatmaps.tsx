@@ -3,15 +3,21 @@ import { useAuth } from '../auth/AuthContext';
 import PillarHeatmap from '../components/PillarHeatmap';
 import {
   buildGoalActionHeatmaps,
+  getActionPeriods,
+  getCurrentStreak,
   type ActionHeatmap,
   type HeatmapCell,
 } from '../lib/heatmaps';
 import {
-  fetchGoalActionHeatmapData,
   fetchPillarHeatmap,
+  getActionCompletions,
+  getActionMetadata,
   getActiveGoalId,
   getPillarsData,
+  getTimezone,
+  getTodayActions,
 } from '../lib/database';
+import { formatDate, todayIn } from '../lib/dates';
 import { supabase } from '../lib/supabase';
 import '../styles/heatmaps.css';
 
@@ -33,10 +39,7 @@ type HeatmapsState =
   | { status: 'ready'; pillars: PillarProgress[] };
 
 function getStreaks(cells: HeatmapCell[]) {
-  let current = 0;
-  for (let i = cells.length - 1; i >= 0 && cells[i].complete; i--) {
-    current += 1;
-  }
+  const current = getCurrentStreak(cells.map((cell) => cell.complete));
 
   let longest = 0;
   let run = 0;
@@ -53,13 +56,40 @@ function describeActionPeriod(
   periodStart: string,
   completed: boolean,
 ) {
-  const [year, month, day] = periodStart.split('-').map(Number);
-  const date = new Date(year, month - 1, day).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
+  return `${formatDate(periodStart)}: ${action.frequency} period ${completed ? 'completed' : 'missed'}`;
+}
+
+/** Fetch the goal's actions and their recent completions, and build one heatmap per action. */
+async function loadActionHeatmaps(
+  userId: string,
+  goalId: string,
+): Promise<ActionHeatmap[]> {
+  const [timezone, actions] = await Promise.all([
+    getTimezone(userId),
+    getTodayActions(goalId),
+  ]);
+  if (actions.length === 0) return [];
+
+  const actionIds = actions.map((action) => action.id);
+  const metadata = await getActionMetadata(actionIds);
+  const metadataById = new Map(metadata.map((action) => [action.id, action]));
+  const periodsByAction = getActionPeriods(
+    actions,
+    metadataById,
+    VISIBLE_PERIODS,
+  );
+
+  const earliestPeriod = [...periodsByAction.values()].flat().sort()[0];
+  const completions = earliestPeriod
+    ? await getActionCompletions(actionIds, earliestPeriod, todayIn(timezone))
+    : [];
+
+  return buildGoalActionHeatmaps({
+    actions,
+    metadataById,
+    periodsByAction,
+    completions,
   });
-  return `${date}: ${action.frequency} period ${completed ? 'completed' : 'missed'}`;
 }
 
 export default function Heatmaps() {
@@ -107,9 +137,7 @@ export default function Heatmaps() {
               cells: await fetchPillarHeatmap(supabase, id),
             })),
           ),
-          fetchGoalActionHeatmapData(userId, goalId, VISIBLE_PERIODS).then(
-            buildGoalActionHeatmaps,
-          ),
+          loadActionHeatmaps(userId, goalId),
         ]);
         const actionsByPillar = new Map<string, ActionHeatmap[]>();
         for (const action of actionHistory) {
