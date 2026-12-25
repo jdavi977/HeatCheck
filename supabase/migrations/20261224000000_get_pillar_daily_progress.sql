@@ -1,10 +1,14 @@
 -- Adds get_pillar_daily_progress to the repo. The function was created on the remote database
 -- outside of migrations, so a fresh local or CI database did not have it. The body matches the
--- remote copy as of 2026-12-24; only its comments were tidied.
+-- remote copy as of 2026-12-24, plus one fix: an action counts only up to the day before its
+-- end_date. Before, a removed action (20261222215017_soft_delete_end_date.sql) stayed expected on
+-- every later day, so those days could never be complete and the pillar's streak stayed at 0.
 --
 -- One row per calendar day for a pillar's heatmap: how many of the pillar's daily actions
 -- applied that day (expected) and how many of them were completed (done). Only daily actions
--- count. Days run from the start of the window up to today, in the caller's time zone.
+-- count. An action applies from its start_date up to the day before its end_date, so removing it
+-- keeps its history but stops it counting from then on. Days run from the start of the window up
+-- to today, in the caller's time zone.
 --
 -- It runs as the caller (no SECURITY DEFINER), so row-level security still applies.
 CREATE OR REPLACE FUNCTION public.get_pillar_daily_progress (
@@ -66,6 +70,7 @@ CREATE OR REPLACE FUNCTION public.get_pillar_daily_progress (
     on  a.pillar_id  = p_pillar_id
     and a.frequency  = 'daily'
     and a.start_date <= c.day
+    and (a.end_date is null or a.end_date > c.day)   -- removed: not expected from end_date on
   left join public.action_completion ac
     on  ac.action_id    = a.id
     and ac.period_start = c.day

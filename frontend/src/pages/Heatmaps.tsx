@@ -38,12 +38,22 @@ type HeatmapsState =
   | { status: 'no-pillars' }
   | { status: 'ready'; pillars: PillarProgress[] };
 
+/**
+ * Streaks in days. A day with no tasks due (before any daily action started, or after they were
+ * all removed) neither counts nor breaks a streak. The last cell is today: until it is complete
+ * the day is still in progress, so the current streak runs to yesterday instead of dropping to 0
+ * every morning.
+ */
 function getStreaks(cells: HeatmapCell[]) {
-  const current = getCurrentStreak(cells.map((cell) => cell.complete));
+  const today = cells.at(-1);
+  const due = cells.filter((cell) => cell.expected > 0);
+  const settled =
+    today && due.at(-1) === today && !today.complete ? due.slice(0, -1) : due;
+  const current = getCurrentStreak(settled.map((cell) => cell.complete));
 
   let longest = 0;
   let run = 0;
-  for (const cell of cells) {
+  for (const cell of due) {
     run = cell.complete ? run + 1 : 0;
     longest = Math.max(longest, run);
   }
