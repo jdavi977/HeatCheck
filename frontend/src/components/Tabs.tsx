@@ -7,7 +7,8 @@ const MAX_SEGMENTS = 3;
 interface TabsProps<Id extends string> {
   /** Accessible name for the set of tabs. */
   label: string;
-  tabs: { id: Id; title: string }[];
+  /** `hasNew` shows a dot after the title. */
+  tabs: { id: Id; title: string; hasNew?: boolean }[];
   selectedId: Id;
   onSelect: (id: Id) => void;
   /** Id of the role="tabpanel" element, which is labelled by `tab-${selectedId}`. */
@@ -58,7 +59,7 @@ export default function Tabs<Id extends string>({
       role="tablist"
       aria-label={label}
     >
-      {tabs.map(({ id, title }, index) => (
+      {tabs.map(({ id, title, hasNew }, index) => (
         <button
           key={id}
           className={segmented ? 'segmented__tab' : 'tab-chip'}
@@ -72,6 +73,7 @@ export default function Tabs<Id extends string>({
           onKeyDown={(event) => handleKeyDown(event, index)}
         >
           {title}
+          {hasNew && <span className="new-dot" role="img" aria-label="new" />}
         </button>
       ))}
     </div>

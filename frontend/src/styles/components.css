@@ -175,6 +175,14 @@
   border-radius: 14px;
   font-size: 17px;
 }
+.btn--sm {
+  flex: none;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
 .text-link {
   min-height: 48px;
   border: 0;
@@ -305,6 +313,17 @@
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-sm);
+}
+
+/* Dot on a tab with something new */
+.new-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--overdue);
+  vertical-align: middle;
 }
 
 /* ---------- Tabs with arrows + scrolling chips, when there are more than 3 ---------- */

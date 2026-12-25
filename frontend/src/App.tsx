@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import Home from './pages/Home';
 import Tasks from './pages/Tasks';
 import Heatmaps from './pages/Heatmaps';
+import Friends from './pages/Friends';
 import NewGoal from './pages/NewGoal';
 import EditGoal from './pages/EditGoal';
 import NotFound from './pages/NotFound';
@@ -40,6 +41,7 @@ function App() {
             <Route index element={<Home />} />
             <Route path="tasks" element={<Tasks />} />
             <Route path="heatmaps" element={<Heatmaps />} />
+            <Route path="friends" element={<Friends />} />
             <Route path="goal" element={<NewGoal />} />
             <Route path="goal/edit" element={<EditGoal />} />
             {/* Catch-all for URLs that match nothing above. Kept inside RequireAuth so
