@@ -8,6 +8,48 @@
 -- "Today" is taken from the time zone of the profile that owns the pillar, not the viewer's.
 
 
+-- The last day of the action's period that contains p_date: the day the action is due. The
+-- counterpart of private.action_period_start, and like it raises for a date before the start.
+CREATE OR REPLACE FUNCTION private.action_period_end(
+  p_action_id uuid,
+  p_date date
+)
+RETURNS date
+LANGUAGE plpgsql
+STABLE
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_frequency public.frequency;
+  v_period_start date;
+BEGIN
+  SELECT a.frequency
+  INTO v_frequency
+  FROM public.actions a
+  WHERE a.id = p_action_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Action % does not exist', p_action_id;
+  END IF;
+
+  v_period_start := private.action_period_start(p_action_id, p_date);
+
+  IF v_frequency = 'daily' THEN
+    RETURN v_period_start;
+  ELSIF v_frequency = 'weekly' THEN
+    RETURN v_period_start + 6;
+  END IF;
+
+  -- A monthly period lasts 28 to 31 days, so 31 days after this one starts always falls in the
+  -- next one. The day before that starts is this period's last day.
+  RETURN private.action_period_start(p_action_id, v_period_start + 31) - 1;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.action_period_end(uuid, date) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.action_period_end(uuid, date) TO authenticated;
+
+
 -- True when p_date is the last day of one of the action's periods, so the action is due that
 -- day. False before the action starts. Removal (end_date) is left to the caller.
 CREATE OR REPLACE FUNCTION private.is_period_end(
@@ -27,13 +69,12 @@ BEGIN
   FROM public.actions a
   WHERE a.id = p_action_id;
 
-  -- Checked first, because action_period_start raises for a date before the start date.
+  -- Checked first, because action_period_end raises for a date before the start date.
   IF NOT FOUND OR p_date < v_start_date THEN
     RETURN false;
   END IF;
 
-  -- The next day starts a new period exactly when this day ends one.
-  RETURN private.action_period_start(p_action_id, p_date + 1) = p_date + 1;
+  RETURN private.action_period_end(p_action_id, p_date) = p_date;
 END;
 $function$;
 

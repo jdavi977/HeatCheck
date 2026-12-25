@@ -204,6 +204,7 @@ export type Database = {
           current_period: string;
           difficulty: Database['public']['Enums']['difficulty'];
           done: boolean;
+          due_date: string;
           frequency: Database['public']['Enums']['frequency'];
           id: string;
           overdue: boolean;

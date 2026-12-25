@@ -29,28 +29,17 @@ const formatMonthDay = (date: Date) => {
   return `${month} ${day}`;
 };
 
-const formatOverdueDate = (period: string, frequency: Frequency) => {
+// The due date (last day of the current period, from the database): the weekday
+// for weekly tasks ("Sunday"), the date for monthly tasks ("Dec 31"), nothing for
+// daily tasks.
+const formatDueDate = (dueDate: string, frequency: Frequency) => {
   if (frequency === 'daily') return '';
 
-  // The missed period ended the day before the current one started.
-  const date = parseDate(period);
-  date.setDate(date.getDate() - 1);
-  return formatMonthDay(date);
-};
-
-// Last day of the current period: the weekday for weekly tasks ("Sunday"),
-// the date for monthly tasks ("Dec 31"), nothing for daily tasks.
-const formatDueDate = (period: string, frequency: Frequency) => {
-  if (frequency === 'daily') return '';
-
-  const date = parseDate(period);
+  const date = parseDate(dueDate);
   if (frequency === 'weekly') {
-    date.setDate(date.getDate() + 6);
     return date.toLocaleDateString('en-US', { weekday: 'long' });
   }
-
-  // Day 0 of next month is the last day of this month.
-  return formatMonthDay(new Date(date.getFullYear(), date.getMonth() + 1, 0));
+  return formatMonthDay(date);
 };
 
 /* Static markup with hardcoded sample data. Shows the Daily tab selected. */
@@ -161,34 +150,26 @@ export default function Tasks() {
           Overdue
         </h2>
         <ul className="task-group">
-          {overDue.map((action) => {
-            const overdueDate = formatOverdueDate(
-              action.current_period,
-              action.frequency,
-            );
-
-            return (
-              <li key={action.id}>
-                <button
-                  className="task"
-                  type="button"
-                  onClick={() => addAction(action.id, action.previous_period)}
-                >
-                  <span className="check check--overdue" aria-hidden="true" />
-                  <span className="task__body">
-                    <span className="task__name">{action.title}</span>
-                    <span className="task__meta task__meta--strong">
-                      <span className="tag tag--personal">
-                        {action.pillar_title}
-                      </span>
-                      {capitalize(action.frequency)}
-                      {overdueDate && ` · was due ${overdueDate}`}
+          {overDue.map((action) => (
+            <li key={action.id}>
+              <button
+                className="task"
+                type="button"
+                onClick={() => addAction(action.id, action.previous_period)}
+              >
+                <span className="check check--overdue" aria-hidden="true" />
+                <span className="task__body">
+                  <span className="task__name">{action.title}</span>
+                  <span className="task__meta task__meta--strong">
+                    <span className="tag tag--personal">
+                      {action.pillar_title}
                     </span>
+                    {capitalize(action.frequency)}
                   </span>
-                </button>
-              </li>
-            );
-          })}
+                </span>
+              </button>
+            </li>
+          ))}
         </ul>
       </section>
 
@@ -248,10 +229,7 @@ export default function Tasks() {
         </div>
         <ul className="task-list">
           {tabList.map((action) => {
-            const dueDate = formatDueDate(
-              action.current_period,
-              action.frequency,
-            );
+            const dueDate = formatDueDate(action.due_date, action.frequency);
 
             return (
               <li key={action.id}>
