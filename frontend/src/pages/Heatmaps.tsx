@@ -39,10 +39,10 @@ type HeatmapsState =
   | { status: 'ready'; pillars: PillarProgress[] };
 
 /**
- * Streaks in days. A day with no tasks due (before any daily action started, or after they were
- * all removed) neither counts nor breaks a streak. The last cell is today: until it is complete
- * the day is still in progress, so the current streak runs to yesterday instead of dropping to 0
- * every morning.
+ * Streaks in days. A day with no tasks due (before any action started, between weekly or monthly
+ * deadlines, or after every action was removed) neither counts nor breaks a streak. The last cell
+ * is today: until it is complete the day is still in progress, so the current streak runs to
+ * yesterday instead of dropping to 0 every morning.
  */
 function getStreaks(cells: HeatmapCell[]) {
   const today = cells.at(-1);
@@ -311,13 +311,14 @@ export default function Heatmaps() {
                   label={`${selectedPillar.title} heatmap, last ${VISIBLE_WEEKS} weeks`}
                 />
               ) : (
-                <p className="heatmaps-empty">
-                  No daily progress is available yet.
-                </p>
+                <p className="heatmaps-empty">No progress is available yet.</p>
               )}
 
               <div className="map-foot">
-                <span>A day counts when every expected task is complete.</span>
+                <span>
+                  A day counts when every task due that day is complete. Weekly
+                  and monthly tasks are due on the last day of their period.
+                </span>
               </div>
             </article>
 

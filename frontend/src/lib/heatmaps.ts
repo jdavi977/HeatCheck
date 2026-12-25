@@ -58,7 +58,7 @@ export interface ActionHeatmap {
  * Map a day's done/expected to a 0-4 level.
  *
  * - Level 4 is reserved for a fully completed day, matching the rule
- *   "a day counts when every daily task is done".
+ *   "a day counts when every task due that day is done".
  * - Anything partial lands in 1-3, so a nearly finished day never looks finished.
  * - expected === 0 (no tasks applied yet) is level 0, same as "nothing done".
  */

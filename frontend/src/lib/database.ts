@@ -168,7 +168,7 @@ export const removeActionComplete = async (
  * Fetch a pillar's daily progress via the Postgres function and map it to heatmap cells.
  *
  * @param weeks Fixed lookback in weeks. Omit it to start at the pillar's
- *              earliest daily action (the function's default).
+ *              earliest action (the function's default).
  *
  * If you use generated types, pass `SupabaseClient<Database>` and the result
  * is typed from `Database['public']['Functions']`. Otherwise the cast below applies.
