@@ -4,7 +4,7 @@ import '../styles/newgoal.css';
 import '../styles/editgoal.css';
 import { useState, useEffect, type SubmitEvent } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { capitalize } from '../lib/text';
+import { capitalize, plural } from '../lib/text';
 import {
   addPillar,
   getActions,
@@ -127,7 +127,7 @@ export default function EditGoal() {
       label: `Pillar: ${pillar.title}`,
       detail:
         actionCount > 0
-          ? `and its ${actionCount} ${actionCount === 1 ? 'action' : 'actions'}`
+          ? `and its ${plural(actionCount, 'action')}`
           : undefined,
       undo: () =>
         setRemovedPillarIds((ids) => ids.filter((id) => id !== pillar.id)),
@@ -352,8 +352,7 @@ export default function EditGoal() {
                         {pillarTitle.trim() || 'Untitled pillar'}
                       </span>
                       <span className="pillar-card__count">
-                        {pillarActions.length}{' '}
-                        {pillarActions.length === 1 ? 'action' : 'actions'}
+                        {plural(pillarActions.length, 'action')}
                       </span>
                       <ChevronIcon className="pillar-card__chevron" />
                     </button>

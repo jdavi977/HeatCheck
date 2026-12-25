@@ -5,6 +5,7 @@ import {
   FlameIcon,
   TickIcon,
 } from '../components/icons';
+import Tabs from '../components/Tabs';
 import '../styles/tasks.css';
 import { useState, useEffect } from 'react';
 import {
@@ -16,17 +17,22 @@ import {
 } from '../lib/database';
 import { useAuth } from '../auth/AuthContext';
 import { useLayoutContext } from '../layouts/LayoutContext';
-import { parseDate, todayLabelIn } from '../lib/dates';
+import { parseDate, shortMonth, todayLabelIn } from '../lib/dates';
 import { capitalize } from '../lib/text';
 
 type ActiveGoalId = Awaited<ReturnType<typeof getActiveGoalId>>;
 type Actions = Awaited<ReturnType<typeof getTodayActions>>;
 
+const FREQUENCY_TABS: { id: Frequency; title: string }[] = [
+  { id: 'daily', title: 'Daily' },
+  { id: 'weekly', title: 'Weekly' },
+  { id: 'monthly', title: 'Monthly' },
+];
+
 // e.g. "Dec 01"
 const formatMonthDay = (date: Date) => {
-  const month = date.toLocaleDateString('en-US', { month: 'short' });
   const day = String(date.getDate()).padStart(2, '0');
-  return `${month} ${day}`;
+  return `${shortMonth(date)} ${day}`;
 };
 
 // The due date (last day of the current period, from the database): the weekday
@@ -173,48 +179,18 @@ export default function Tasks() {
         </ul>
       </section>
 
-      <div className="segmented" role="tablist" aria-label="How often">
-        <button
-          className="segmented__tab"
-          type="button"
-          role="tab"
-          id="tab-daily"
-          aria-controls="cadence-panel"
-          aria-selected={tabOpen === 'daily'}
-          onClick={() => setTabOpen('daily')}
-        >
-          Daily
-        </button>
-        <button
-          className="segmented__tab"
-          type="button"
-          role="tab"
-          id="tab-weekly"
-          aria-controls="cadence-panel"
-          aria-selected={tabOpen === 'weekly'}
-          onClick={() => setTabOpen('weekly')}
-          tabIndex={-1}
-        >
-          Weekly
-        </button>
-        <button
-          className="segmented__tab"
-          type="button"
-          role="tab"
-          id="tab-monthly"
-          aria-controls="cadence-panel"
-          aria-selected={tabOpen === 'monthly'}
-          onClick={() => setTabOpen('monthly')}
-          tabIndex={-1}
-        >
-          Monthly
-        </button>
-      </div>
+      <Tabs
+        label="How often"
+        tabs={FREQUENCY_TABS}
+        selectedId={tabOpen}
+        onSelect={setTabOpen}
+        panelId="cadence-panel"
+      />
 
       <div
         id="cadence-panel"
         role="tabpanel"
-        aria-labelledby="tab-daily"
+        aria-labelledby={`tab-${tabOpen}`}
         className="section"
       >
         <div

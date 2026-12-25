@@ -27,6 +27,10 @@ export const parseDate = (date: string) => {
   return new Date(y, m - JS_MONTH_OFFSET, d);
 };
 
+/** A date's short month name, e.g. "May". */
+export const shortMonth = (date: Date) =>
+  date.toLocaleDateString('en-US', { month: 'short' });
+
 /** A YYYY-MM-DD date for display, e.g. "May 1, 2026". */
 export const formatDate = (date: string | null) => {
   if (date === null) return;
