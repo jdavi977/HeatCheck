@@ -1,260 +1,388 @@
-import { ChevronIcon } from '../components/icons';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../auth/AuthContext';
+import PillarHeatmap from '../components/PillarHeatmap';
+import {
+  buildGoalActionHeatmaps,
+  getActionPeriods,
+  getCurrentStreak,
+  type ActionHeatmap,
+  type HeatmapCell,
+} from '../lib/heatmaps';
+import {
+  fetchPillarHeatmap,
+  getActionCompletions,
+  getActionMetadata,
+  getActiveGoalId,
+  getPillarsData,
+  getTimezone,
+  getTodayActions,
+} from '../lib/database';
+import { formatDate, todayIn } from '../lib/dates';
+import { supabase } from '../lib/supabase';
 import '../styles/heatmaps.css';
 
-/* Static markup with hardcoded sample data. Shows the Body pillar selected,
-   with the first task's map open. Last 13 weeks, oldest day first, ending
-   Sat Oct 17. The first day is a Sunday so the columns line up as weeks. */
+const VISIBLE_WEEKS = 13;
+const VISIBLE_PERIODS = 13;
 
-// Pillar levels per day: 0 = missed, 1–4 = how much got done.
-const BODY_LEVELS =
-  '0044110430003020002030004100300400220000000404004001200030010003000040330343412134131433242';
+interface PillarProgress {
+  id: string;
+  title: string;
+  cells: HeatmapCell[];
+  actions: ActionHeatmap[];
+}
 
-// Task days: 1 = done, 0 = not done.
-const TASKS = [
-  {
-    name: 'Morning run',
-    cadence: 'Daily',
-    rate: '88% of days',
-    done: 80,
-    open: true,
-    days: '1111111101011111101111111111110111111111111110101111010101100111111111111111111111111111111',
-  },
-  {
-    name: 'Drink 2 L of water',
-    cadence: 'Daily',
-    rate: '37% of days',
-    done: 34,
-    open: false,
-    days: '0111100000001001000001010000001000010000100001010101111100011110011000010010000100000111111',
-  },
-  {
-    name: 'Strength training',
-    cadence: 'Weekly',
-    rate: '38% of weeks',
-    done: 9,
-    open: false,
-    days: '0000010001000000000000000000000000010000000000000000000000111110000000000100000000000000000',
-  },
-];
+type HeatmapsState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'no-goal' }
+  | { status: 'no-pillars' }
+  | { status: 'ready'; pillars: PillarProgress[] };
 
-// Month labels, by the week column they start in.
-const MONTHS = [
-  { col: 1, label: 'Jul' },
-  { col: 3, label: 'Aug' },
-  { col: 8, label: 'Sep' },
-  { col: 12, label: 'Oct' },
-];
+function getStreaks(cells: HeatmapCell[]) {
+  const current = getCurrentStreak(cells.map((cell) => cell.complete));
 
-function DayLabels() {
-  return (
-    <div className="map__days" aria-hidden="true">
-      <span />
-      <span>M</span>
-      <span />
-      <span>W</span>
-      <span />
-      <span>F</span>
-      <span />
-    </div>
+  let longest = 0;
+  let run = 0;
+  for (const cell of cells) {
+    run = cell.complete ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+
+  return { current, longest };
+}
+
+function describeActionPeriod(
+  action: ActionHeatmap,
+  periodStart: string,
+  completed: boolean,
+) {
+  return `${formatDate(periodStart)}: ${action.frequency} period ${completed ? 'completed' : 'missed'}`;
+}
+
+/** Fetch the goal's actions and their recent completions, and build one heatmap per action. */
+async function loadActionHeatmaps(
+  userId: string,
+  goalId: string,
+): Promise<ActionHeatmap[]> {
+  const [timezone, actions] = await Promise.all([
+    getTimezone(userId),
+    getTodayActions(goalId),
+  ]);
+  if (actions.length === 0) return [];
+
+  const actionIds = actions.map((action) => action.id);
+  const metadata = await getActionMetadata(actionIds);
+  const metadataById = new Map(metadata.map((action) => [action.id, action]));
+  const periodsByAction = getActionPeriods(
+    actions,
+    metadataById,
+    VISIBLE_PERIODS,
   );
+
+  const earliestPeriod = [...periodsByAction.values()].flat().sort()[0];
+  const completions = earliestPeriod
+    ? await getActionCompletions(actionIds, earliestPeriod, todayIn(timezone))
+    : [];
+
+  return buildGoalActionHeatmaps({
+    actions,
+    metadataById,
+    periodsByAction,
+    completions,
+  });
 }
 
 export default function Heatmaps() {
-  const levels = BODY_LEVELS.split('');
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  const authLoading = session === undefined;
+  const [state, setState] = useState<HeatmapsState>({ status: 'loading' });
+  const [selectedPillarId, setSelectedPillarId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadHeatmaps() {
+      if (authLoading) {
+        setState({ status: 'loading' });
+        return;
+      }
+
+      if (!userId) {
+        setState({ status: 'no-goal' });
+        return;
+      }
+
+      setState({ status: 'loading' });
+
+      try {
+        const goalId = await getActiveGoalId(userId);
+        if (!goalId) {
+          if (!cancelled) setState({ status: 'no-goal' });
+          return;
+        }
+
+        const pillars = await getPillarsData(goalId);
+        if (pillars.length === 0) {
+          if (!cancelled) setState({ status: 'no-pillars' });
+          return;
+        }
+
+        // Fetch pillar history and action histories together.
+        const [pillarHistory, actionHistory] = await Promise.all([
+          Promise.all(
+            pillars.map(async ({ id, title }) => ({
+              id,
+              title,
+              cells: await fetchPillarHeatmap(supabase, id),
+            })),
+          ),
+          loadActionHeatmaps(userId, goalId),
+        ]);
+        const actionsByPillar = new Map<string, ActionHeatmap[]>();
+        for (const action of actionHistory) {
+          const actions = actionsByPillar.get(action.pillarId) ?? [];
+          actions.push(action);
+          actionsByPillar.set(action.pillarId, actions);
+        }
+        const progress = pillarHistory.map((pillar) => ({
+          ...pillar,
+          actions: actionsByPillar.get(pillar.id) ?? [],
+        }));
+
+        if (!cancelled) {
+          setState({ status: 'ready', pillars: progress });
+          setSelectedPillarId((current) =>
+            progress.some((pillar) => pillar.id === current)
+              ? current
+              : progress[0].id,
+          );
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setState({
+            status: 'error',
+            message:
+              error instanceof Error
+                ? error.message
+                : 'Could not load your heatmaps. Please try again.',
+          });
+        }
+      }
+    }
+
+    void loadHeatmaps();
+    return () => {
+      // Ignore results from this request if the user changes or the page unmounts.
+      cancelled = true;
+    };
+  }, [authLoading, userId]);
+
+  const selectedPillar =
+    state.status === 'ready'
+      ? (state.pillars.find((pillar) => pillar.id === selectedPillarId) ??
+        state.pillars[0])
+      : undefined;
+  const streaks = selectedPillar
+    ? getStreaks(selectedPillar.cells)
+    : { current: 0, longest: 0 };
 
   return (
     <>
       <header className="page-head">
         <div className="page-head__titles">
-          <span className="page-head__date">Last 13 weeks</span>
+          <span className="page-head__date">Last {VISIBLE_WEEKS} weeks</span>
           <h1 className="page-head__title">Heatmaps</h1>
         </div>
       </header>
 
-      <div className="segmented" role="tablist" aria-label="Pillars">
-        <button
-          className="segmented__tab"
-          type="button"
-          role="tab"
-          id="tab-body"
-          aria-controls="pillar-panel"
-          aria-selected="true"
-        >
-          Body
-        </button>
-        <button
-          className="segmented__tab"
-          type="button"
-          role="tab"
-          id="tab-mind"
-          aria-controls="pillar-panel"
-          aria-selected="false"
-          tabIndex={-1}
-        >
-          Mind
-        </button>
-        <button
-          className="segmented__tab"
-          type="button"
-          role="tab"
-          id="tab-craft"
-          aria-controls="pillar-panel"
-          aria-selected="false"
-          tabIndex={-1}
-        >
-          Craft
-        </button>
-      </div>
+      {state.status === 'loading' && (
+        <p role="status">Loading your heatmaps…</p>
+      )}
 
-      <div
-        id="pillar-panel"
-        role="tabpanel"
-        aria-labelledby="tab-body"
-        className="stack"
-      >
-        <article className="card card--lg pillar-card">
-          <dl className="stats">
-            <div className="stat">
-              <dt>Current streak</dt>
-              <dd>18 days</dd>
-            </div>
-            <div className="stat">
-              <dt>Longest</dt>
-              <dd>26 days</dd>
-            </div>
-          </dl>
+      {state.status === 'error' && (
+        <div className="card card--pad" role="alert">
+          Could not load your heatmaps: {state.message}
+        </div>
+      )}
 
+      {state.status === 'no-goal' && (
+        <div className="card card--pad">
+          No active goal yet. Select an active goal to view its progress.
+        </div>
+      )}
+
+      {state.status === 'no-pillars' && (
+        <div className="card card--pad">
+          Your active goal has no pillars to show yet.
+        </div>
+      )}
+
+      {state.status === 'ready' && selectedPillar && (
+        <>
           <div
-            className="map"
-            role="img"
-            aria-label="Body heatmap, last 13 weeks. Current streak 18 days, longest 26 days, 45 of 91 days counted. Today is outlined."
+            className="segmented heatmaps-tabs"
+            role="tablist"
+            aria-label="Pillars"
           >
-            <div className="map__months" aria-hidden="true">
-              {MONTHS.map((m) => (
-                <span key={m.label} style={{ gridColumn: m.col }}>
-                  {m.label}
-                </span>
-              ))}
-            </div>
-            <DayLabels />
-            <div className="map__cells">
-              {levels.map((lv, i) => (
-                <span
-                  key={i}
-                  className={
-                    'cell' +
-                    (lv !== '0' ? ` cell--${lv}` : '') +
-                    (i === levels.length - 1 ? ' cell--today' : '')
-                  }
-                />
-              ))}
-            </div>
-          </div>
+            {state.pillars.map((pillar, index) => {
+              const selected = pillar.id === selectedPillar.id;
+              const tabId = `pillar-tab-${pillar.id}`;
 
-          <div className="map-foot">
-            <span>A day counts when every daily Body task is done.</span>
-            <span className="legend" aria-hidden="true">
-              Less
-              <span
-                className="legend__swatch"
-                style={{ background: 'var(--heat-0)' }}
-              />
-              <span
-                className="legend__swatch"
-                style={{ background: 'var(--heat-1)' }}
-              />
-              <span
-                className="legend__swatch"
-                style={{ background: 'var(--heat-2)' }}
-              />
-              <span
-                className="legend__swatch"
-                style={{ background: 'var(--heat-3)' }}
-              />
-              <span
-                className="legend__swatch"
-                style={{ background: 'var(--heat-4)' }}
-              />
-              More
-            </span>
-          </div>
-        </article>
-
-        <section className="section">
-          <h2 className="section-title">Body tasks</h2>
-          <ul className="task-group">
-            {TASKS.map((t, i) => {
-              const days = t.days.split('');
-              const panelId = `task-map-${i}`;
-              const pct = parseInt(t.rate, 10);
               return (
-                <li key={t.name}>
-                  <button
-                    className="task-row"
-                    type="button"
-                    aria-expanded={t.open}
-                    aria-controls={panelId}
-                  >
-                    <span className="task-row__body">
-                      <span className="task-row__top">
-                        <span className="task-row__name">{t.name}</span>
-                        <span className="task-row__rate">{t.rate}</span>
-                      </span>
-                      <span className="task-row__bottom">
-                        <span>{t.cadence}</span>
-                        <span className="rate-bar" aria-hidden="true">
-                          <span
-                            className="rate-bar__fill"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </span>
-                      </span>
-                    </span>
-                    <ChevronIcon className="collapse__chevron" />
-                  </button>
+                <button
+                  key={pillar.id}
+                  className="segmented__tab"
+                  type="button"
+                  role="tab"
+                  id={tabId}
+                  aria-controls="pillar-panel"
+                  aria-selected={selected}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setSelectedPillarId(pillar.id)}
+                  onKeyDown={(event) => {
+                    let nextIndex: number;
+                    if (event.key === 'ArrowRight') {
+                      nextIndex = (index + 1) % state.pillars.length;
+                    } else if (event.key === 'ArrowLeft') {
+                      nextIndex =
+                        (index - 1 + state.pillars.length) %
+                        state.pillars.length;
+                    } else if (event.key === 'Home') {
+                      nextIndex = 0;
+                    } else if (event.key === 'End') {
+                      nextIndex = state.pillars.length - 1;
+                    } else {
+                      return;
+                    }
 
-                  <div className="task-panel" id={panelId} hidden={!t.open}>
-                    <div
-                      className="map map--sm"
-                      role="img"
-                      aria-label={`${t.name} heatmap, last 13 weeks, done on ${t.done} of 91 days. Today is outlined.`}
-                    >
-                      <DayLabels />
-                      <div className="map__cells">
-                        {days.map((d, j) => (
-                          <span
-                            key={j}
-                            className={
-                              'cell' +
-                              (d === '1' ? ' cell--done' : '') +
-                              (j === days.length - 1 ? ' cell--today' : '')
-                            }
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="task-key">
-                      <span className="task-key__item">
-                        <span className="task-key__swatch" />
-                        Done
-                      </span>
-                      <span className="task-key__item">
-                        <span className="task-key__swatch task-key__swatch--missed" />
-                        Not done
-                      </span>
-                      <span>
-                        {t.cadence === 'Weekly'
-                          ? 'Days you did it'
-                          : 'Today is outlined'}
-                      </span>
-                    </div>
-                  </div>
-                </li>
+                    event.preventDefault();
+                    const nextPillar = state.pillars[nextIndex];
+                    setSelectedPillarId(nextPillar.id);
+                    document
+                      .getElementById(`pillar-tab-${nextPillar.id}`)
+                      ?.focus();
+                  }}
+                >
+                  {pillar.title}
+                </button>
               );
             })}
-          </ul>
-        </section>
-      </div>
+          </div>
+
+          <div
+            id="pillar-panel"
+            role="tabpanel"
+            aria-labelledby={`pillar-tab-${selectedPillar.id}`}
+            className="stack"
+          >
+            <article
+              className="card card--lg pillar-card"
+              aria-labelledby="pillar-title"
+            >
+              <h2 className="visually-hidden" id="pillar-title">
+                {selectedPillar.title} heatmap
+              </h2>
+              <dl className="stats">
+                <div className="stat">
+                  <dt>Current streak</dt>
+                  <dd>{streaks.current} days</dd>
+                </div>
+                <div className="stat">
+                  <dt>Longest streak</dt>
+                  <dd>{streaks.longest} days</dd>
+                </div>
+              </dl>
+
+              {selectedPillar.cells.length > 0 ? (
+                <PillarHeatmap
+                  cells={selectedPillar.cells}
+                  maxWeeks={VISIBLE_WEEKS}
+                  label={`${selectedPillar.title} heatmap, last ${VISIBLE_WEEKS} weeks`}
+                />
+              ) : (
+                <p className="heatmaps-empty">
+                  No daily progress is available yet.
+                </p>
+              )}
+
+              <div className="map-foot">
+                <span>A day counts when every expected task is complete.</span>
+              </div>
+            </article>
+
+            <section
+              className="section action-heatmaps"
+              aria-labelledby="actions-title"
+            >
+              <h2 className="section-title" id="actions-title">
+                Actions
+              </h2>
+              {selectedPillar.actions.length > 0 ? (
+                selectedPillar.actions.map((action) => (
+                  <article
+                    className="card card--lg action-heatmap"
+                    key={action.id}
+                    aria-labelledby={`action-${action.id}`}
+                  >
+                    <div className="action-heatmap__heading">
+                      <h3
+                        className="action-heatmap__title"
+                        id={`action-${action.id}`}
+                      >
+                        {action.title}
+                      </h3>
+                      <span className="action-heatmap__frequency">
+                        {action.frequency}
+                      </span>
+                    </div>
+                    <span className="action-heatmap__streak">
+                      Current streak:{' '}
+                      {action.currentStreak === VISIBLE_PERIODS &&
+                      action.periods.length === VISIBLE_PERIODS
+                        ? `${VISIBLE_PERIODS}+`
+                        : action.currentStreak}{' '}
+                      periods
+                    </span>
+                    {action.periods.length > 0 ? (
+                      <div
+                        className="action-periods"
+                        role="group"
+                        aria-label={`${action.title}, latest ${action.periods.length} due periods`}
+                      >
+                        {action.periods.map((period) => {
+                          const description = describeActionPeriod(
+                            action,
+                            period.startDate,
+                            period.completed,
+                          );
+                          return (
+                            <span
+                              className={`action-period${period.completed ? ' action-period--done' : ' action-period--missed'}`}
+                              key={period.startDate}
+                              role="img"
+                              aria-label={description}
+                              title={description}
+                            />
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="heatmaps-empty">
+                        No periods have come due yet.
+                      </p>
+                    )}
+                  </article>
+                ))
+              ) : (
+                <p className="heatmaps-empty">
+                  No actions are assigned to this pillar yet.
+                </p>
+              )}
+            </section>
+          </div>
+        </>
+      )}
     </>
   );
 }

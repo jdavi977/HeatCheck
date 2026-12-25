@@ -20,12 +20,17 @@ export const todayLabelIn = (timeZone: string) =>
     day: 'numeric',
   });
 
-/** A YYYY-MM-DD date for display, e.g. "May 1, 2026". Built from its parts, since new Date('YYYY-MM-DD') parses as UTC and can show the previous day. */
-export const formatDate = (date: string | null) => {
-  if (date === null) return;
+/** Parse a YYYY-MM-DD date as a local date. Built from its parts, since new Date('YYYY-MM-DD') parses as UTC and can show the previous day. */
+export const parseDate = (date: string) => {
   const [y, m, d] = date.split('-').map(Number);
   const JS_MONTH_OFFSET = 1;
-  return new Date(y, m - JS_MONTH_OFFSET, d).toLocaleDateString('en-US', {
+  return new Date(y, m - JS_MONTH_OFFSET, d);
+};
+
+/** A YYYY-MM-DD date for display, e.g. "May 1, 2026". */
+export const formatDate = (date: string | null) => {
+  if (date === null) return;
+  return parseDate(date).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
