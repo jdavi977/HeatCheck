@@ -295,7 +295,7 @@ drop table seed_today;
 -- ---------------------------------------------------------------------------------------------
 -- Other people, for the Friends page
 -- ---------------------------------------------------------------------------------------------
--- Each can log in with the password "password". They have no goals.
+-- Each can log in with the password "password".
 -- Search "ma" to find four of them, each with a different relationship to the test user.
 
 create temp table seed_people (id uuid, email text, name text);
@@ -335,3 +335,47 @@ insert into public.friendships (requester_id, addressee_id, accepted_at) values
   ('11111111-1111-1111-1111-000000000004', '11111111-1111-1111-1111-111111111111', null);
 
 drop table seed_people;
+
+-- Maya's active goal, so there is a friend's progress to look at. The other people have no goal.
+--   Running   every daily run done for the last 23 days, and a weekly long run
+--   Sleep     random history
+--   Food      a second action added 5 days ago
+-- Her past goal must never show on the Friends page.
+
+insert into public.lead_goals (id, user_id, title, center_statement, start_date, completed_at, is_active, completion_status)
+select g.id::uuid, '11111111-1111-1111-1111-000000000001', g.title, g.statement,
+       current_date - g.start_ago, current_date - g.end_ago, g.end_ago is null, g.status::public.goal_completion_status
+from (values
+  ('22222222-0000-0000-0000-000000000011', 'Run a 5K in under 25 minutes by March',
+   'Finish the spring park run in under 25 minutes, without walking.', 60, null, null),
+  ('22222222-0000-0000-0000-000000000012', 'Maya''s past goal',
+   'Only Maya can see this one.', 120, 61, 'partly')
+) as g (id, title, statement, start_ago, end_ago, status);
+
+insert into public.pillars (id, goal_id, title) values
+  ('33333333-0000-0000-0000-000000000011', '22222222-0000-0000-0000-000000000011', 'Running'),
+  ('33333333-0000-0000-0000-000000000012', '22222222-0000-0000-0000-000000000011', 'Sleep'),
+  ('33333333-0000-0000-0000-000000000013', '22222222-0000-0000-0000-000000000011', 'Food'),
+  ('33333333-0000-0000-0000-000000000014', '22222222-0000-0000-0000-000000000012', 'Past pillar');
+
+insert into public.actions (id, pillar_id, title, frequency, difficulty, start_date)
+select a.id::uuid, a.pillar_id::uuid, a.title, a.frequency::public.frequency, 'medium', current_date - a.start_ago
+from (values
+  ('44444444-0000-0000-0000-000000000011', '33333333-0000-0000-0000-000000000011', 'Run 2 km',          'daily',  60),
+  ('44444444-0000-0000-0000-000000000012', '33333333-0000-0000-0000-000000000011', 'Long run',          'weekly', 60),
+  ('44444444-0000-0000-0000-000000000013', '33333333-0000-0000-0000-000000000012', 'In bed by 11',      'daily',  60),
+  ('44444444-0000-0000-0000-000000000014', '33333333-0000-0000-0000-000000000013', 'Cook at home',      'daily',  60),
+  ('44444444-0000-0000-0000-000000000015', '33333333-0000-0000-0000-000000000013', 'Drink 2 L of water', 'daily',  5)
+) as a (id, pillar_id, title, frequency, start_ago);
+
+-- Every period up to yesterday, for the weekly run and the last 23 daily runs; the rest at random.
+insert into public.action_completion (action_id, period_start, completed_at)
+select a.id, d::date, d + interval '18 hours'
+from public.actions a
+join public.pillars p on p.id = a.pillar_id
+cross join lateral generate_series(
+  a.start_date::timestamp, current_date - interval '1 day',
+  case a.frequency when 'weekly' then interval '7 days' else interval '1 day' end
+) as d
+where p.goal_id = '22222222-0000-0000-0000-000000000011'
+  and (a.frequency = 'weekly' or (a.title = 'Run 2 km' and d >= current_date - 23) or random() < 0.6);

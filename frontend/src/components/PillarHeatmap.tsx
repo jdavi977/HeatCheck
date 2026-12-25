@@ -36,7 +36,7 @@ export default function PillarHeatmap({
   // The last column is this week, filled up to today.
   const daysThisWeek = weekday(cells[cells.length - 1]) + 1;
   const visible = cells.slice(-(7 * (weeks - 1) + daysThisWeek));
-  const counted = visible.filter((cell) => cell.complete).length;
+  const counted = visible.filter((cell) => cell.counted).length;
 
   return (
     <div

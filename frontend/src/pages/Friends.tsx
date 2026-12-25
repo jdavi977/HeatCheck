@@ -5,6 +5,7 @@ import PillarHeatmap, { HeatmapLegend } from '../components/PillarHeatmap';
 import Tabs from '../components/Tabs';
 import {
   acceptFriendRequest,
+  getFriendProgress,
   getFriendships,
   removeFriend,
   removeFriendRequest,
@@ -12,11 +13,12 @@ import {
   sendFriendRequest,
 } from '../lib/database';
 import type { Enums } from '../lib/database.types';
-import type { HeatmapCell, Level } from '../lib/heatmaps';
+import { getDayStreaks, mergeCells, type HeatmapCell } from '../lib/heatmaps';
 import { plural } from '../lib/text';
 import '../styles/friends.css';
 
 const VISIBLE_WEEKS = 13;
+const STRIP_DAYS = 14;
 
 type Section = 'friends' | 'requests';
 type Relationship = Enums<'friendship_status'> | 'none';
@@ -35,79 +37,13 @@ type SearchState =
   | { status: 'error'; query: string }
   | { status: 'ready'; query: string; people: People };
 
-interface FriendPillar {
-  id: string;
-  title: string;
-  streak: number;
-  /** One entry per day, oldest first and ending today. */
-  days: boolean[];
-}
+type Progress = NonNullable<Awaited<ReturnType<typeof getFriendProgress>>>;
 
-interface FriendProgress {
-  goal: string;
-  streaks: { current: number; longest: number };
-  cells: HeatmapCell[];
-  pillars: FriendPillar[];
-}
-
-/* ---------- Placeholder progress, shown for every friend until friends' goals can be read ---------- */
-
-/** One digit (heat level) per day, for the 13 weeks from Sunday, July 19, 2026. */
-const SAMPLE_LEVELS =
-  '4203443' +
-  '3211120' +
-  '0144242' +
-  '2223122' +
-  '1334231' +
-  '0210414' +
-  '4133113' +
-  '0414223' +
-  '2233123' +
-  '3034033' +
-  '2332113' +
-  '4112221' +
-  '2241141';
-
-const SAMPLE_CELLS: HeatmapCell[] = [...SAMPLE_LEVELS].map((digit, i) => {
-  const level = Number(digit) as Level;
-  return {
-    date: new Date(Date.UTC(2026, 6, 19 + i)).toISOString().slice(0, 10),
-    count: level,
-    level,
-    expected: 4,
-    complete: level === 4,
-  };
-});
-
-const sampleDays = (days: string) => [...days].map((day) => day === '1');
-
-const SAMPLE_PILLARS: FriendPillar[] = [
-  {
-    id: 'running',
-    title: 'Running',
-    streak: 23,
-    days: sampleDays('11111111111111'),
-  },
-  {
-    id: 'sleep',
-    title: 'Sleep',
-    streak: 6,
-    days: sampleDays('00100000111111'),
-  },
-  {
-    id: 'food',
-    title: 'Food',
-    streak: 2,
-    days: sampleDays('01001011000011'),
-  },
-];
-
-const SAMPLE_PROGRESS: FriendProgress = {
-  goal: 'Run a 5K in under 25 minutes by March.',
-  streaks: { current: 23, longest: 23 },
-  cells: SAMPLE_CELLS,
-  pillars: SAMPLE_PILLARS,
-};
+type ProgressState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'no-goal' }
+  | { status: 'ready'; progress: Progress };
 
 /* ---------- Pieces of the page ---------- */
 
@@ -194,25 +130,37 @@ function RelationshipButton({
   );
 }
 
-function PillarStrip({ pillar }: { pillar: FriendPillar }) {
-  const { title, streak, days } = pillar;
-  const doneCount = days.filter(Boolean).length;
+/** A pillar's streak and its latest days, shaded like the heatmap: greener for more tasks done. */
+function PillarStrip({
+  title,
+  cells,
+}: {
+  title: string;
+  cells: HeatmapCell[];
+}) {
+  const days = cells.slice(-STRIP_DAYS);
+  const dueCount = days.filter((day) => day.expected > 0).length;
+  const doneCount = days.filter((day) => day.counted).length;
 
   return (
     <li className="friend-pillar">
       <span className="friend-pillar__top">
         <span className="friend-pillar__name">{title}</span>
-        <Streak days={streak} />
+        <Streak days={getDayStreaks(cells).current} />
       </span>
       <span
         className="friend-strip"
         role="img"
-        aria-label={`${title}: done on ${doneCount} of the last ${days.length} days`}
+        aria-label={`${title}, last ${STRIP_DAYS} days: every task done on ${doneCount} of ${plural(dueCount, 'day')} with tasks due`}
       >
-        {days.map((done, i) => (
+        {days.map((day, i) => (
           <span
-            key={i}
-            className={`friend-strip__day${done ? ' friend-strip__day--done' : ''}${i === days.length - 1 ? ' friend-strip__day--today' : ''}`}
+            key={day.date}
+            className={`cell cell--${day.level}${i === days.length - 1 ? ' cell--today' : ''}`}
+            // A new pillar has fewer days: start further right, so today is still last.
+            style={
+              i === 0 ? { gridColumn: STRIP_DAYS - days.length + 1 } : undefined
+            }
           />
         ))}
       </span>
@@ -220,11 +168,67 @@ function PillarStrip({ pillar }: { pillar: FriendPillar }) {
   );
 }
 
+/** A friend's active goal, with the average of its pillars as one heatmap, then a strip for each. */
+function FriendProgress({
+  name,
+  progress,
+}: {
+  name: string;
+  progress: Progress;
+}) {
+  const { goal, pillars } = progress;
+  const cells = mergeCells(pillars.map((pillar) => pillar.cells));
+  const streaks = getDayStreaks(cells);
+
+  return (
+    <>
+      <div className="friend__goal-full">
+        <span className="friends-label">Lead goal</span>
+        <span>{goal}</span>
+      </div>
+      {cells.length > 0 ? (
+        <>
+          <dl className="stats">
+            <div className="stat">
+              <dt>Current streak</dt>
+              <dd>{plural(streaks.current, 'day')}</dd>
+            </div>
+            <div className="stat">
+              <dt>Longest</dt>
+              <dd>{plural(streaks.longest, 'day')}</dd>
+            </div>
+          </dl>
+          <PillarHeatmap title={name} cells={cells} weeks={VISIBLE_WEEKS} />
+          <div className="map-foot">
+            <span>A day counts when any task due that day is done.</span>
+            <HeatmapLegend />
+          </div>
+        </>
+      ) : (
+        <p className="friends-note">No progress to show yet.</p>
+      )}
+      {pillars.length > 0 && (
+        <div className="friend-pillars">
+          <h3 className="friends-label">Pillars · last {STRIP_DAYS} days</h3>
+          <ul>
+            {pillars.map((pillar) => (
+              <PillarStrip
+                key={pillar.id}
+                title={pillar.title}
+                cells={pillar.cells}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+}
+
 /** A friend's row, which expands to show their goal, heatmap and pillars. */
 function FriendRow({
   id,
   name,
-  progress,
   open,
   saving,
   onToggle,
@@ -232,15 +236,40 @@ function FriendRow({
 }: {
   id: string;
   name: string;
-  progress: FriendProgress;
   open: boolean;
   saving: boolean;
   onToggle: () => void;
   onRemove: () => void;
 }) {
-  const { goal, streaks, cells, pillars } = progress;
   const panelId = `friend-${id}`;
+  const [state, setState] = useState<ProgressState>({ status: 'loading' });
   const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getFriendProgress(id)
+      .then((progress) => {
+        if (cancelled) return;
+        setState(
+          progress ? { status: 'ready', progress } : { status: 'no-goal' },
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: 'error' });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const summary = {
+    loading: 'Loading…',
+    error: 'Could not load their progress',
+    'no-goal': 'No active goal',
+    ready: state.status === 'ready' ? state.progress.goal : '',
+  }[state.status];
 
   const toggle = () => {
     setConfirming(false);
@@ -261,40 +290,33 @@ function FriendRow({
         </span>
         <span className="person__text">
           <span className="person__name">{name}</span>
-          <span className="friend__goal">{goal}</span>
+          <span className="friend__goal">{summary}</span>
         </span>
-        <Streak days={streaks.current} />
+        {state.status === 'ready' && (
+          <Streak
+            days={
+              getDayStreaks(
+                mergeCells(state.progress.pillars.map(({ cells }) => cells)),
+              ).current
+            }
+          />
+        )}
         <ChevronIcon className="collapse__chevron" />
       </button>
 
       <div className="friend__panel" id={panelId} hidden={!open}>
-        <div className="friend__goal-full">
-          <span className="friends-label">Lead goal</span>
-          <span>{goal}</span>
-        </div>
-        <dl className="stats">
-          <div className="stat">
-            <dt>Current streak</dt>
-            <dd>{plural(streaks.current, 'day')}</dd>
-          </div>
-          <div className="stat">
-            <dt>Longest</dt>
-            <dd>{plural(streaks.longest, 'day')}</dd>
-          </div>
-        </dl>
-        <PillarHeatmap title={name} cells={cells} weeks={VISIBLE_WEEKS} />
-        <div className="map-foot">
-          <span>Today is outlined</span>
-          <HeatmapLegend />
-        </div>
-        <div className="friend-pillars">
-          <h3 className="friends-label">Pillars · last 14 days</h3>
-          <ul>
-            {pillars.map((pillar) => (
-              <PillarStrip key={pillar.id} pillar={pillar} />
-            ))}
-          </ul>
-        </div>
+        {state.status === 'loading' && <p role="status">Loading progress…</p>}
+        {state.status === 'error' && (
+          <p role="alert">
+            Could not load {name}’s progress. Please refresh the page.
+          </p>
+        )}
+        {state.status === 'no-goal' && (
+          <p className="friends-note">{name} has no active goal right now.</p>
+        )}
+        {state.status === 'ready' && (
+          <FriendProgress name={name} progress={state.progress} />
+        )}
         {confirming ? (
           <div
             className="confirm"
@@ -619,7 +641,6 @@ export default function Friends() {
                       key={user_id}
                       id={user_id}
                       name={display_name}
-                      progress={SAMPLE_PROGRESS}
                       open={user_id === openFriendId}
                       saving={saving}
                       onRemove={() => unfriend(user_id, display_name)}
@@ -710,8 +731,8 @@ export default function Friends() {
                 )}
 
                 <p className="friends-note">
-                  Friends can see your lead goal, pillars and heatmaps. They
-                  can’t see your task names.
+                  Friends can see your active goal, its pillars and heatmaps.
+                  They can’t see your task names or past goals.
                 </p>
               </>
             )}

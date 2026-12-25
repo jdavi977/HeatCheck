@@ -242,6 +242,17 @@ export type Database = {
         Returns: undefined;
       };
       display_name_available: { Args: { p_name: string }; Returns: boolean };
+      get_friend_progress: {
+        Args: { p_user_id: string };
+        Returns: {
+          days: string[];
+          done: number[];
+          expected: number[];
+          goal_title: string;
+          pillar_id: string;
+          pillar_title: string;
+        }[];
+      };
       get_friendships: {
         Args: Record<PropertyKey, never>;
         Returns: {

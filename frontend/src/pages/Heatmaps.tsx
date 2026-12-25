@@ -4,6 +4,7 @@ import ActionHeatmapCard from '../components/ActionHeatmapCard';
 import PillarHeatmap, { HeatmapLegend } from '../components/PillarHeatmap';
 import Tabs from '../components/Tabs';
 import {
+  getDayStreaks,
   getPeriodStarts,
   getStreaks,
   type ActionHeatmap,
@@ -36,19 +37,6 @@ type HeatmapsState =
   | { status: 'no-goal' }
   | { status: 'no-pillars' }
   | { status: 'ready'; pillars: PillarProgress[] };
-
-/**
- * Streaks in days. A day with no tasks due (before any action started, between weekly or monthly
- * deadlines, or after every action was removed) neither counts nor breaks a streak. The last cell
- * is today, which is still in progress.
- */
-function getDayStreaks(cells: HeatmapCell[]) {
-  const due = cells.filter((cell) => cell.expected > 0);
-  return getStreaks(
-    due.map((cell) => cell.complete),
-    due.at(-1) === cells.at(-1),
-  );
-}
 
 /** Fetch the goal's started actions and their completions, and build one heatmap per action. */
 async function loadActionHeatmaps(

@@ -18,7 +18,7 @@ export interface HeatmapCell {
   count: number; // tasks completed that day (for tooltips)
   level: Level;
   expected: number; // tasks that applied that day (for tooltips)
-  complete: boolean; // every expected task done; this is what a streak counts
+  counted: boolean; // the day counts toward a streak: for a pillar, every expected task done
 }
 
 export interface ActionPeriod {
@@ -59,7 +59,7 @@ export function toCell(row: PillarDayRow): HeatmapCell {
     count: row.done,
     level: toLevel(row.done, row.expected),
     expected: row.expected,
-    complete: row.expected > 0 && row.done >= row.expected,
+    counted: row.expected > 0 && row.done >= row.expected,
   };
 }
 
@@ -77,6 +77,51 @@ export function getStreaks(completed: boolean[], lastInProgress: boolean) {
     longest = Math.max(longest, current);
   });
   return { current, longest };
+}
+
+/**
+ * Streaks in days. A day with no tasks due (before any action started, between weekly or monthly
+ * deadlines, or after every action was removed) neither counts nor breaks a streak. The last cell
+ * is today, which is still in progress.
+ */
+export function getDayStreaks(cells: HeatmapCell[]) {
+  const due = cells.filter((cell) => cell.expected > 0);
+  return getStreaks(
+    due.map((cell) => cell.counted),
+    due.at(-1) === cells.at(-1),
+  );
+}
+
+/**
+ * Several pillars' heatmaps as one, oldest day first. A day's level is the average of its pillars,
+ * each weighing the same however many tasks it has; pillars with nothing due that day are left
+ * out. The day counts toward a streak when any task was done, so when any pillar is green.
+ */
+export function mergeCells(heatmaps: HeatmapCell[][]): HeatmapCell[] {
+  const byDate = new Map<string, HeatmapCell[]>();
+  for (const cell of heatmaps.flat()) {
+    const day = byDate.get(cell.date);
+    if (day) day.push(cell);
+    else byDate.set(cell.date, [cell]);
+  }
+
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  return [...byDate]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, pillars]) => {
+      const due = pillars.filter((cell) => cell.expected > 0);
+      const count = sum(due.map((cell) => cell.count));
+      return {
+        date,
+        count,
+        level: toLevel(
+          sum(due.map((cell) => cell.count / cell.expected)),
+          due.length,
+        ),
+        expected: sum(due.map((cell) => cell.expected)),
+        counted: count > 0,
+      };
+    });
 }
 
 /* Action periods. The same rules as private.action_period_start in the database. */

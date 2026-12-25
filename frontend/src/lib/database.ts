@@ -319,3 +319,29 @@ export const removeFriend = async (userId: string, friendId: string) => {
 
   if (error) throw error;
 };
+
+/**
+ * A friend's active goal and the daily progress of its current pillars, or null if they have no
+ * active goal.
+ */
+export const getFriendProgress = async (friendId: string) => {
+  const { data, error } = await supabase.rpc('get_friend_progress', {
+    p_user_id: friendId,
+  });
+
+  if (error) throw error;
+  if (data.length === 0) return null;
+
+  return {
+    goal: data[0].goal_title,
+    pillars: data
+      .filter((row) => row.pillar_id !== null) // a goal with no pillars is one row without one
+      .map(({ pillar_id, pillar_title, days, expected, done }) => ({
+        id: pillar_id,
+        title: pillar_title,
+        cells: days.map((day, i) =>
+          toCell({ day, expected: expected[i], done: done[i] }),
+        ),
+      })),
+  };
+};
