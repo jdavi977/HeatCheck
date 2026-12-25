@@ -1,28 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import PillarHeatmap from '../components/PillarHeatmap';
+import ActionHeatmapCard from '../components/ActionHeatmapCard';
+import PillarHeatmap, { HeatmapLegend } from '../components/PillarHeatmap';
+import Tabs from '../components/Tabs';
 import {
-  buildGoalActionHeatmaps,
-  getActionPeriods,
-  getCurrentStreak,
+  getPeriodStarts,
+  getStreaks,
   type ActionHeatmap,
   type HeatmapCell,
 } from '../lib/heatmaps';
 import {
   fetchPillarHeatmap,
   getActionCompletions,
-  getActionMetadata,
+  getActions,
   getActiveGoalId,
   getPillarsData,
   getTimezone,
-  getTodayActions,
 } from '../lib/database';
-import { formatDate, todayIn } from '../lib/dates';
-import { supabase } from '../lib/supabase';
+import { todayIn } from '../lib/dates';
+import { plural } from '../lib/text';
 import '../styles/heatmaps.css';
 
 const VISIBLE_WEEKS = 13;
-const VISIBLE_PERIODS = 13;
 
 interface PillarProgress {
   id: string;
@@ -41,64 +40,44 @@ type HeatmapsState =
 /**
  * Streaks in days. A day with no tasks due (before any action started, between weekly or monthly
  * deadlines, or after every action was removed) neither counts nor breaks a streak. The last cell
- * is today: until it is complete the day is still in progress, so the current streak runs to
- * yesterday instead of dropping to 0 every morning.
+ * is today, which is still in progress.
  */
-function getStreaks(cells: HeatmapCell[]) {
-  const today = cells.at(-1);
+function getDayStreaks(cells: HeatmapCell[]) {
   const due = cells.filter((cell) => cell.expected > 0);
-  const settled =
-    today && due.at(-1) === today && !today.complete ? due.slice(0, -1) : due;
-  const current = getCurrentStreak(settled.map((cell) => cell.complete));
-
-  let longest = 0;
-  let run = 0;
-  for (const cell of due) {
-    run = cell.complete ? run + 1 : 0;
-    longest = Math.max(longest, run);
-  }
-
-  return { current, longest };
+  return getStreaks(
+    due.map((cell) => cell.complete),
+    due.at(-1) === cells.at(-1),
+  );
 }
 
-function describeActionPeriod(
-  action: ActionHeatmap,
-  periodStart: string,
-  completed: boolean,
-) {
-  return `${formatDate(periodStart)}: ${action.frequency} period ${completed ? 'completed' : 'missed'}`;
-}
-
-/** Fetch the goal's actions and their recent completions, and build one heatmap per action. */
+/** Fetch the goal's started actions and their completions, and build one heatmap per action. */
 async function loadActionHeatmaps(
   userId: string,
   goalId: string,
 ): Promise<ActionHeatmap[]> {
-  const [timezone, actions] = await Promise.all([
+  const [timezone, goalActions] = await Promise.all([
     getTimezone(userId),
-    getTodayActions(goalId),
+    getActions(goalId),
   ]);
-  if (actions.length === 0) return [];
-
-  const actionIds = actions.map((action) => action.id);
-  const metadata = await getActionMetadata(actionIds);
-  const metadataById = new Map(metadata.map((action) => [action.id, action]));
-  const periodsByAction = getActionPeriods(
-    actions,
-    metadataById,
-    VISIBLE_PERIODS,
+  const today = todayIn(timezone);
+  const actions = goalActions.filter((action) => action.start_date <= today);
+  const completions = await getActionCompletions(actions.map(({ id }) => id));
+  const completed = new Set(
+    completions.map((c) => `${c.action_id} ${c.period_start}`),
   );
 
-  const earliestPeriod = [...periodsByAction.values()].flat().sort()[0];
-  const completions = earliestPeriod
-    ? await getActionCompletions(actionIds, earliestPeriod, todayIn(timezone))
-    : [];
-
-  return buildGoalActionHeatmaps({
-    actions,
-    metadataById,
-    periodsByAction,
-    completions,
+  return actions.map(({ id, pillar_id, title, frequency, start_date }) => {
+    const periods = getPeriodStarts(start_date, frequency, today).map(
+      (startDate) => ({
+        startDate,
+        completed: completed.has(`${id} ${startDate}`),
+      }),
+    );
+    const streaks = getStreaks(
+      periods.map((period) => period.completed),
+      true,
+    );
+    return { id, pillarId: pillar_id, title, frequency, periods, streaks };
   });
 }
 
@@ -144,30 +123,19 @@ export default function Heatmaps() {
             pillars.map(async ({ id, title }) => ({
               id,
               title,
-              cells: await fetchPillarHeatmap(supabase, id),
+              cells: await fetchPillarHeatmap(id),
             })),
           ),
           loadActionHeatmaps(userId, goalId),
         ]);
-        const actionsByPillar = new Map<string, ActionHeatmap[]>();
-        for (const action of actionHistory) {
-          const actions = actionsByPillar.get(action.pillarId) ?? [];
-          actions.push(action);
-          actionsByPillar.set(action.pillarId, actions);
-        }
         const progress = pillarHistory.map((pillar) => ({
           ...pillar,
-          actions: actionsByPillar.get(pillar.id) ?? [],
+          actions: actionHistory.filter(
+            (action) => action.pillarId === pillar.id,
+          ),
         }));
 
-        if (!cancelled) {
-          setState({ status: 'ready', pillars: progress });
-          setSelectedPillarId((current) =>
-            progress.some((pillar) => pillar.id === current)
-              ? current
-              : progress[0].id,
-          );
-        }
+        if (!cancelled) setState({ status: 'ready', pillars: progress });
       } catch (error) {
         if (!cancelled) {
           setState({
@@ -194,7 +162,7 @@ export default function Heatmaps() {
         state.pillars[0])
       : undefined;
   const streaks = selectedPillar
-    ? getStreaks(selectedPillar.cells)
+    ? getDayStreaks(selectedPillar.cells)
     : { current: 0, longest: 0 };
 
   return (
@@ -230,64 +198,22 @@ export default function Heatmaps() {
 
       {state.status === 'ready' && selectedPillar && (
         <>
-          <div
-            className="segmented heatmaps-tabs"
-            role="tablist"
-            aria-label="Pillars"
-          >
-            {state.pillars.map((pillar, index) => {
-              const selected = pillar.id === selectedPillar.id;
-              const tabId = `pillar-tab-${pillar.id}`;
-
-              return (
-                <button
-                  key={pillar.id}
-                  className="segmented__tab"
-                  type="button"
-                  role="tab"
-                  id={tabId}
-                  aria-controls="pillar-panel"
-                  aria-selected={selected}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setSelectedPillarId(pillar.id)}
-                  onKeyDown={(event) => {
-                    let nextIndex: number;
-                    if (event.key === 'ArrowRight') {
-                      nextIndex = (index + 1) % state.pillars.length;
-                    } else if (event.key === 'ArrowLeft') {
-                      nextIndex =
-                        (index - 1 + state.pillars.length) %
-                        state.pillars.length;
-                    } else if (event.key === 'Home') {
-                      nextIndex = 0;
-                    } else if (event.key === 'End') {
-                      nextIndex = state.pillars.length - 1;
-                    } else {
-                      return;
-                    }
-
-                    event.preventDefault();
-                    const nextPillar = state.pillars[nextIndex];
-                    setSelectedPillarId(nextPillar.id);
-                    document
-                      .getElementById(`pillar-tab-${nextPillar.id}`)
-                      ?.focus();
-                  }}
-                >
-                  {pillar.title}
-                </button>
-              );
-            })}
-          </div>
+          <Tabs
+            label="Pillars"
+            tabs={state.pillars}
+            selectedId={selectedPillar.id}
+            onSelect={setSelectedPillarId}
+            panelId="pillar-panel"
+          />
 
           <div
             id="pillar-panel"
             role="tabpanel"
-            aria-labelledby={`pillar-tab-${selectedPillar.id}`}
+            aria-labelledby={`tab-${selectedPillar.id}`}
             className="stack"
           >
             <article
-              className="card card--lg pillar-card"
+              className="card card--lg heat-card"
               aria-labelledby="pillar-title"
             >
               <h2 className="visually-hidden" id="pillar-title">
@@ -296,19 +222,19 @@ export default function Heatmaps() {
               <dl className="stats">
                 <div className="stat">
                   <dt>Current streak</dt>
-                  <dd>{streaks.current} days</dd>
+                  <dd>{plural(streaks.current, 'day')}</dd>
                 </div>
                 <div className="stat">
-                  <dt>Longest streak</dt>
-                  <dd>{streaks.longest} days</dd>
+                  <dt>Longest</dt>
+                  <dd>{plural(streaks.longest, 'day')}</dd>
                 </div>
               </dl>
 
               {selectedPillar.cells.length > 0 ? (
                 <PillarHeatmap
+                  title={selectedPillar.title}
                   cells={selectedPillar.cells}
-                  maxWeeks={VISIBLE_WEEKS}
-                  label={`${selectedPillar.title} heatmap, last ${VISIBLE_WEEKS} weeks`}
+                  weeks={VISIBLE_WEEKS}
                 />
               ) : (
                 <p className="heatmaps-empty">No progress is available yet.</p>
@@ -316,74 +242,23 @@ export default function Heatmaps() {
 
               <div className="map-foot">
                 <span>
-                  A day counts when every task due that day is complete. Weekly
-                  and monthly tasks are due on the last day of their period.
+                  A day counts when every {selectedPillar.title} task due that
+                  day is done.
                 </span>
+                <HeatmapLegend />
               </div>
             </article>
 
             <section
-              className="section action-heatmaps"
+              className="section actions"
               aria-labelledby="actions-title"
             >
               <h2 className="section-title" id="actions-title">
-                Actions
+                {selectedPillar.title} actions
               </h2>
               {selectedPillar.actions.length > 0 ? (
                 selectedPillar.actions.map((action) => (
-                  <article
-                    className="card card--lg action-heatmap"
-                    key={action.id}
-                    aria-labelledby={`action-${action.id}`}
-                  >
-                    <div className="action-heatmap__heading">
-                      <h3
-                        className="action-heatmap__title"
-                        id={`action-${action.id}`}
-                      >
-                        {action.title}
-                      </h3>
-                      <span className="action-heatmap__frequency">
-                        {action.frequency}
-                      </span>
-                    </div>
-                    <span className="action-heatmap__streak">
-                      Current streak:{' '}
-                      {action.currentStreak === VISIBLE_PERIODS &&
-                      action.periods.length === VISIBLE_PERIODS
-                        ? `${VISIBLE_PERIODS}+`
-                        : action.currentStreak}{' '}
-                      periods
-                    </span>
-                    {action.periods.length > 0 ? (
-                      <div
-                        className="action-periods"
-                        role="group"
-                        aria-label={`${action.title}, latest ${action.periods.length} due periods`}
-                      >
-                        {action.periods.map((period) => {
-                          const description = describeActionPeriod(
-                            action,
-                            period.startDate,
-                            period.completed,
-                          );
-                          return (
-                            <span
-                              className={`action-period${period.completed ? ' action-period--done' : ' action-period--missed'}`}
-                              key={period.startDate}
-                              role="img"
-                              aria-label={description}
-                              title={description}
-                            />
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="heatmaps-empty">
-                        No periods have come due yet.
-                      </p>
-                    )}
-                  </article>
+                  <ActionHeatmapCard key={action.id} action={action} />
                 ))
               ) : (
                 <p className="heatmaps-empty">

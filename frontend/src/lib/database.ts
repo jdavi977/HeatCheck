@@ -1,6 +1,5 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from './supabase';
-import { toCell, type HeatmapCell, type PillarDayRow } from './heatmaps';
+import { toCell } from './heatmaps';
 import type { Enums } from './database.types';
 
 export type Frequency = 'daily' | 'weekly' | 'monthly';
@@ -40,34 +39,28 @@ export const getTodayActions = async (goalId: string) => {
   return data;
 };
 
-/** The start date and pillar of each given action. */
-export const getActionMetadata = async (actionIds: string[]) => {
-  const { data, error } = await supabase
-    .from('actions')
-    .select('id, pillar_id, start_date')
-    .in('id', actionIds);
+/** The API returns at most this many rows per request. */
+const PAGE_SIZE = 1000;
 
-  if (error) throw error;
+/** Every completion of the given actions. */
+export const getActionCompletions = async (actionIds: string[]) => {
+  const completions: { action_id: string; period_start: string }[] = [];
 
-  return data;
-};
+  // A long history can exceed one response, so read page by page in a fixed order.
+  for (;;) {
+    const { data, error } = await supabase
+      .from('action_completion')
+      .select('action_id, period_start')
+      .in('action_id', actionIds)
+      .order('period_start')
+      .order('action_id')
+      .range(completions.length, completions.length + PAGE_SIZE - 1);
 
-/** Completions of the given actions whose period starts between from and to (inclusive). */
-export const getActionCompletions = async (
-  actionIds: string[],
-  from: string,
-  to: string,
-) => {
-  const { data, error } = await supabase
-    .from('action_completion')
-    .select('action_id, period_start')
-    .in('action_id', actionIds)
-    .gte('period_start', from)
-    .lte('period_start', to);
+    if (error) throw error;
 
-  if (error) throw error;
-
-  return data;
+    completions.push(...data);
+    if (data.length < PAGE_SIZE) return completions;
+  }
 };
 
 export const getUserName = async (userId: string) => {
@@ -164,30 +157,17 @@ export const removeActionComplete = async (
   if (error) throw error;
 };
 
-/**
- * Fetch a pillar's daily progress via the Postgres function and map it to heatmap cells.
- *
- * @param weeks Fixed lookback in weeks. Omit it to start at the pillar's
- *              earliest action (the function's default).
- *
- * If you use generated types, pass `SupabaseClient<Database>` and the result
- * is typed from `Database['public']['Functions']`. Otherwise the cast below applies.
- */
-export async function fetchPillarHeatmap(
-  supabase: SupabaseClient,
-  pillarId: string,
-  weeks?: number,
-): Promise<HeatmapCell[]> {
+/** A pillar's daily progress as heatmap cells: one per day, oldest first, ending today. */
+export const fetchPillarHeatmap = async (pillarId: string) => {
   const { data, error } = await supabase.rpc('get_pillar_daily_progress', {
     p_pillar_id: pillarId,
-    ...(weeks !== undefined && { p_weeks: weeks }),
   });
 
   if (error) throw error;
 
-  // Rows arrive ordered by day, one per calendar day, so no sorting or gap-filling is needed here.
-  return ((data ?? []) as PillarDayRow[]).map(toCell);
-}
+  return data.map(toCell);
+};
+
 export const addAction = async (
   title: string,
   pillarId: string,

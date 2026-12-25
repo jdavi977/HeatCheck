@@ -198,6 +198,14 @@ export type Database = {
     };
     Functions: {
       display_name_available: { Args: { p_name: string }; Returns: boolean };
+      get_pillar_daily_progress: {
+        Args: { p_pillar_id: string; p_weeks?: number };
+        Returns: {
+          day: string;
+          done: number;
+          expected: number;
+        }[];
+      };
       get_today_actions: {
         Args: { p_goal_id: string };
         Returns: {
