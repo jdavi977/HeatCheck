@@ -1,7 +1,17 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useAuth } from '../auth/AuthContext';
 import { ChevronIcon, FlameIcon, PlusIcon } from '../components/icons';
 import PillarHeatmap, { HeatmapLegend } from '../components/PillarHeatmap';
 import Tabs from '../components/Tabs';
+import {
+  acceptFriendRequest,
+  getFriendships,
+  removeFriend,
+  removeFriendRequest,
+  searchProfiles,
+  sendFriendRequest,
+} from '../lib/database';
+import type { Enums } from '../lib/database.types';
 import type { HeatmapCell, Level } from '../lib/heatmaps';
 import { plural } from '../lib/text';
 import '../styles/friends.css';
@@ -9,12 +19,21 @@ import '../styles/friends.css';
 const VISIBLE_WEEKS = 13;
 
 type Section = 'friends' | 'requests';
-type Relationship = 'friend' | 'none' | 'requested';
+type Relationship = Enums<'friendship_status'> | 'none';
 
-interface Person {
-  id: string;
-  name: string;
-}
+type Friendships = Awaited<ReturnType<typeof getFriendships>>;
+type People = Awaited<ReturnType<typeof searchProfiles>>;
+
+type FriendshipsState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; friendships: Friendships };
+
+/** The submitted search. While there is one, its results replace the tabs. */
+type SearchState =
+  | { status: 'loading'; query: string }
+  | { status: 'error'; query: string }
+  | { status: 'ready'; query: string; people: People };
 
 interface FriendPillar {
   id: string;
@@ -24,14 +43,14 @@ interface FriendPillar {
   days: boolean[];
 }
 
-interface Friend extends Person {
+interface FriendProgress {
   goal: string;
   streaks: { current: number; longest: number };
   cells: HeatmapCell[];
   pillars: FriendPillar[];
 }
 
-/* ---------- Placeholder data, to be replaced with real queries ---------- */
+/* ---------- Placeholder progress, shown for every friend until friends' goals can be read ---------- */
 
 /** One digit (heat level) per day, for the 13 weeks from Sunday, July 19, 2026. */
 const SAMPLE_LEVELS =
@@ -83,49 +102,20 @@ const SAMPLE_PILLARS: FriendPillar[] = [
   },
 ];
 
-const FRIENDS: Friend[] = [
-  {
-    id: 'maya',
-    name: 'Maya Chen',
-    goal: 'Run a 5K in under 25 minutes by March.',
-    streaks: { current: 23, longest: 23 },
-    cells: SAMPLE_CELLS,
-    pillars: SAMPLE_PILLARS,
-  },
-  {
-    id: 'leo',
-    name: 'Leo Park',
-    goal: 'Ship my first indie game on Steam.',
-    streaks: { current: 7, longest: 12 },
-    cells: SAMPLE_CELLS,
-    pillars: SAMPLE_PILLARS,
-  },
-  {
-    id: 'priya',
-    name: 'Priya Shah',
-    goal: 'Read 24 books this year.',
-    streaks: { current: 2, longest: 9 },
-    cells: SAMPLE_CELLS,
-    pillars: SAMPLE_PILLARS,
-  },
-];
-
-const INCOMING_REQUESTS: Person[] = [{ id: 'sam', name: 'Sam Ortiz' }];
-const SENT_REQUESTS: Person[] = [{ id: 'ava', name: 'Ava Brooks' }];
-
-const SEARCH_RESULTS: (Person & { relationship: Relationship })[] = [
-  { id: 'maya', name: 'Maya Chen', relationship: 'friend' },
-  { id: 'maya-r', name: 'Maya Rodriguez', relationship: 'none' },
-  { id: 'mark', name: 'Mark Jensen', relationship: 'none' },
-  { id: 'marta', name: 'Marta Silva', relationship: 'requested' },
-];
+const SAMPLE_PROGRESS: FriendProgress = {
+  goal: 'Run a 5K in under 25 minutes by March.',
+  streaks: { current: 23, longest: 23 },
+  cells: SAMPLE_CELLS,
+  pillars: SAMPLE_PILLARS,
+};
 
 /* ---------- Pieces of the page ---------- */
 
 const RELATIONSHIP_LABELS: Record<Relationship, string> = {
-  friend: 'Friend',
+  friends: 'Friend',
+  sent: 'Request sent',
+  received: 'Sent you a request',
   none: 'Not friends yet',
-  requested: 'Request sent',
 };
 
 /** Up to two initials, e.g. "Maya Chen" -> "MC". */
@@ -159,43 +149,47 @@ function Streak({ days }: { days: number }) {
   );
 }
 
+/** The main thing to do with a person: view, cancel, accept or add. */
 function RelationshipButton({
   name,
   relationship,
+  disabled,
+  onClick,
 }: {
   name: string;
   relationship: Relationship;
+  disabled: boolean;
+  onClick: () => void;
 }) {
-  if (relationship === 'friend') {
-    return (
-      <button
-        className="btn btn--ghost btn--sm"
-        type="button"
-        aria-label={`View ${name}’s heatmaps`}
-      >
-        View
-      </button>
-    );
-  }
-  if (relationship === 'requested') {
-    return (
-      <button
-        className="btn btn--ghost btn--sm"
-        type="button"
-        aria-label={`Cancel friend request to ${name}`}
-      >
-        Cancel
-      </button>
-    );
-  }
+  const { text, label, primary } = {
+    friends: {
+      text: 'View',
+      label: `View ${name}’s heatmaps`,
+      primary: false,
+    },
+    sent: {
+      text: 'Cancel',
+      label: `Cancel friend request to ${name}`,
+      primary: false,
+    },
+    received: {
+      text: 'Accept',
+      label: `Accept friend request from ${name}`,
+      primary: true,
+    },
+    none: { text: 'Add', label: `Add ${name} as a friend`, primary: true },
+  }[relationship];
+
   return (
     <button
-      className="btn btn--primary btn--sm"
+      className={`btn btn--sm ${primary ? 'btn--primary' : 'btn--ghost'}`}
       type="button"
-      aria-label={`Add ${name} as a friend`}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
     >
-      <PlusIcon size={16} />
-      Add
+      {relationship === 'none' && <PlusIcon size={16} />}
+      {text}
     </button>
   );
 }
@@ -228,16 +222,30 @@ function PillarStrip({ pillar }: { pillar: FriendPillar }) {
 
 /** A friend's row, which expands to show their goal, heatmap and pillars. */
 function FriendRow({
-  friend,
+  id,
+  name,
+  progress,
   open,
+  saving,
   onToggle,
+  onRemove,
 }: {
-  friend: Friend;
+  id: string;
+  name: string;
+  progress: FriendProgress;
   open: boolean;
+  saving: boolean;
   onToggle: () => void;
+  onRemove: () => void;
 }) {
-  const { id, name, goal, streaks, cells, pillars } = friend;
+  const { goal, streaks, cells, pillars } = progress;
   const panelId = `friend-${id}`;
+  const [confirming, setConfirming] = useState(false);
+
+  const toggle = () => {
+    setConfirming(false);
+    onToggle();
+  };
 
   return (
     <li>
@@ -246,7 +254,7 @@ function FriendRow({
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={onToggle}
+        onClick={toggle}
       >
         <span className="friend-avatar" aria-hidden="true">
           {initials(name)}
@@ -287,28 +295,184 @@ function FriendRow({
             ))}
           </ul>
         </div>
+        {confirming ? (
+          <div
+            className="confirm"
+            role="group"
+            aria-labelledby={`${panelId}-confirm`}
+          >
+            <p className="confirm__title" id={`${panelId}-confirm`}>
+              Remove {name}?
+            </p>
+            <p className="confirm__text">
+              You’ll stop seeing each other’s progress. To be friends again, one
+              of you will need to send a new request.
+            </p>
+            <div className="confirm__actions">
+              <button
+                className="btn btn--ghost"
+                type="button"
+                autoFocus
+                disabled={saving}
+                onClick={() => setConfirming(false)}
+              >
+                Keep
+              </button>
+              <button
+                className="btn btn--primary"
+                type="button"
+                disabled={saving}
+                onClick={onRemove}
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            className="link-danger"
+            type="button"
+            onClick={() => setConfirming(true)}
+          >
+            Remove friend
+          </button>
+        )}
       </div>
     </li>
   );
 }
 
+/** The button that failed can be far down the page, so bring the error into view. */
+const scrollIntoView = (element: HTMLElement | null) =>
+  element?.scrollIntoView({ block: 'center' });
+
 /* ---------- Page ---------- */
 
 export default function Friends() {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+
   const [section, setSection] = useState<Section>('friends');
   const [openFriendId, setOpenFriendId] = useState<string | null>(null);
+  const [state, setState] = useState<FriendshipsState>({ status: 'loading' });
   const [query, setQuery] = useState('');
-  /** The submitted search. While set, results replace the tabs. */
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState<SearchState | null>(null);
+  /** Counts searches, so the results of one that was replaced or cleared are ignored. */
+  const searchCount = useRef(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
-  const handleSearch = (event: FormEvent) => {
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+
+    getFriendships()
+      .then((friendships) => {
+        if (!cancelled) setState({ status: 'ready', friendships });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: 'error' });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const friendships = state.status === 'ready' ? state.friendships : [];
+  const friends = friendships.filter(({ status }) => status === 'friends');
+  const received = friendships.filter(({ status }) => status === 'received');
+  const sent = friendships.filter(({ status }) => status === 'sent');
+
+  const relationshipTo = (personId: string): Relationship =>
+    friendships.find(({ user_id }) => user_id === personId)?.status ?? 'none';
+
+  const handleSearch = async (event: FormEvent) => {
     event.preventDefault();
-    setSearch(query.trim());
+    const submitted = query.trim();
+    const searchId = ++searchCount.current;
+    setSaveError('');
+    setSearch({ status: 'loading', query: submitted });
+
+    try {
+      // Reload the friendships too, so each result shows the right button.
+      const [people, latest] = await Promise.all([
+        searchProfiles(submitted),
+        getFriendships(),
+      ]);
+      if (searchId !== searchCount.current) return;
+      setState({ status: 'ready', friendships: latest });
+      setSearch({ status: 'ready', query: submitted, people });
+    } catch {
+      if (searchId !== searchCount.current) return;
+      setSearch({ status: 'error', query: submitted });
+    }
   };
 
   const clearSearch = () => {
+    searchCount.current += 1;
     setQuery('');
-    setSearch('');
+    setSearch(null);
+    setSaveError('');
+  };
+
+  /** Save a change to a request, then reload the friendships whether or not it worked. */
+  const save = async (change: Promise<void>, errorMessage: string) => {
+    setSaving(true);
+    setSaveError('');
+    try {
+      await change;
+    } catch {
+      setSaveError(errorMessage);
+    }
+    try {
+      setState({ status: 'ready', friendships: await getFriendships() });
+    } catch {
+      // Keep the old list: an empty one would offer to add people who are already friends.
+      setSaveError('Could not reload your friends. Please refresh the page.');
+    }
+    setSaving(false);
+  };
+
+  const decline = (personId: string, name: string) => {
+    if (!userId) return;
+    void save(
+      removeFriendRequest(personId, userId),
+      `Could not decline ${name}’s request. Please try again.`,
+    );
+  };
+
+  const unfriend = (friendId: string, name: string) => {
+    if (!userId) return;
+    void save(
+      removeFriend(userId, friendId),
+      `Could not remove ${name}. Please try again.`,
+    );
+  };
+
+  /** What a person's RelationshipButton does. */
+  const act = (personId: string, name: string, relationship: Relationship) => {
+    if (!userId) return;
+    if (relationship === 'friends') {
+      clearSearch();
+      setSection('friends');
+      setOpenFriendId(personId);
+    } else if (relationship === 'sent') {
+      void save(
+        removeFriendRequest(userId, personId),
+        `Could not cancel your request to ${name}. Please try again.`,
+      );
+    } else if (relationship === 'received') {
+      void save(
+        acceptFriendRequest(personId),
+        `Could not accept ${name}’s request. They may have cancelled it.`,
+      );
+    } else {
+      void save(
+        sendFriendRequest(personId),
+        `Could not send a request to ${name}. Please try again.`,
+      );
+    }
   };
 
   return (
@@ -348,6 +512,8 @@ export default function Friends() {
             placeholder="Search by name"
             autoComplete="off"
             enterKeyHint="search"
+            minLength={2}
+            required
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -357,11 +523,17 @@ export default function Friends() {
         </button>
       </form>
 
+      {saveError && (
+        <div className="card error-banner" role="alert" ref={scrollIntoView}>
+          {saveError}
+        </div>
+      )}
+
       {search ? (
         <section className="section" aria-labelledby="results-title">
           <div className="friends-results__head">
             <h2 className="section-title" id="results-title" aria-live="polite">
-              Results for “{search}”
+              Results for “{search.query}”
             </h2>
             <button
               className="text-link friends-results__clear"
@@ -371,24 +543,39 @@ export default function Friends() {
               Clear
             </button>
           </div>
-          {SEARCH_RESULTS.length > 0 ? (
-            <ul className="task-group">
-              {SEARCH_RESULTS.map(({ id, name, relationship }) => (
-                <li className="person" key={id}>
-                  <PersonSummary
-                    name={name}
-                    sub={RELATIONSHIP_LABELS[relationship]}
-                  />
-                  <RelationshipButton name={name} relationship={relationship} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="card friends-empty">
-              No one named “{search}”. Check the spelling, or try just a first
-              name.
-            </p>
+          {search.status === 'loading' && <p role="status">Searching…</p>}
+          {search.status === 'error' && (
+            <div className="card error-banner" role="alert">
+              Could not search. Please try again.
+            </div>
           )}
+          {search.status === 'ready' &&
+            (search.people.length > 0 ? (
+              <ul className="task-group">
+                {search.people.map(({ user_id, display_name }) => {
+                  const relationship = relationshipTo(user_id);
+                  return (
+                    <li className="person" key={user_id}>
+                      <PersonSummary
+                        name={display_name}
+                        sub={RELATIONSHIP_LABELS[relationship]}
+                      />
+                      <RelationshipButton
+                        name={display_name}
+                        relationship={relationship}
+                        disabled={saving}
+                        onClick={() => act(user_id, display_name, relationship)}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="card friends-empty">
+                No one’s name starts with “{search.query}”. Check the spelling,
+                or try fewer letters.
+              </p>
+            ))}
         </section>
       ) : (
         <>
@@ -399,7 +586,7 @@ export default function Friends() {
               {
                 id: 'requests',
                 title: 'Requests',
-                hasNew: INCOMING_REQUESTS.length > 0,
+                hasNew: received.length > 0,
               },
             ]}
             selectedId={section}
@@ -413,17 +600,32 @@ export default function Friends() {
             role="tabpanel"
             aria-labelledby={`tab-${section}`}
           >
-            {section === 'friends' &&
-              (FRIENDS.length > 0 ? (
+            {state.status === 'loading' && (
+              <p role="status">Loading your friends…</p>
+            )}
+
+            {state.status === 'error' && (
+              <div className="card error-banner" role="alert">
+                Could not load your friends. Please refresh the page.
+              </div>
+            )}
+
+            {state.status === 'ready' &&
+              section === 'friends' &&
+              (friends.length > 0 ? (
                 <ul className="task-group">
-                  {FRIENDS.map((friend) => (
+                  {friends.map(({ user_id, display_name }) => (
                     <FriendRow
-                      key={friend.id}
-                      friend={friend}
-                      open={friend.id === openFriendId}
+                      key={user_id}
+                      id={user_id}
+                      name={display_name}
+                      progress={SAMPLE_PROGRESS}
+                      open={user_id === openFriendId}
+                      saving={saving}
+                      onRemove={() => unfriend(user_id, display_name)}
                       onToggle={() =>
                         setOpenFriendId((openId) =>
-                          openId === friend.id ? null : friend.id,
+                          openId === user_id ? null : user_id,
                         )
                       }
                     />
@@ -435,9 +637,9 @@ export default function Friends() {
                 </p>
               ))}
 
-            {section === 'requests' && (
+            {state.status === 'ready' && section === 'requests' && (
               <>
-                {INCOMING_REQUESTS.length > 0 && (
+                {received.length > 0 && (
                   <section
                     className="section"
                     aria-labelledby="incoming-requests-title"
@@ -446,8 +648,8 @@ export default function Friends() {
                       Friend requests
                     </h2>
                     <ul className="task-group">
-                      {INCOMING_REQUESTS.map(({ id, name }) => (
-                        <li className="friend-request" key={id}>
+                      {received.map(({ user_id, display_name: name }) => (
+                        <li className="friend-request" key={user_id}>
                           <span className="friend-request__who">
                             <PersonSummary
                               name={name}
@@ -459,6 +661,8 @@ export default function Friends() {
                               className="btn btn--ghost"
                               type="button"
                               aria-label={`Decline friend request from ${name}`}
+                              disabled={saving}
+                              onClick={() => decline(user_id, name)}
                             >
                               Decline
                             </button>
@@ -466,6 +670,8 @@ export default function Friends() {
                               className="btn btn--primary"
                               type="button"
                               aria-label={`Accept friend request from ${name}`}
+                              disabled={saving}
+                              onClick={() => act(user_id, name, 'received')}
                             >
                               Accept
                             </button>
@@ -476,7 +682,7 @@ export default function Friends() {
                   </section>
                 )}
 
-                {SENT_REQUESTS.length > 0 && (
+                {sent.length > 0 && (
                   <section
                     className="section"
                     aria-labelledby="sent-requests-title"
@@ -485,15 +691,17 @@ export default function Friends() {
                       Sent by you
                     </h2>
                     <ul className="task-group">
-                      {SENT_REQUESTS.map(({ id, name }) => (
-                        <li className="person" key={id}>
+                      {sent.map(({ user_id, display_name: name }) => (
+                        <li className="person" key={user_id}>
                           <PersonSummary
                             name={name}
                             sub="Waiting for them to accept"
                           />
                           <RelationshipButton
                             name={name}
-                            relationship="requested"
+                            relationship="sent"
+                            disabled={saving}
+                            onClick={() => act(user_id, name, 'sent')}
                           />
                         </li>
                       ))}

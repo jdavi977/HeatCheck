@@ -254,3 +254,68 @@ export const finishLeadGoal = async (
 
   if (error) throw error;
 };
+
+/** People whose name starts with `query`, leaving out the signed-in user. At most 20. */
+export const searchProfiles = async (query: string) => {
+  const { data, error } = await supabase.rpc('search_profiles', {
+    p_query: query,
+  });
+
+  if (error) throw error;
+
+  return data;
+};
+
+/** The signed-in user's friends and pending requests, by name. */
+export const getFriendships = async () => {
+  const { data, error } = await supabase.rpc('get_friendships');
+
+  if (error) throw error;
+
+  return data;
+};
+
+/** Sends a friend request, or accepts theirs if they already sent one. */
+export const sendFriendRequest = async (userId: string) => {
+  const { error } = await supabase.rpc('send_friend_request', {
+    p_user_id: userId,
+  });
+
+  if (error) throw error;
+};
+
+export const acceptFriendRequest = async (userId: string) => {
+  const { error } = await supabase.rpc('accept_friend_request', {
+    p_user_id: userId,
+  });
+
+  if (error) throw error;
+};
+
+/** Cancels or declines a pending request. A request accepted in the meantime is left alone. */
+export const removeFriendRequest = async (
+  requesterId: string,
+  addresseeId: string,
+) => {
+  const { error } = await supabase
+    .from('friendships')
+    .delete()
+    .eq('requester_id', requesterId)
+    .eq('addressee_id', addresseeId)
+    .is('accepted_at', null);
+
+  if (error) throw error;
+};
+
+/** Ends a friendship, whichever of the two sent the request. */
+export const removeFriend = async (userId: string, friendId: string) => {
+  const pair = [userId, friendId];
+  const { error } = await supabase
+    .from('friendships')
+    .delete()
+    .in('requester_id', pair)
+    .in('addressee_id', pair)
+    .not('accepted_at', 'is', null);
+
+  if (error) throw error;
+};
