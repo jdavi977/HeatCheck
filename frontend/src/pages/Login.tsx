@@ -92,6 +92,9 @@ export default function Login() {
             autoComplete="current-password"
             required
           />
+          <Link className="field__link" to="/forgot-password">
+            Forgot password?
+          </Link>
         </div>
 
         <button
