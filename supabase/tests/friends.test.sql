@@ -37,15 +37,13 @@ select ('10000000-0000-0000-0000-0000000000' || u)::uuid,
        'Goal ' || u, 'Statement', current_date
 from unnest(array['0a', '0b', '0c', '0d', '0e']) as u;
 
-insert into public.pillars (goal_id, user_id, title)
-select ('10000000-0000-0000-0000-0000000000' || u)::uuid,
-       ('00000000-0000-0000-0000-0000000000' || u)::uuid,
-       'Pillar'
+insert into public.pillars (goal_id, title)
+select ('10000000-0000-0000-0000-0000000000' || u)::uuid, 'Pillar'
 from unnest(array['0a', '0b', '0c', '0d', '0e']) as u;
 
 -- B also has a removed pillar and a past goal, which A must not see.
-insert into public.pillars (goal_id, user_id, title, end_date) values
-  ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'Removed', current_date);
+insert into public.pillars (goal_id, title, end_date) values
+  ('10000000-0000-0000-0000-00000000000b', 'Removed', current_date);
 
 insert into public.lead_goals (user_id, title, center_statement, start_date, is_active) values
   ('00000000-0000-0000-0000-00000000000b', 'Past goal', 'Statement', current_date - 100, false);
