@@ -13,11 +13,13 @@ import '../styles/home.css';
 import { useAuth } from '../auth/AuthContext';
 import { useLayoutContext } from '../layouts/LayoutContext';
 import { formatDate, todayIn, todayLabelIn } from '../lib/dates';
-import { capitalize } from '../lib/text';
+import { getDueStreaks, PERIODS } from '../lib/heatmaps';
+import { capitalize, plural } from '../lib/text';
 import { useState, useEffect, type SubmitEvent } from 'react';
 import {
   finishLeadGoal,
   getGoalData,
+  getPillarPeriods,
   getPillarsData,
   getUserName,
   getTodayActions,
@@ -56,7 +58,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export default function Home() {
   const { signOut, session } = useAuth();
-  const { timeZone } = useLayoutContext();
+  const { refreshKey, timeZone } = useLayoutContext();
   const userId = session?.user.id;
 
   const [name, setName] = useState<Name>();
@@ -64,6 +66,8 @@ export default function Home() {
 
   const [goalsLoading, setGoalsLoading] = useState(true);
   const [pillars, setPillars] = useState<Pillars>([]);
+  // Each pillar's current streak by pillar id, e.g. "3 weeks".
+  const [streaks, setStreaks] = useState<Record<string, string>>({});
   const [actions, setActions] = useState<Actions>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -151,6 +155,29 @@ export default function Home() {
       .catch((err) => setError(err.message));
   }, [activeGoalId]);
 
+  // The same streaks as the Heatmaps page: in days, weeks or months, depending on the pillar.
+  useEffect(() => {
+    let ignore = false;
+
+    Promise.all(
+      pillars.map(async ({ id }) => {
+        const { frequency, periods } = await getPillarPeriods(id);
+        const { current } = getDueStreaks(periods);
+        return [id, plural(current, PERIODS[frequency].unit)] as const;
+      }),
+    )
+      .then((entries) => {
+        if (!ignore) setStreaks(Object.fromEntries(entries));
+      })
+      .catch(() => {
+        if (!ignore) setError('Could not load your streaks.');
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [pillars, refreshKey]);
+
   return (
     <>
       <header className="page-head">
@@ -228,21 +255,22 @@ export default function Home() {
             {/* Up to 8 pillars. Two columns; an odd last pillar spans the full row (handled in CSS). */}
             <ul className="pillars">
               {pillars.map((pillar) => {
-                // Placeholder until streak/history data is wired up.
-                const streak = 18;
+                const streak = streaks[pillar.id];
                 return (
                   <li key={pillar.id}>
                     <Link
                       className="pillar"
                       to={`/heatmaps#${pillar.id}`}
-                      aria-label={`${pillar.title} pillar, ${streak}-day streak`}
+                      aria-label={`${pillar.title} pillar${streak ? `, current streak ${streak}` : ''}`}
                     >
                       <span className="pillar__name">{pillar.title}</span>
                       <span className="pillar__meta">
-                        <span className="pillar__streak">
-                          <FlameIcon size={13} />
-                          <span>{streak} days</span>
-                        </span>
+                        {streak && (
+                          <span className="pillar__streak">
+                            <FlameIcon size={13} />
+                            <span>{streak}</span>
+                          </span>
+                        )}
                       </span>
                     </Link>
                   </li>

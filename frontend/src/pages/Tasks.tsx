@@ -10,6 +10,7 @@ import '../styles/tasks.css';
 import { useState, useEffect } from 'react';
 import {
   getActiveGoalId,
+  getGoalStreak,
   getTodayActions,
   addActionComplete,
   removeActionComplete,
@@ -48,7 +49,6 @@ const formatDueDate = (dueDate: string, frequency: Frequency) => {
   return formatMonthDay(date);
 };
 
-/* Static markup with hardcoded sample data. Shows the Daily tab selected. */
 export default function Tasks() {
   const { session } = useAuth();
   const { refreshKey, timeZone } = useLayoutContext();
@@ -56,6 +56,9 @@ export default function Tasks() {
 
   const [activeGoalId, setActiveGoalId] = useState<ActiveGoalId>();
   const [actions, setActions] = useState<Actions>([]);
+  const [streak, setStreak] = useState<number>();
+  // Goes up when a task is checked off or undone, to reload the streak.
+  const [completionKey, setCompletionKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   const [tabOpen, setTabOpen] = useState<Frequency>('daily');
@@ -77,6 +80,7 @@ export default function Tasks() {
 
     try {
       await addActionComplete(actionId, period);
+      setCompletionKey((key) => key + 1);
       setActions(await getTodayActions(activeGoalId));
       setError(null);
     } catch {
@@ -89,6 +93,7 @@ export default function Tasks() {
 
     try {
       await removeActionComplete(actionId, period);
+      setCompletionKey((key) => key + 1);
       setActions(await getTodayActions(activeGoalId));
       setError(null);
     } catch {
@@ -110,6 +115,25 @@ export default function Tasks() {
       .catch(() => setError("Could not load today's tasks."));
   }, [activeGoalId, refreshKey]);
 
+  useEffect(() => {
+    if (!activeGoalId) return;
+    let ignore = false;
+
+    getGoalStreak(activeGoalId)
+      .then((data) => {
+        if (!ignore) setStreak(data);
+      })
+      .catch(() => {
+        if (ignore) return;
+        setStreak(undefined);
+        setError('Could not load your streak.');
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [activeGoalId, refreshKey, completionKey]);
+
   return (
     <>
       <header className="page-head">
@@ -117,9 +141,6 @@ export default function Tasks() {
           <span className="page-head__date">{date}</span>
           <h1 className="page-head__title">Today</h1>
         </div>
-        <button className="avatar" type="button" aria-label="Account">
-          J
-        </button>
       </header>
 
       {error && (
@@ -133,10 +154,12 @@ export default function Tasks() {
           <span className="progress-card__label">
             {doneCount} of {totalCount} {tabOpen} tasks done
           </span>
-          <span className="streak">
-            <FlameIcon />
-            24-day streak
-          </span>
+          {streak !== undefined && (
+            <span className="streak">
+              <FlameIcon />
+              {streak}-day streak
+            </span>
+          )}
         </div>
         <span
           className="bar"

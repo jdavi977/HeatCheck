@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { toCell, toTile } from './heatmaps';
+import { getDueStreaks, mergeCells, toCell, toTile } from './heatmaps';
 import type { Enums } from './database.types';
 
 export type Frequency = 'daily' | 'weekly' | 'monthly';
@@ -185,6 +185,18 @@ export const getPillarPeriods = async (pillarId: string) => {
     frequency: data[0]?.frequency ?? 'daily',
     periods: data.map(({ done, expected }) => toTile(done, expected)).reverse(),
   };
+};
+
+/**
+ * The goal's current streak in days, over all of its current pillars. A day counts when any task
+ * due that day is done: the same streak the user's friends see.
+ */
+export const getGoalStreak = async (goalId: string) => {
+  const pillars = await getPillarsData(goalId);
+  const heatmaps = await Promise.all(
+    pillars.map(({ id }) => fetchPillarHeatmap(id)),
+  );
+  return getDueStreaks(mergeCells(heatmaps)).current;
 };
 
 export const addAction = async (
