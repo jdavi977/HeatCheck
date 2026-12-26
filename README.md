@@ -9,7 +9,9 @@
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-![HeatCheck heatmaps page](docs/screenshot.png)
+| Home | Today | Heatmaps | Friends |
+| :--: | :---: | :------: | :-----: |
+| <img src="docs/home.png" width="200" alt="Home page: the lead goal, today's progress and a streak for each pillar"> | <img src="docs/today.png" width="200" alt="Today page: overdue tasks and the daily tasks left to do"> | <img src="docs/heatmaps.png" width="200" alt="Heatmaps page: a pillar's calendar heatmap and the history of each action"> | <img src="docs/friends.png" width="200" alt="Friends page: a friend's goal, streaks and heatmap"> |
 
 ## Features
 
