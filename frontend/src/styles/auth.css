@@ -148,6 +148,15 @@
   font-size: 14px;
   font-weight: 600;
 }
+/* Small link under a field, e.g. "Forgot password?" */
+.field__link {
+  align-self: flex-end;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.field__link:hover {
+  color: var(--text);
+}
 
 .input {
   width: 100%;

@@ -4,6 +4,11 @@
  * CONTRACT
  *   signUp({ email, password, name, redirectTo? })            -> AuthResult
  *   logIn({ email, password })                                -> AuthResult
+ *   requestPasswordReset({ email, redirectTo })               -> AuthResult
+ *                                    ('confirm_email' on success: "check your email")
+ *   updatePassword(password)                                  -> AuthResult
+ *                                    ('signed_in' on success; needs a session, e.g. the
+ *                                     recovery session from the reset link)
  *
  *   AuthResult is exactly one of:
  *     { status: 'signed_in' }              user is signed in (session exists)
@@ -53,6 +58,12 @@ export interface LogInInput {
   password: string;
 }
 
+export interface PasswordResetInput {
+  email: string;
+  /** The page the reset link opens. Must be an allowed redirect URL. */
+  redirectTo: string;
+}
+
 const GENERIC_ERROR = 'Something went wrong. Please try again.';
 
 /** Turn a Supabase AuthError into text that is safe to show to a user. */
@@ -67,7 +78,10 @@ function friendlyMessage(error: AuthError): string {
       return 'Invalid email or password.';
     case 'email_not_confirmed':
       return 'Please confirm your email address before logging in.';
+    case 'same_password':
+      return 'Your new password must be different from your old one.';
     case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
       return 'Too many attempts. Please wait a moment and try again.';
     default:
       return GENERIC_ERROR;
@@ -84,12 +98,8 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
   const problem = emailVerification(email);
   if (problem !== null) return fail(problem);
 
-  if (input.password.length < MIN_PASSWORD_LENGTH) {
-    return fail(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-  }
-  if (new TextEncoder().encode(input.password).length > MAX_PASSWORD_BYTES) {
-    return fail('Password is too long.');
-  }
+  const passwordIssue = passwordProblem(input.password);
+  if (passwordIssue !== null) return fail(passwordIssue);
 
   const name = input.name.trim();
 
@@ -153,6 +163,50 @@ export async function logIn(input: LogInInput): Promise<AuthResult> {
   } catch {
     return fail(GENERIC_ERROR);
   }
+}
+
+export async function requestPasswordReset(
+  input: PasswordResetInput,
+): Promise<AuthResult> {
+  const email = input.email.trim();
+
+  const problem = emailVerification(email);
+  if (problem !== null) return fail(problem);
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: input.redirectTo,
+    });
+    if (error) return fail(friendlyMessage(error));
+    // Supabase answers the same whether or not the email has an account, so the
+    // page must word its message the same way ("if an account exists...").
+    return { status: 'confirm_email' };
+  } catch {
+    return fail(GENERIC_ERROR);
+  }
+}
+
+export async function updatePassword(password: string): Promise<AuthResult> {
+  const problem = passwordProblem(password);
+  if (problem !== null) return fail(problem);
+
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) return fail(friendlyMessage(error));
+    return { status: 'signed_in' };
+  } catch {
+    return fail(GENERIC_ERROR);
+  }
+}
+
+function passwordProblem(password: string) {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+  }
+  if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
+    return 'Password is too long.';
+  }
+  return null;
 }
 
 function emailVerification(email: string) {

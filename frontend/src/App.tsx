@@ -2,6 +2,8 @@ import { Routes, Route } from 'react-router';
 import RootLayout from './layouts/RootLayout';
 import Signup from './pages/Signup';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Home from './pages/Home';
 import Tasks from './pages/Tasks';
 import Heatmaps from './pages/Heatmaps';
@@ -31,7 +33,12 @@ function App() {
         <Route element={<PublicOnly />}>
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
         </Route>
+
+        {/* Outside both guards: the reset link signs the user in with a recovery
+            session, and an expired link must explain itself (see ResetPassword). */}
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Only visible when signed IN. Signed-out visitors are sent to /signup. */}
         <Route element={<RequireAuth />}>
