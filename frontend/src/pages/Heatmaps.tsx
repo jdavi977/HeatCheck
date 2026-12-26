@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import ActionHeatmapCard from '../components/ActionHeatmapCard';
-import {
-  MonthHeatmap,
-  VISIBLE_MONTHS,
-  VISIBLE_WEEKS,
-  WeekHeatmap,
-} from '../components/PeriodHeatmap';
+import { MonthHeatmap, WeekHeatmap } from '../components/PeriodHeatmap';
 import PillarHeatmap, { HeatmapLegend } from '../components/PillarHeatmap';
 import Tabs from '../components/Tabs';
 import {
@@ -34,12 +29,6 @@ import '../styles/heatmaps.css';
 
 /** Weeks in the day-by-day heatmap of a pillar with daily tasks. */
 const DAILY_WEEKS = 13;
-
-const RANGES: Record<Frequency, string> = {
-  daily: `Last ${DAILY_WEEKS} weeks`,
-  weekly: `Last ${VISIBLE_WEEKS} weeks`,
-  monthly: `Last ${VISIBLE_MONTHS} months`,
-};
 
 interface PillarProgress {
   id: string;
@@ -196,7 +185,6 @@ export default function Heatmaps() {
     <>
       <header className="page-head">
         <div className="page-head__titles">
-          <span className="page-head__date">{RANGES[frequency]}</span>
           <h1 className="page-head__title">Heatmaps</h1>
         </div>
       </header>

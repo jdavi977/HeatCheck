@@ -83,21 +83,8 @@
   gap: 8px;
   padding: 14px var(--pad);
 }
-.progress-card__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
 .progress-card__label {
   font-weight: 600;
-}
-.streak {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  color: var(--muted);
 }
 
 .bar {

@@ -3,8 +3,8 @@ import { shadeClass, type PeriodTile } from '../lib/heatmaps';
 import { plural } from '../lib/text';
 import '../styles/heatmaps.css';
 
-export const VISIBLE_WEEKS = 24;
-export const VISIBLE_MONTHS = 12;
+const VISIBLE_WEEKS = 24;
+const VISIBLE_MONTHS = 12;
 const WEEK_ROWS = [1, 2, 3, 4, 5];
 
 const NOTHING_DUE: PeriodTile = {

@@ -2,7 +2,6 @@ import {
   ChevronIcon,
   CircleTickIcon,
   ClockIcon,
-  FlameIcon,
   TickIcon,
 } from '../components/icons';
 import Tabs from '../components/Tabs';
@@ -10,7 +9,6 @@ import '../styles/tasks.css';
 import { useState, useEffect } from 'react';
 import {
   getActiveGoalId,
-  getGoalStreak,
   getTodayActions,
   addActionComplete,
   removeActionComplete,
@@ -56,9 +54,6 @@ export default function Tasks() {
 
   const [activeGoalId, setActiveGoalId] = useState<ActiveGoalId>();
   const [actions, setActions] = useState<Actions>([]);
-  const [streak, setStreak] = useState<number>();
-  // Goes up when a task is checked off or undone, to reload the streak.
-  const [completionKey, setCompletionKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   const [tabOpen, setTabOpen] = useState<Frequency>('daily');
@@ -80,7 +75,6 @@ export default function Tasks() {
 
     try {
       await addActionComplete(actionId, period);
-      setCompletionKey((key) => key + 1);
       setActions(await getTodayActions(activeGoalId));
       setError(null);
     } catch {
@@ -93,7 +87,6 @@ export default function Tasks() {
 
     try {
       await removeActionComplete(actionId, period);
-      setCompletionKey((key) => key + 1);
       setActions(await getTodayActions(activeGoalId));
       setError(null);
     } catch {
@@ -115,25 +108,6 @@ export default function Tasks() {
       .catch(() => setError("Could not load today's tasks."));
   }, [activeGoalId, refreshKey]);
 
-  useEffect(() => {
-    if (!activeGoalId) return;
-    let ignore = false;
-
-    getGoalStreak(activeGoalId)
-      .then((data) => {
-        if (!ignore) setStreak(data);
-      })
-      .catch(() => {
-        if (ignore) return;
-        setStreak(undefined);
-        setError('Could not load your streak.');
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [activeGoalId, refreshKey, completionKey]);
-
   return (
     <>
       <header className="page-head">
@@ -150,17 +124,9 @@ export default function Tasks() {
       )}
 
       <div className="card progress-card">
-        <div className="progress-card__row">
-          <span className="progress-card__label">
-            {doneCount} of {totalCount} {tabOpen} tasks done
-          </span>
-          {streak !== undefined && (
-            <span className="streak">
-              <FlameIcon />
-              {streak}-day streak
-            </span>
-          )}
-        </div>
+        <span className="progress-card__label">
+          {doneCount} of {totalCount} {tabOpen} tasks done
+        </span>
         <span
           className="bar"
           role="progressbar"
