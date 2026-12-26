@@ -179,6 +179,20 @@ export function BackIcon({ size = 20 }: IconProps) {
   );
 }
 
+export function ForwardIcon({ size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      {...stroke}
+      strokeWidth={2.4}
+    >
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
 export function PencilIcon({ size = 16 }: IconProps) {
   return (
     <svg

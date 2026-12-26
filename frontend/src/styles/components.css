@@ -175,6 +175,14 @@
   border-radius: 14px;
   font-size: 17px;
 }
+.btn--sm {
+  flex: none;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
 .text-link {
   min-height: 48px;
   border: 0;
@@ -182,6 +190,40 @@
   color: var(--text);
   font-weight: 600;
   text-decoration: underline;
+}
+
+.link-danger {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--danger-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Inline "are you sure?" box ---------- */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-line);
+}
+.confirm__title {
+  font-size: 15px;
+  font-weight: 700;
+}
+.confirm__text {
+  font-size: 14px;
+}
+.confirm__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 /* ---------- Form fields ---------- */
@@ -286,7 +328,8 @@
 /* ---------- Segmented tabs (Tasks: Daily / Weekly / Monthly, Heatmaps: pillars) ---------- */
 .segmented {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
@@ -304,6 +347,91 @@
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-sm);
+}
+
+/* Dot on a tab with something new */
+.new-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--overdue);
+  vertical-align: middle;
+}
+
+/* ---------- Tabs with arrows + scrolling chips, when there are more than 3 ---------- */
+.tab-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab-switch__arrow {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+.tab-switch__arrow[aria-disabled='true'] {
+  color: var(--arrow-off);
+  cursor: default;
+}
+.tab-switch__row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  padding: 2px 12px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-padding: 0 12px;
+  scrollbar-width: none;
+  /* fade the edges so it's clear more tabs are off screen */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+}
+.tab-switch__row::-webkit-scrollbar {
+  display: none;
+}
+.tab-chip {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab-chip[aria-selected='true'] {
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-switch__row {
+    scroll-behavior: auto;
+  }
 }
 
 /* ---------- Error banner (Tasks, New goal) ---------- */

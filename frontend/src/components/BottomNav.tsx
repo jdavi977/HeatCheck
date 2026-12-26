@@ -26,7 +26,6 @@ export function BottomNav({ onAdd }: { onAdd: () => void }) {
           <GridIcon />
           Heatmaps
         </NavLink>
-        {/* No friends page yet: this goes to the 404 page for now. */}
         <NavLink className="tabbar__link" to="/friends">
           <FriendsIcon />
           Friends

@@ -103,6 +103,46 @@ export type Database = {
           },
         ];
       };
+      friendships: {
+        Row: {
+          accepted_at: string | null;
+          addressee_id: string;
+          created_at: string;
+          id: string;
+          requester_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          addressee_id: string;
+          created_at?: string;
+          id?: string;
+          requester_id: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          addressee_id?: string;
+          created_at?: string;
+          id?: string;
+          requester_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'friendships_addressee_id_fkey';
+            columns: ['addressee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'friendships_requester_id_fkey';
+            columns: ['requester_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       lead_goals: {
         Row: {
           center_statement: string;
@@ -197,12 +237,57 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_friend_request: {
+        Args: { p_user_id: string };
+        Returns: undefined;
+      };
+      display_name_available: { Args: { p_name: string }; Returns: boolean };
+      get_friend_progress: {
+        Args: { p_user_id: string };
+        Returns: {
+          days: string[];
+          done: number[];
+          expected: number[];
+          frequency: Database['public']['Enums']['frequency'];
+          goal_title: string;
+          periods_done: number[];
+          periods_expected: number[];
+          pillar_id: string;
+          pillar_title: string;
+        }[];
+      };
+      get_friendships: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          display_name: string;
+          status: Database['public']['Enums']['friendship_status'];
+          user_id: string;
+        }[];
+      };
+      get_pillar_daily_progress: {
+        Args: { p_pillar_id: string; p_weeks?: number };
+        Returns: {
+          day: string;
+          done: number;
+          expected: number;
+        }[];
+      };
+      get_pillar_periods: {
+        Args: { p_pillar_id: string };
+        Returns: {
+          done: number;
+          expected: number;
+          frequency: Database['public']['Enums']['frequency'];
+          periods_ago: number;
+        }[];
+      };
       get_today_actions: {
         Args: { p_goal_id: string };
         Returns: {
           current_period: string;
           difficulty: Database['public']['Enums']['difficulty'];
           done: boolean;
+          due_date: string;
           frequency: Database['public']['Enums']['frequency'];
           id: string;
           overdue: boolean;
@@ -222,10 +307,19 @@ export type Database = {
       };
       remove_action: { Args: { p_action_id: string }; Returns: undefined };
       remove_pillar: { Args: { p_pillar_id: string }; Returns: undefined };
+      search_profiles: {
+        Args: { p_query: string };
+        Returns: {
+          display_name: string;
+          user_id: string;
+        }[];
+      };
+      send_friend_request: { Args: { p_user_id: string }; Returns: undefined };
     };
     Enums: {
       difficulty: 'easy' | 'medium' | 'hard';
       frequency: 'daily' | 'weekly' | 'monthly';
+      friendship_status: 'friends' | 'sent' | 'received';
       goal_completion_status: 'reached' | 'partly' | 'missed';
       priority: 'low' | 'medium' | 'high';
     };
@@ -360,6 +454,7 @@ export const Constants = {
     Enums: {
       difficulty: ['easy', 'medium', 'hard'],
       frequency: ['daily', 'weekly', 'monthly'],
+      friendship_status: ['friends', 'sent', 'received'],
       goal_completion_status: ['reached', 'partly', 'missed'],
       priority: ['low', 'medium', 'high'],
     },

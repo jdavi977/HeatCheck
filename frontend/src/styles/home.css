@@ -363,28 +363,6 @@
   font-size: 14px;
   color: var(--muted);
 }
-.confirm {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--danger-bg);
-  border: 1px solid var(--danger-line);
-}
-.confirm__title {
-  font-size: 15px;
-  font-weight: 700;
-}
-.confirm__text {
-  font-size: 14px;
-}
-.confirm__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.confirm[hidden],
 .new-goal__ask[hidden] {
   display: none;
 }

@@ -15,6 +15,7 @@
   --line-soft: #f0f1f3; /* dividers inside cards */
   --line-strong: #d5d8dd; /* input and outline-button borders */
   --track: #eef0f2; /* progress tracks, segmented control */
+  --arrow-off: #c4c8ce; /* arrow buttons with nowhere to go */
 
   /* Accent: teal means "done" only */
   --done: #0f9d8a;
@@ -96,6 +97,7 @@
     --line-soft: #262a2f;
     --line-strong: #3a3f46;
     --track: #25292e;
+    --arrow-off: #4a4f57;
 
     --done: #2ec4a9;
     --done-ink: #2ec4a9;
