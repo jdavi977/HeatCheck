@@ -76,11 +76,13 @@ export function toCell(row: PillarDayRow): HeatmapCell {
   return { date: row.day, ...toTile(row.done, row.expected) };
 }
 
-/** Classes for a square: shaded by level, an outline if nothing was due, ringed if current. */
-export function cellClass(tile: PeriodTile, isCurrent: boolean) {
-  const shade = tile.expected === 0 ? 'cell--none-due' : `cell--${tile.level}`;
-  return `cell ${shade}${isCurrent ? ' cell--today' : ''}`;
-}
+/** The class that colours a square: by level, or an outline if nothing was due. */
+export const shadeClass = (tile: PeriodTile) =>
+  tile.expected === 0 ? 'cell--none-due' : `cell--${tile.level}`;
+
+/** Classes for a square in a heatmap or strip, ringed if it is the current one. */
+export const cellClass = (tile: PeriodTile, isCurrent: boolean) =>
+  `cell ${shadeClass(tile)}${isCurrent ? ' cell--today' : ''}`;
 
 /**
  * The current and longest run of completed items, oldest first. When the last item is still in

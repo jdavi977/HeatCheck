@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import ActionHeatmapCard from '../components/ActionHeatmapCard';
+import {
+  MonthHeatmap,
+  VISIBLE_MONTHS,
+  VISIBLE_WEEKS,
+  WeekHeatmap,
+} from '../components/PeriodHeatmap';
 import PillarHeatmap, { HeatmapLegend } from '../components/PillarHeatmap';
 import Tabs from '../components/Tabs';
 import {
@@ -26,7 +32,14 @@ import { todayIn } from '../lib/dates';
 import { plural } from '../lib/text';
 import '../styles/heatmaps.css';
 
-const VISIBLE_WEEKS = 13;
+/** Weeks in the day-by-day heatmap of a pillar with daily tasks. */
+const DAILY_WEEKS = 13;
+
+const RANGES: Record<Frequency, string> = {
+  daily: `Last ${DAILY_WEEKS} weeks`,
+  weekly: `Last ${VISIBLE_WEEKS} weeks`,
+  monthly: `Last ${VISIBLE_MONTHS} months`,
+};
 
 interface PillarProgress {
   id: string;
@@ -74,6 +87,21 @@ async function loadActionHeatmaps(
     );
     return { id, pillarId: pillar_id, title, frequency, periods, streaks };
   });
+}
+
+/** A pillar's heatmap by day, week or month, whichever its most frequent task repeats by. */
+function PillarMap({ pillar }: { pillar: PillarProgress }) {
+  const { title, cells, frequency, periods } = pillar;
+  const lastCell = cells.at(-1);
+
+  if (!lastCell) {
+    return <p className="heatmaps-empty">No progress is available yet.</p>;
+  }
+  if (frequency === 'daily') {
+    return <PillarHeatmap title={title} cells={cells} weeks={DAILY_WEEKS} />;
+  }
+  const Heatmap = frequency === 'weekly' ? WeekHeatmap : MonthHeatmap;
+  return <Heatmap title={title} periods={periods} today={lastCell.date} />;
 }
 
 export default function Heatmaps() {
@@ -161,13 +189,14 @@ export default function Heatmaps() {
   const streaks = selectedPillar
     ? getDueStreaks(selectedPillar.periods)
     : { current: 0, longest: 0 };
-  const { unit } = PERIODS[selectedPillar?.frequency ?? 'daily'];
+  const frequency = selectedPillar?.frequency ?? 'daily';
+  const { unit } = PERIODS[frequency];
 
   return (
     <>
       <header className="page-head">
         <div className="page-head__titles">
-          <span className="page-head__date">Last {VISIBLE_WEEKS} weeks</span>
+          <span className="page-head__date">{RANGES[frequency]}</span>
           <h1 className="page-head__title">Heatmaps</h1>
         </div>
       </header>
@@ -228,21 +257,9 @@ export default function Heatmaps() {
                 </div>
               </dl>
 
-              {selectedPillar.cells.length > 0 ? (
-                <PillarHeatmap
-                  title={selectedPillar.title}
-                  cells={selectedPillar.cells}
-                  weeks={VISIBLE_WEEKS}
-                />
-              ) : (
-                <p className="heatmaps-empty">No progress is available yet.</p>
-              )}
+              <PillarMap pillar={selectedPillar} />
 
               <div className="map-foot">
-                <span>
-                  A {unit} counts when every {selectedPillar.title} task due
-                  that {unit} is done.
-                </span>
                 <HeatmapLegend />
               </div>
             </article>

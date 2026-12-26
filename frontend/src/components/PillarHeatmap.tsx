@@ -73,12 +73,10 @@ export default function PillarHeatmap({
   );
 }
 
-/** The colour key shown under the heatmap: "None due" and "Less … More". */
+/** The "Less … More" colour key shown under the heatmap. */
 export function HeatmapLegend() {
   return (
     <span className="legend" aria-hidden="true">
-      <span className="cell cell--none-due legend__swatch" />
-      <span className="legend__none-due">None due</span>
       Less
       {LEVELS.map((level) => (
         <span key={level} className={`cell cell--${level} legend__swatch`} />
