@@ -12,22 +12,22 @@
 -- Each pillar of the active goal tells a different story, so every tab has something to test:
 --
 --   Pillar                 What to look for
---   1 Conditioning         Heatmaps: patchy at first, then every task done for the last 30 days.
+--   1 Aerobic base         Heatmaps: patchy at first, then every task done for the last 30 days.
 --                          A long current streak that equals the longest streak.
---   2 Technique            Heatmaps: a staircase through every heatmap level. Four daily actions,
+--   2 Running form         Heatmaps: a staircase through every heatmap level. Four daily actions,
 --                          and one more of them done every ~18 days: 0, 1, 2, 3 then 4 of 4.
---   3 Sparring             Heatmaps: weekly and monthly only, so most days are empty ("no tasks")
+--   3 Speed work           Heatmaps: weekly and monthly only, so most days are empty ("no tasks")
 --                          and neither count nor break a streak. One missed week ~5 weeks ago.
 --   4 Strength/mobility    A removed action (ended 30 days ago, history kept) and an action added
 --                          21 days ago: the number of tasks due per day changes over time.
---   5 Weight/nutrition     Perfect for 6 weeks, then both daily actions missed yesterday: current
+--   5 Nutrition/hydration  Perfect for 6 weeks, then both daily actions missed yesterday: current
 --                          streak 0, longest streak ~44 days. Tasks: two daily overdue.
 --   6 Sleep/recovery       Realistic random history.
 --   7 Mental prep          Realistic random history. Tasks: a weekly action overdue today.
---   8 Logistics/rules      Monthly-heavy. Tasks: a monthly action overdue today, a weekly action
+--   8 Gear and race prep   Monthly-heavy. Tasks: a monthly action overdue today, a weekly action
 --                          that started 3 days ago (no closed periods yet, on Heatmaps) and one
 --                          that starts in 5 days (only on Edit goal).
---   9 Running club         Removed pillar (ended 45 days ago, with history): hidden everywhere.
+--   9 Cross-training       Removed pillar (ended 45 days ago, with history): hidden everywhere.
 --
 -- Home lists three past goals, one per outcome (reached, partly, missed).
 
@@ -56,7 +56,7 @@ insert into auth.users (
   extensions.crypt('password', extensions.gen_salt('bf')),
   now(),
   '{"provider": "email", "providers": ["email"]}',
-  '{"display_name": "Test User", "timezone": "America/Toronto"}',
+  '{"display_name": "John", "timezone": "America/Toronto"}',
   now() - interval '1 year',
   now(),
   '', '', '', ''
@@ -85,12 +85,12 @@ select g.id::uuid, '11111111-1111-1111-1111-111111111111', g.title, g.statement,
 from seed_today s
 cross join (values
   ('22222222-0000-0000-0000-000000000001',
-   'Sharp for first sub-novice boxing tournament',
-   'Compete at 71 kg at the city sub-novice tournament, conditioned for all 3 rounds and following my game plan.',
+   'Run a 5K in under 20 minutes',
+   'Finish the city 5K in under 20 minutes, holding 4:00/km or faster the whole way without walking.',
    90, null, null),
   ('22222222-0000-0000-0000-000000000002',
-   'Run a sub-25 minute 5K',
-   'Run 5K in under 25 minutes at the end-of-summer park run, without walking.',
+   'Read 12 books this year',
+   'Finish one book a month and write a short note on each one.',
    180, 91, 'reached'),
   ('22222222-0000-0000-0000-000000000003',
    'Ship the capstone project',
@@ -112,29 +112,29 @@ insert into public.pillars (id, goal_id, title, end_date)
 select p.id::uuid, '22222222-0000-0000-0000-000000000001', p.title, s.today - p.end_ago
 from seed_today s
 cross join (values
-  ('33333333-0000-0000-0000-000000000001', 'Conditioning',          null),
-  ('33333333-0000-0000-0000-000000000002', 'Technique',             null),
-  ('33333333-0000-0000-0000-000000000003', 'Sparring',              null),
-  ('33333333-0000-0000-0000-000000000004', 'Strength and mobility', null),
-  ('33333333-0000-0000-0000-000000000005', 'Weight and nutrition',  null),
-  ('33333333-0000-0000-0000-000000000006', 'Sleep and recovery',    null),
-  ('33333333-0000-0000-0000-000000000007', 'Mental prep',           null),
-  ('33333333-0000-0000-0000-000000000008', 'Logistics and rules',   null),
-  ('33333333-0000-0000-0000-000000000009', 'Running club',          45)   -- removed
+  ('33333333-0000-0000-0000-000000000001', 'Aerobic base',            null),
+  ('33333333-0000-0000-0000-000000000002', 'Running form',            null),
+  ('33333333-0000-0000-0000-000000000003', 'Speed work',              null),
+  ('33333333-0000-0000-0000-000000000004', 'Strength and mobility',   null),
+  ('33333333-0000-0000-0000-000000000005', 'Nutrition and hydration', null),
+  ('33333333-0000-0000-0000-000000000006', 'Sleep and recovery',      null),
+  ('33333333-0000-0000-0000-000000000007', 'Mental prep',             null),
+  ('33333333-0000-0000-0000-000000000008', 'Gear and race prep',      null),
+  ('33333333-0000-0000-0000-000000000009', 'Cross-training',          45)   -- removed
 ) as p (id, title, end_ago);
 
 -- Past goals: pillars only, no actions.
 insert into public.pillars (goal_id, title)
 select goal_id::uuid, title
 from (values
-  ('22222222-0000-0000-0000-000000000002', array['Easy runs', 'Speed work', 'Long runs', 'Strength', 'Mobility', 'Nutrition', 'Sleep', 'Race prep']),
+  ('22222222-0000-0000-0000-000000000002', array['Reading time', 'Book list', 'Notes', 'Library', 'Book club', 'Screen time', 'Audiobooks', 'Reviews']),
   ('22222222-0000-0000-0000-000000000003', array['Scope', 'Backend', 'Frontend', 'Testing', 'Team meetings', 'Report', 'Demo', 'Feedback']),
   ('22222222-0000-0000-0000-000000000004', array['Schedule', 'Push day', 'Pull day', 'Leg day', 'Cardio', 'Protein', 'Sleep', 'Tracking'])
 ) as g (goal_id, titles),
 unnest(g.titles) as title;
 
 -- ---------------------------------------------------------------------------------------------
--- Actions for the active goal, from notes/season_plan_fall2026.md
+-- Actions for the active goal
 -- ---------------------------------------------------------------------------------------------
 -- start_ago: how long before today the action started (negative: in the future).
 -- end_ago:   set for a removed action; it counts up to the day before its end_date.
@@ -149,49 +149,49 @@ select
   (s.today - a.end_ago::interval)::date
 from seed_today s
 cross join (values
-  -- 1. Conditioning
-  (1, 'Roadwork 30–40 min, easy pace',                        'weekly',  'medium', '90 days', null),
-  (1, 'Interval session: 6 × 3 min hard / 1 min rest',        'weekly',  'hard',   '90 days', null),
-  (1, 'Skipping rope 3 × 3 min',                              'daily',   'easy',   '90 days', null),
-  (1, 'Retest the fight simulation and log round 3',          'monthly', 'hard',   '90 days', null),
-  -- 2. Technique: four daily actions, so the staircase reaches every level
-  (2, 'Shadowbox 3 rounds with one focus',                    'daily',   'medium', '90 days', null),
-  (2, 'Footwork ladder, 10 min',                              'daily',   'easy',   '90 days', null),
-  (2, 'Defense drill: slips and rolls, 5 min',                'daily',   'medium', '90 days', null),
-  (2, 'Jab 100 reps on the heavy bag',                        'daily',   'easy',   '90 days', null),
-  (2, 'Pad rounds with coach',                                'weekly',  'hard',   '90 days', null),
-  (2, 'Film one session and review 10 min',                   'weekly',  'easy',   '90 days', null),
-  (2, 'Pick 1 combo to own this month',                       'monthly', 'medium', '90 days', null),
-  -- 3. Sparring
-  (3, 'Sparring rounds at the level coach approves',          'weekly',  'hard',   '90 days', null),
-  (3, 'Write 3 lines after sparring',                         'weekly',  'easy',   '90 days', null),
-  (3, 'Spar someone taller to practise closing distance',     'monthly', 'hard',   '90 days', null),
+  -- 1. Aerobic base
+  (1, 'Easy run 30–40 min, conversational pace',              'weekly',  'medium', '90 days', null),
+  (1, 'Tempo run: 20 min at threshold pace',                  'weekly',  'hard',   '90 days', null),
+  (1, 'Brisk walk 20 min',                                    'daily',   'easy',   '90 days', null),
+  (1, '5K time trial and log the time',                       'monthly', 'hard',   '90 days', null),
+  -- 2. Running form: four daily actions, so the staircase reaches every level
+  (2, 'Running drills: A-skips and B-skips, 5 min',           'daily',   'medium', '90 days', null),
+  (2, 'Calf raises 3 × 15',                                   'daily',   'easy',   '90 days', null),
+  (2, 'Cadence drill: 3 × 1 min at 170+ steps per minute',    'daily',   'medium', '90 days', null),
+  (2, 'Foot and ankle strengthening, 5 min',                  'daily',   'easy',   '90 days', null),
+  (2, 'Strides: 6 × 20 s after an easy run',                  'weekly',  'hard',   '90 days', null),
+  (2, 'Film one run and check form',                          'weekly',  'easy',   '90 days', null),
+  (2, 'Pick 1 form cue to focus on this month',               'monthly', 'medium', '90 days', null),
+  -- 3. Speed work
+  (3, 'Intervals: 5 × 1 km at goal pace (4:00/km)',           'weekly',  'hard',   '90 days', null),
+  (3, 'Log splits after the session',                         'weekly',  'easy',   '90 days', null),
+  (3, 'Hill repeats: 8 × 30 s',                               'monthly', 'hard',   '90 days', null),
   -- 4. Strength and mobility
-  (4, 'Hip and shoulder mobility, 10 min',                    'daily',   'easy',   '90 days', null),
-  (4, 'Full-body strength, 45 min',                           'weekly',  'hard',   '90 days', null),
-  (4, 'Neck and core work, 10 min',                           'weekly',  'medium', '90 days', '30 days'),  -- removed
+  (4, 'Hip and ankle mobility, 10 min',                       'daily',   'easy',   '90 days', null),
+  (4, 'Lower-body strength, 45 min',                          'weekly',  'hard',   '90 days', null),
+  (4, 'Core circuit, 10 min',                                 'weekly',  'medium', '90 days', '30 days'),  -- removed
   (4, 'Plank 3 × 45 s',                                       'daily',   'medium', '21 days', null),       -- added later
-  -- 5. Weight and nutrition
-  (5, 'Morning weigh-in',                                     'daily',   'easy',   '90 days', null),
+  -- 5. Nutrition and hydration
+  (5, 'Drink 2 L of water',                                   'daily',   'easy',   '90 days', null),
   (5, 'Hit protein target',                                   'daily',   'medium', '90 days', null),
   (5, 'Sunday meal prep',                                     'weekly',  'medium', '90 days', null),
-  (5, 'Check walk-around weight target',                      'monthly', 'easy',   '90 days', null),
+  (5, 'Check body weight trend',                              'monthly', 'easy',   '90 days', null),
   -- 6. Sleep and recovery
   (6, 'In bed by 11:00 pm',                                   'daily',   'hard',   '90 days', null),
   (6, 'One full rest day',                                    'weekly',  'easy',   '90 days', null),
-  -- 7. Mental prep. 84 days is a whole number of weeks, so the fight plan's period starts today.
-  (7, '5 min visualization, including obstacles',             'daily',   'medium', '90 days', null),
-  (7, 'Write my fight plan in 3 lines and reread it',         'weekly',  'easy',   '84 days', null),
-  (7, 'Watch 1 amateur fight and note what works',            'weekly',  'easy',   '90 days', null),
-  (7, 'Review if-then plans for obstacles',                   'monthly', 'medium', '90 days', null),
-  -- 8. Logistics and rules. Started 2 months ago to the day, so the medical's period starts today.
-  (8, 'Check gear: gloves, headgear, mouthguard, cup, boots', 'monthly', 'easy',   '90 days', null),
-  (8, 'Learn sub-novice rules: rounds, headgear, scoring',    'monthly', 'medium', '90 days', null),
-  (8, 'Book the pre-fight medical',                           'monthly', 'medium', '2 months', null),
-  (8, 'Confirm weigh-in time and venue',                      'weekly',  'easy',   '3 days', null),
-  (8, 'Pack the fight bag',                                   'weekly',  'easy',   '-5 days', null),
-  -- 9. Running club (removed pillar): its action ended with it
-  (9, 'Run club 5K',                                          'daily',   'medium', '90 days', '45 days')
+  -- 7. Mental prep. 84 days is a whole number of weeks, so the race plan's period starts today.
+  (7, '5 min visualization of the last kilometre',            'daily',   'medium', '90 days', null),
+  (7, 'Write my race plan in 3 lines and reread it',          'weekly',  'easy',   '84 days', null),
+  (7, 'Read 1 race report and note a tactic',                 'weekly',  'easy',   '90 days', null),
+  (7, 'Review if-then plans for tough moments',               'monthly', 'medium', '90 days', null),
+  -- 8. Gear and race prep. Started 2 months ago to the day, so the massage's period starts today.
+  (8, 'Check shoe mileage, replace at 600 km',                'monthly', 'easy',   '90 days', null),
+  (8, 'Review the course map and elevation',                  'monthly', 'medium', '90 days', null),
+  (8, 'Book a sports massage',                                'monthly', 'medium', '2 months', null),
+  (8, 'Confirm race start time and parking',                  'weekly',  'easy',   '3 days', null),
+  (8, 'Pack the race-day bag',                                'weekly',  'easy',   '-5 days', null),
+  -- 9. Cross-training (removed pillar): its action ended with it
+  (9, 'Bike 30 min, easy',                                    'daily',   'medium', '90 days', '45 days')
 ) as a (pillar, title, frequency, difficulty, start_ago, end_ago);
 
 -- ---------------------------------------------------------------------------------------------
@@ -245,19 +245,19 @@ select
 from closed c
 where
   -- Missed yesterday on purpose, so they are overdue today on the Tasks page.
-  not (c.days_ago = 1 and c.title in ('Write my fight plan in 3 lines and reread it', 'Book the pre-fight medical'))
+  not (c.days_ago = 1 and c.title in ('Write my race plan in 3 lines and reread it', 'Book a sports massage'))
   and case c.pillar
-    -- Conditioning: everything for the last 30 days, patchy before.
+    -- Aerobic base: everything for the last 30 days, patchy before.
     when 1 then c.days_ago <= 30 or random() < 0.6
-    -- Technique: one more daily action done every 18 days (stage 0 to 4); weekly and monthly
+    -- Running form: one more daily action done every 18 days (stage 0 to 4); weekly and monthly
     -- ones from stage 3.
     when 2 then case
                   when c.frequency = 'daily' then c.k <= c.goal_day / 18
                   else c.goal_day / 18 >= 3
                 end
-    -- Sparring: everything except one week about 5 weeks ago.
+    -- Speed work: everything except one week about 5 weeks ago.
     when 3 then c.days_ago not between 35 and 41
-    -- Weight and nutrition: perfect from 45 days ago until the day before yesterday.
+    -- Nutrition and hydration: perfect from 45 days ago until the day before yesterday.
     when 5 then c.days_ago between 2 and 45 or (c.days_ago > 45 and random() < 0.5)
     when 8 then random() < 0.8
     -- Everything else: more likely for easier and less frequent actions, and rising over time.
@@ -280,14 +280,14 @@ cross join seed_today s
 where p.goal_id = '22222222-0000-0000-0000-000000000001'
   and a.title in (
     -- Daily
-    'Morning weigh-in',
-    'Skipping rope 3 × 3 min',
-    'Hip and shoulder mobility, 10 min',
+    'Drink 2 L of water',
+    'Brisk walk 20 min',
+    'Hip and ankle mobility, 10 min',
     -- Weekly
-    'Roadwork 30–40 min, easy pace',
-    'Watch 1 amateur fight and note what works',
+    'Easy run 30–40 min, conversational pace',
+    'Read 1 race report and note a tactic',
     -- Monthly
-    'Check gear: gloves, headgear, mouthguard, cup, boots'
+    'Check shoe mileage, replace at 600 km'
   );
 
 drop table seed_today;
@@ -346,8 +346,8 @@ insert into public.lead_goals (id, user_id, title, center_statement, start_date,
 select g.id::uuid, '11111111-1111-1111-1111-000000000001', g.title, g.statement,
        current_date - g.start_ago, current_date - g.end_ago, g.end_ago is null, g.status::public.goal_completion_status
 from (values
-  ('22222222-0000-0000-0000-000000000011', 'Run a 5K in under 25 minutes by March',
-   'Finish the spring park run in under 25 minutes, without walking.', 60, null, null),
+  ('22222222-0000-0000-0000-000000000011', 'Run a 10K by May',
+   'Finish the spring 10K without walking.', 60, null, null),
   ('22222222-0000-0000-0000-000000000012', 'Maya''s past goal',
    'Only Maya can see this one.', 120, 61, 'partly')
 ) as g (id, title, statement, start_ago, end_ago, status);
