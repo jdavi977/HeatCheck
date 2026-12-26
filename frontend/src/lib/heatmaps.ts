@@ -21,6 +21,16 @@ export interface HeatmapCell {
   counted: boolean; // the day counts toward a streak: for a pillar, every expected task done
 }
 
+/** What one square stands for at each frequency, and how many fill a single row. */
+export const PERIODS: Record<Frequency, { unit: string; visible: number }> = {
+  daily: { unit: 'day', visible: 14 },
+  weekly: { unit: 'week', visible: 14 },
+  monthly: { unit: 'month', visible: 7 },
+};
+
+/** A pillar's day, week or month: a heatmap cell without its date. */
+export type PeriodTile = Omit<HeatmapCell, 'date'>;
+
 export interface ActionPeriod {
   startDate: string;
   completed: boolean;
@@ -53,14 +63,23 @@ export function toLevel(done: number, expected: number): Level {
   return 1;
 }
 
-export function toCell(row: PillarDayRow): HeatmapCell {
+export function toTile(done: number, expected: number): PeriodTile {
   return {
-    date: row.day,
-    count: row.done,
-    level: toLevel(row.done, row.expected),
-    expected: row.expected,
-    counted: row.expected > 0 && row.done >= row.expected,
+    count: done,
+    level: toLevel(done, expected),
+    expected,
+    counted: expected > 0 && done >= expected,
   };
+}
+
+export function toCell(row: PillarDayRow): HeatmapCell {
+  return { date: row.day, ...toTile(row.done, row.expected) };
+}
+
+/** Classes for a square: shaded by level, an outline if nothing was due, ringed if current. */
+export function cellClass(tile: PeriodTile, isCurrent: boolean) {
+  const shade = tile.expected === 0 ? 'cell--none-due' : `cell--${tile.level}`;
+  return `cell ${shade}${isCurrent ? ' cell--today' : ''}`;
 }
 
 /**
@@ -80,15 +99,17 @@ export function getStreaks(completed: boolean[], lastInProgress: boolean) {
 }
 
 /**
- * Streaks in days. A day with no tasks due (before any action started, between weekly or monthly
- * deadlines, or after every action was removed) neither counts nor breaks a streak. The last cell
- * is today, which is still in progress.
+ * Streaks of days, or of a pillar's weeks or months. One with no tasks due (before any action
+ * started, between deadlines, or after every action was removed) neither counts nor breaks a
+ * streak. The last one is the current one, which is still in progress.
  */
-export function getDayStreaks(cells: HeatmapCell[]) {
-  const due = cells.filter((cell) => cell.expected > 0);
+export function getDueStreaks(
+  tiles: Pick<HeatmapCell, 'expected' | 'counted'>[],
+) {
+  const due = tiles.filter((tile) => tile.expected > 0);
   return getStreaks(
-    due.map((cell) => cell.counted),
-    due.at(-1) === cells.at(-1),
+    due.map((tile) => tile.counted),
+    due.at(-1) === tiles.at(-1),
   );
 }
 

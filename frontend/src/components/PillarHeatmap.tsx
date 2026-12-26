@@ -1,4 +1,4 @@
-import type { HeatmapCell, Level } from '../lib/heatmaps';
+import { cellClass, type HeatmapCell, type Level } from '../lib/heatmaps';
 import { formatDate, parseDate, shortMonth } from '../lib/dates';
 import '../styles/heatmaps.css';
 
@@ -64,7 +64,7 @@ export default function PillarHeatmap({
           <span
             key={cell.date}
             title={`${formatDate(cell.date)}: ${cell.expected === 0 ? 'no tasks' : `${cell.count} of ${cell.expected} tasks done`}`}
-            className={`cell cell--${cell.level}${i === visible.length - 1 ? ' cell--today' : ''}`}
+            className={cellClass(cell, i === visible.length - 1)}
             style={i === 0 ? { gridRow: weekday(cell) + 1 } : undefined}
           />
         ))}
@@ -73,10 +73,12 @@ export default function PillarHeatmap({
   );
 }
 
-/** The "Less … More" colour key shown under the heatmap. */
+/** The colour key shown under the heatmap: "None due" and "Less … More". */
 export function HeatmapLegend() {
   return (
     <span className="legend" aria-hidden="true">
+      <span className="cell cell--none-due legend__swatch" />
+      <span className="legend__none-due">None due</span>
       Less
       {LEVELS.map((level) => (
         <span key={level} className={`cell cell--${level} legend__swatch`} />

@@ -1,16 +1,8 @@
-import type { Frequency } from '../lib/database';
 import { formatDate } from '../lib/dates';
-import type { ActionHeatmap } from '../lib/heatmaps';
+import { PERIODS, type ActionHeatmap } from '../lib/heatmaps';
 import { capitalize, plural } from '../lib/text';
 import { FlameIcon } from './icons';
 import '../styles/heatmaps.css';
-
-/** What one square stands for, and how many fill the card's single row. */
-const PERIODS: Record<Frequency, { unit: string; visible: number }> = {
-  daily: { unit: 'day', visible: 14 },
-  weekly: { unit: 'week', visible: 14 },
-  monthly: { unit: 'month', visible: 7 },
-};
 
 /** One action's streaks and its latest periods, ending with the current one (outlined). */
 export default function ActionHeatmapCard({

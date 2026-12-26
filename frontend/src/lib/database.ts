@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { toCell } from './heatmaps';
+import { toCell, toTile } from './heatmaps';
 import type { Enums } from './database.types';
 
 export type Frequency = 'daily' | 'weekly' | 'monthly';
@@ -166,6 +166,25 @@ export const fetchPillarHeatmap = async (pillarId: string) => {
   if (error) throw error;
 
   return data.map(toCell);
+};
+
+/**
+ * How often the pillar's most frequent action repeats, and its progress per day, week or month to
+ * match: oldest first, ending with the current one. Empty if no action has started.
+ */
+export const getPillarPeriods = async (pillarId: string) => {
+  const { data, error } = await supabase
+    .rpc('get_pillar_periods', { p_pillar_id: pillarId })
+    // The latest ones: a long history of days can exceed the most rows the API returns.
+    .order('periods_ago')
+    .limit(PAGE_SIZE);
+
+  if (error) throw error;
+
+  return {
+    frequency: data[0]?.frequency ?? 'daily',
+    periods: data.map(({ done, expected }) => toTile(done, expected)).reverse(),
+  };
 };
 
 export const addAction = async (
@@ -336,11 +355,15 @@ export const getFriendProgress = async (friendId: string) => {
     goal: data[0].goal_title,
     pillars: data
       .filter((row) => row.pillar_id !== null) // a goal with no pillars is one row without one
-      .map(({ pillar_id, pillar_title, days, expected, done }) => ({
-        id: pillar_id,
-        title: pillar_title,
-        cells: days.map((day, i) =>
-          toCell({ day, expected: expected[i], done: done[i] }),
+      .map((row) => ({
+        id: row.pillar_id,
+        title: row.pillar_title,
+        cells: row.days.map((day, i) =>
+          toCell({ day, expected: row.expected[i], done: row.done[i] }),
+        ),
+        frequency: row.frequency,
+        periods: row.periods_done.map((done, i) =>
+          toTile(done, row.periods_expected[i]),
         ),
       })),
   };

@@ -4,19 +4,23 @@ import ActionHeatmapCard from '../components/ActionHeatmapCard';
 import PillarHeatmap, { HeatmapLegend } from '../components/PillarHeatmap';
 import Tabs from '../components/Tabs';
 import {
-  getDayStreaks,
+  getDueStreaks,
   getPeriodStarts,
   getStreaks,
+  PERIODS,
   type ActionHeatmap,
   type HeatmapCell,
+  type PeriodTile,
 } from '../lib/heatmaps';
 import {
   fetchPillarHeatmap,
   getActionCompletions,
   getActions,
   getActiveGoalId,
+  getPillarPeriods,
   getPillarsData,
   getTimezone,
+  type Frequency,
 } from '../lib/database';
 import { todayIn } from '../lib/dates';
 import { plural } from '../lib/text';
@@ -28,6 +32,9 @@ interface PillarProgress {
   id: string;
   title: string;
   cells: HeatmapCell[];
+  frequency: Frequency;
+  /** Progress per day, week or month, by frequency. What the pillar's streak counts. */
+  periods: PeriodTile[];
   actions: ActionHeatmap[];
 }
 
@@ -108,11 +115,13 @@ export default function Heatmaps() {
         // Fetch pillar history and action histories together.
         const [pillarHistory, actionHistory] = await Promise.all([
           Promise.all(
-            pillars.map(async ({ id, title }) => ({
-              id,
-              title,
-              cells: await fetchPillarHeatmap(id),
-            })),
+            pillars.map(async ({ id, title }) => {
+              const [cells, periods] = await Promise.all([
+                fetchPillarHeatmap(id),
+                getPillarPeriods(id),
+              ]);
+              return { id, title, cells, ...periods };
+            }),
           ),
           loadActionHeatmaps(userId, goalId),
         ]);
@@ -150,8 +159,9 @@ export default function Heatmaps() {
         state.pillars[0])
       : undefined;
   const streaks = selectedPillar
-    ? getDayStreaks(selectedPillar.cells)
+    ? getDueStreaks(selectedPillar.periods)
     : { current: 0, longest: 0 };
+  const { unit } = PERIODS[selectedPillar?.frequency ?? 'daily'];
 
   return (
     <>
@@ -210,11 +220,11 @@ export default function Heatmaps() {
               <dl className="stats">
                 <div className="stat">
                   <dt>Current streak</dt>
-                  <dd>{plural(streaks.current, 'day')}</dd>
+                  <dd>{plural(streaks.current, unit)}</dd>
                 </div>
                 <div className="stat">
                   <dt>Longest</dt>
-                  <dd>{plural(streaks.longest, 'day')}</dd>
+                  <dd>{plural(streaks.longest, unit)}</dd>
                 </div>
               </dl>
 
@@ -230,8 +240,8 @@ export default function Heatmaps() {
 
               <div className="map-foot">
                 <span>
-                  A day counts when every {selectedPillar.title} task due that
-                  day is done.
+                  A {unit} counts when every {selectedPillar.title} task due
+                  that {unit} is done.
                 </span>
                 <HeatmapLegend />
               </div>

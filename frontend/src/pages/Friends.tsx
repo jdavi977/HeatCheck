@@ -13,12 +13,11 @@ import {
   sendFriendRequest,
 } from '../lib/database';
 import type { Enums } from '../lib/database.types';
-import { getDayStreaks, mergeCells, type HeatmapCell } from '../lib/heatmaps';
+import { cellClass, getDueStreaks, mergeCells, PERIODS } from '../lib/heatmaps';
 import { plural } from '../lib/text';
 import '../styles/friends.css';
 
 const VISIBLE_WEEKS = 13;
-const STRIP_DAYS = 14;
 
 type Section = 'friends' | 'requests';
 type Relationship = Enums<'friendship_status'> | 'none';
@@ -76,11 +75,11 @@ function PersonSummary({ name, sub }: { name: string; sub: string }) {
   );
 }
 
-function Streak({ days }: { days: number }) {
+function Streak({ count, unit }: { count: number; unit: string }) {
   return (
     <span className="friend-streak">
       <FlameIcon />
-      <span>{plural(days, 'day')}</span>
+      <span>{plural(count, unit)}</span>
     </span>
   );
 }
@@ -130,40 +129,53 @@ function RelationshipButton({
   );
 }
 
-/** A pillar's streak and its latest days, shaded like the heatmap: greener for more tasks done. */
-function PillarStrip({
-  title,
-  cells,
-}: {
-  title: string;
-  cells: HeatmapCell[];
-}) {
-  const days = cells.slice(-STRIP_DAYS);
-  const dueCount = days.filter((day) => day.expected > 0).length;
-  const doneCount = days.filter((day) => day.counted).length;
+/**
+ * A pillar's streak and its latest days, weeks or months, shaded like the heatmap: greener for
+ * more tasks done.
+ */
+function PillarStrip({ pillar }: { pillar: Progress['pillars'][number] }) {
+  const { title, frequency, periods } = pillar;
+  const { unit, visible } = PERIODS[frequency];
+  const tiles = periods.slice(-visible);
+  const dueCount = tiles.filter((tile) => tile.expected > 0).length;
+  const doneCount = tiles.filter((tile) => tile.counted).length;
 
   return (
     <li className="friend-pillar">
       <span className="friend-pillar__top">
         <span className="friend-pillar__name">{title}</span>
-        <Streak days={getDayStreaks(cells).current} />
+        <Streak count={getDueStreaks(periods).current} unit={unit} />
       </span>
-      <span
-        className="friend-strip"
-        role="img"
-        aria-label={`${title}, last ${STRIP_DAYS} days: every task done on ${doneCount} of ${plural(dueCount, 'day')} with tasks due`}
-      >
-        {days.map((day, i) => (
+      {tiles.length > 0 ? (
+        <>
           <span
-            key={day.date}
-            className={`cell cell--${day.level}${i === days.length - 1 ? ' cell--today' : ''}`}
-            // A new pillar has fewer days: start further right, so today is still last.
-            style={
-              i === 0 ? { gridColumn: STRIP_DAYS - days.length + 1 } : undefined
-            }
-          />
-        ))}
-      </span>
+            className="friend-strip"
+            style={{
+              gridTemplateColumns: `repeat(${visible}, minmax(0, 1fr))`,
+            }}
+            role="img"
+            aria-label={`${title}, last ${plural(visible, unit)}: every task done in ${doneCount} of ${plural(dueCount, unit)} with tasks due. The current ${unit} is outlined.`}
+          >
+            {tiles.map((tile, i) => (
+              <span
+                key={i}
+                className={cellClass(tile, i === tiles.length - 1)}
+                // A new pillar has fewer tiles: start further right, so the current one is last.
+                style={
+                  i === 0
+                    ? { gridColumn: visible - tiles.length + 1 }
+                    : undefined
+                }
+              />
+            ))}
+          </span>
+          <span className="friend-pillar__range" aria-hidden="true">
+            Last {plural(visible, unit)}
+          </span>
+        </>
+      ) : (
+        <span className="friend-pillar__range">No tasks have started yet</span>
+      )}
     </li>
   );
 }
@@ -178,7 +190,7 @@ function FriendProgress({
 }) {
   const { goal, pillars } = progress;
   const cells = mergeCells(pillars.map((pillar) => pillar.cells));
-  const streaks = getDayStreaks(cells);
+  const streaks = getDueStreaks(cells);
 
   return (
     <>
@@ -209,14 +221,10 @@ function FriendProgress({
       )}
       {pillars.length > 0 && (
         <div className="friend-pillars">
-          <h3 className="friends-label">Pillars · last {STRIP_DAYS} days</h3>
+          <h3 className="friends-label">Pillars</h3>
           <ul>
             {pillars.map((pillar) => (
-              <PillarStrip
-                key={pillar.id}
-                title={pillar.title}
-                cells={pillar.cells}
-              />
+              <PillarStrip key={pillar.id} pillar={pillar} />
             ))}
           </ul>
         </div>
@@ -294,8 +302,9 @@ function FriendRow({
         </span>
         {state.status === 'ready' && (
           <Streak
-            days={
-              getDayStreaks(
+            unit="day"
+            count={
+              getDueStreaks(
                 mergeCells(state.progress.pillars.map(({ cells }) => cells)),
               ).current
             }

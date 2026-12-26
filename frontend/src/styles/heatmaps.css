@@ -103,6 +103,11 @@
 .cell--4 {
   background: var(--heat-4);
 }
+/* Nothing was due: a faint outline, so it doesn't look missed */
+.cell--none-due {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 .cell--today {
   box-shadow: inset 0 0 0 2px var(--text);
 }
@@ -125,6 +130,10 @@
   width: 10px;
   height: 10px;
   border-radius: 2px;
+}
+
+.legend__none-due {
+  margin-right: 6px;
 }
 
 /* ---------- Action cards ---------- */

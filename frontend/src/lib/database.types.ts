@@ -248,7 +248,10 @@ export type Database = {
           days: string[];
           done: number[];
           expected: number[];
+          frequency: Database['public']['Enums']['frequency'];
           goal_title: string;
+          periods_done: number[];
+          periods_expected: number[];
           pillar_id: string;
           pillar_title: string;
         }[];
@@ -267,6 +270,15 @@ export type Database = {
           day: string;
           done: number;
           expected: number;
+        }[];
+      };
+      get_pillar_periods: {
+        Args: { p_pillar_id: string };
+        Returns: {
+          done: number;
+          expected: number;
+          frequency: Database['public']['Enums']['frequency'];
+          periods_ago: number;
         }[];
       };
       get_today_actions: {
