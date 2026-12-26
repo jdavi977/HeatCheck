@@ -30,5 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: supabase/setup-cli@v1
+        with:
+          version: latest
       - run: supabase db start
       - run: supabase test db
